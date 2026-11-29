@@ -211,9 +211,7 @@ impl App {
                 Vec::new()
             }
             Event::LaunchSession(spec) => self.launch(spec),
-            Event::TerminalInput { session, bytes } => {
-                self.if_live(session, Effect::Write { session, bytes })
-            }
+            Event::TerminalInput { session, bytes } => self.terminal_input(session, bytes),
             Event::Paste {
                 session,
                 text,
