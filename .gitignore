@@ -47,3 +47,12 @@ dev.termherd.lock
 
 # Contributor benchmark harness output (docs/BENCH.md); results stay local.
 /bench/results/
+
+# tokenade — per-project cache / scaffold flag / dedup refs
+.tokenade/
+
+# tokenade — legacy per-project embedding model cache (now global)
+.fastembed_cache/
+
+# a second target dir, for building while termherd runs from target/
+/target-alt/
