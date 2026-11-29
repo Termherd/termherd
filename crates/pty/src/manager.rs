@@ -809,6 +809,48 @@ mod tests {
         mgr.kill(id).expect("kill releases the dead session");
     }
 
+    /// Exit a spawned shell with a failing status and assert its last screen
+    /// says so: the pane an unclean exit keeps open must not look alive.
+    #[test]
+    fn an_unclean_exit_writes_its_code_under_the_last_screen() {
+        let (tx, rx) = mpsc::channel::<PtyEvent>();
+        let sink: EventSink = Arc::new(move |ev| {
+            let _ = tx.send(ev);
+        });
+        let (_private, mgr) = manager(sink, Palette::default());
+        let id = sid(3);
+        mgr.spawn(spec(id)).expect("spawn");
+        mgr.write(id, b"exit 3\r\n").expect("write");
+
+        let deadline = Instant::now() + Duration::from_secs(15);
+        let mut last = String::new();
+        let mut reaped = None;
+        while Instant::now() < deadline {
+            match rx.recv_timeout(Duration::from_millis(500)) {
+                Ok(PtyEvent::Output { screen, .. }) => {
+                    last = screen
+                        .lines
+                        .iter()
+                        .map(|line| line.iter().map(|cell| cell.c).collect::<String>())
+                        .collect::<Vec<_>>()
+                        .join("\n");
+                }
+                Ok(PtyEvent::Exited { clean, .. }) => {
+                    reaped = Some(clean);
+                    break;
+                }
+                Ok(_) | Err(mpsc::RecvTimeoutError::Timeout) => continue,
+                Err(_) => break,
+            }
+        }
+        assert_eq!(reaped, Some(false), "`exit 3` must reap as unclean");
+        assert!(
+            last.contains("[process exited with code 3. Press Enter to close]"),
+            "the last screen must carry the exit banner, saw:\n{last}"
+        );
+        mgr.kill(id).expect("kill");
+    }
+
     /// Spawn a real PTY with a custom palette and assert the streamed screens
     /// render in it — exercising manager → terminal thread → snapshot with the
     /// injected colours, the path the GUI consumes.

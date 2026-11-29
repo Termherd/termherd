@@ -333,4 +333,8 @@ will be force-stopped, and always asks while the doc editor holds unsaved
 changes.
 
 A pane whose **shell exits cleanly closes itself**; one whose shell exited with
-a failure stays on screen so you can read what happened.
+a failure stays on screen so you can read what happened, under a line naming
+its exit code: `[process exited with code 1. Press Enter to close]`.
+**Enter** closes it; any other key does nothing. Under `cmd.exe`, a bare
+`exit` returns the last command's error level, so `exit` after a failed
+command leaves the pane open: type `exit 0` to close it at once.

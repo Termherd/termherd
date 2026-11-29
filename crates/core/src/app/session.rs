@@ -695,6 +695,20 @@ impl App {
         self.sessions.get(&session)?.live_version()
     }
 
+    /// The user typed `bytes` into `session`: written while it lives. Once it
+    /// has exited, Enter closes its pane — the pane an unclean exit kept open
+    /// (see [`App::pty_exited`]) — and any other key does nothing.
+    pub(super) fn terminal_input(&mut self, session: SessionId, bytes: Vec<u8>) -> Vec<Effect> {
+        let exited = self
+            .sessions
+            .get(&session)
+            .is_some_and(|s| s.status == SessionStatus::Exited);
+        if exited && bytes == b"\r" {
+            return self.close_pane_of(session).unwrap_or_default();
+        }
+        self.if_live(session, Effect::Write { session, bytes })
+    }
+
     /// A session's PTY ended. A *clean* exit — the user typed `exit` at a
     /// prompt — leaves nothing worth reading, so its pane closes on its own;
     /// an unclean exit keeps the dead terminal visible: a failure's last
@@ -1213,6 +1227,12 @@ mod tests {
             })
             .is_empty()
         );
+        // Enter closes the pane the unclean exit kept open.
+        app.apply(Event::TerminalInput {
+            session: id,
+            bytes: b"\r".to_vec(),
+        });
+        assert_eq!(app.workspace.tab_of(id), None, "Enter closes the dead pane");
         assert!(
             app.apply(Event::TerminalSubmit { session: id }).is_empty(),
             "an exited session is not pressed Enter in"

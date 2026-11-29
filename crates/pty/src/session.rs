@@ -210,8 +210,9 @@ pub(crate) enum TermCmd {
     /// The shared palette changed: emit a fresh screen in the new colours.
     Repaint,
     /// The PTY reached end of file; the process is gone. `clean` carries the
-    /// reaped exit status (see [`PtyEvent::Exited`]).
-    Eof { clean: bool },
+    /// reaped exit status (see [`PtyEvent::Exited`]), `code` its exit code
+    /// when the process could be reaped.
+    Eof { clean: bool, code: Option<u32> },
 }
 
 /// The control-side handle to one session. The grid lives in the terminal
@@ -281,8 +282,13 @@ pub(crate) fn spawn_waiter(
     std::thread::Builder::new()
         .name(format!("pty-wt-{}", session.0.get()))
         .spawn(move || {
-            let clean = child.wait().map(|status| status.success()).unwrap_or(false);
-            let _ = ctrl.send(TermCmd::Eof { clean });
+            let status = child.wait().ok();
+            let _ = ctrl.send(TermCmd::Eof {
+                clean: status
+                    .as_ref()
+                    .is_some_and(portable_pty::ExitStatus::success),
+                code: status.map(|status| status.exit_code()),
+            });
         })
         .unwrap_or_else(|_| {
             // Without a waiter the exit would never be observed; declare the
@@ -293,6 +299,16 @@ pub(crate) fn spawn_waiter(
             });
             std::thread::spawn(|| {})
         })
+}
+
+/// The line written under a session's last output when its process exits
+/// uncleanly, since its pane stays open (`core` closes it on the next Enter).
+fn exit_banner(code: Option<u32>) -> String {
+    let status = code.map_or_else(
+        || "process exited".to_owned(),
+        |code| format!("process exited with code {code}"),
+    );
+    format!("\r\n\x1b[0;2m[{status}. Press Enter to close]\x1b[0m")
 }
 
 /// Record what a chunk reported for a value the terminal keeps announcing —
@@ -638,7 +654,7 @@ pub(crate) fn spawn_term(
                         // a second for nothing.
                         continue;
                     }
-                    TermCmd::Eof { clean: c } => {
+                    TermCmd::Eof { clean: c, code } => {
                         clean = c;
                         // The waiter races the reader: the exit is observed on
                         // the process while the last output chunks may still be
@@ -656,6 +672,11 @@ pub(crate) fn spawn_term(
                                 Ok(_) => continue,
                                 Err(_) => break,
                             }
+                        }
+                        // A dead pane looks alive until something says so;
+                        // a clean exit closes its pane and needs no word.
+                        if !clean {
+                            parser.advance(&mut term, exit_banner(code).as_bytes());
                         }
                         break;
                     }
@@ -684,6 +705,15 @@ pub(crate) fn spawn_term(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn exit_banner_names_the_code_and_how_to_close() {
+        assert_eq!(
+            super::exit_banner(Some(9009)),
+            "\r\n\x1b[0;2m[process exited with code 9009. Press Enter to close]\x1b[0m"
+        );
+        assert!(super::exit_banner(None).contains("[process exited. Press Enter"));
+    }
+
     mod pacer {
         use super::super::*;
 

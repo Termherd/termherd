@@ -7,6 +7,13 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed (a dead pane says it is dead)
+
+- A pane whose shell exited with a failure kept its cursor and looked alive.
+  It now ends with `[process exited with code N. Press Enter to close]`, and
+  Enter closes it. Under `cmd.exe` a bare `exit` after a failed command is
+  such an exit.
+
 ### Added (`termherd mcp-proxy` for Antigravity and non-`--mcp-config` CLIs)
 
 - Added the `termherd mcp-proxy` subcommand, a stdio-to-HTTP bridge that reads
