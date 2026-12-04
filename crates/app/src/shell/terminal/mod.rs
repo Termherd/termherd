@@ -3,7 +3,7 @@
 //! the pure pointer/selection geometry; and this module owns the shared cell
 //! metric ([`cell_size`]). The OS handoffs the shell performs for links and
 //! notifications live in `shell/effects/os.rs`; the byte protocol and the grid
-//! model live in `termherd_pty`.
+//! model live in `termute_pty`.
 
 mod canvas;
 mod selection;

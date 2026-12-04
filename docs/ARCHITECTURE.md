@@ -1,4 +1,4 @@
-# TermHerd — Architecture
+# Termute — Architecture
 
 **Date:** 2026-06-12 (rev. 3 — Windows + Linux first-class at v1; rev. 2
 2026-05-27 session-workspace product, IDE deferred)
@@ -46,8 +46,8 @@ validated: a session workspace is squarely in pure-native-Rust territory.
 | Async runtime | **tokio** | PTY read loops, fs watch, the MCP servers | Must |
 | Errors / logging | **thiserror**/`anyhow` + **tracing** | typed errors, structured logs | Must |
 | Release/update | **dist** (CLI archives) + **cargo-packager** (installers) | one GitHub release; installers unsigned for now and no self-update yet (§14) | Must (update = Should) |
-| IDE bridge (termherd as MCP client, §7) | tokio-tungstenite | per-session WS + JSON-RPC | **Deferred (Unsure)** |
-| MCP servers (live bridge, stdio) | `rmcp` (live bridge); `serde_json` only (stdio) | termherd as MCP *server* (§7, §15) | Shipped |
+| IDE bridge (termute as MCP client, §7) | tokio-tungstenite | per-session WS + JSON-RPC | **Deferred (Unsure)** |
+| MCP servers (live bridge, stdio) | `rmcp` (live bridge); `serde_json` only (stdio) | termute as MCP *server* (§7, §15) | Shipped |
 | Diff / highlight | `similar` + `syntect` | diff + syntax for the panel | **Deferred (Unsure)** |
 
 Tabs, splits, and the keymap need **no new crates** — they are pure logic in
@@ -61,7 +61,7 @@ structurally prevents a new god-object.
 
 ```text
                        ┌──────────────────────────────────┐
-                       │  crates/app   (bin: termherd)     │
+                       │  crates/app   (bin: termute)     │
                        │  iced GUI — tab bar, split panes,  │
                        │  terminal widget; thin translator  │
                        └─────────────────┬─────────────────┘
@@ -106,7 +106,7 @@ structurally prevents a new god-object.
   shipped MCP **control surface** (`F-mcp-control-surface`, #90): its live
   bridge is a module inside `app` (§7, §8), and `crates/mcp` holds its stdio
   server and the option catalogue both servers share (§15). What stays
-  deferred is the IDE bridge (`IdeBridge`, termherd as an MCP **client**,
+  deferred is the IDE bridge (`IdeBridge`, termute as an MCP **client**,
   §7), which has no crate and no port yet.
 - The rule is CI-enforceable, so "main.js → 1,461 LOC" cannot recur.
 
@@ -208,7 +208,7 @@ Each adapter implements a `core` port and fixes a specific v0.0.30 defect.
   `tokio::timeout` on every round-trip (Q7). Not in the v1 path.
 
   **Not to be confused with the shipped MCP control surface** (#90). That one
-  runs the other way round — termherd is the *server* and the Claude sessions
+  runs the other way round — termute is the *server* and the Claude sessions
   it hosts are the clients. The live bridge lives in `app` (`app::mcp` over
   `shell::bridge` / `shell::serve`), because it is a bridge *into* the shell
   rather than a port `core` calls *out* through; what `crates/mcp` holds is
@@ -299,11 +299,11 @@ geometry. Fully testable without a GUI.
 
 If the Unsure bet is taken: CLI → WS `openDiff` → `Event::DiffRequested` → diff
 panel → `Effect::ReplyDiff`, with a timeout bound (Q7). Until then,
-TermHerd does **not** register as an IDE and Claude uses the real editor.
+Termute does **not** register as an IDE and Claude uses the real editor.
 
 ## 11. Data, storage & Claude compatibility
 
-- App data: `~/.termherd/` SQLite (WAL, FTS5); fresh schema + one-time import
+- App data: `~/.termute/` SQLite (WAL, FTS5); fresh schema + one-time import
   from the Electron app's DB (`~/.switchboard/switchboard.db`, OQ3).
 - Reads `~/.claude/projects/**` and `~/.claude/` unchanged. **v1 writes nothing
   under `~/.claude/ide`** (no IDE registration) — one less coordination point.
@@ -375,7 +375,7 @@ their job graphs.
 | `app` | iced GUI: sidebar, tabs, splits, terminal; live MCP bridge | `iced` | Must |
 | `mcp` | stdio MCP server binary + settings-option catalogue | `core` | Shipped |
 | `private-fs` | owner-only files and directories | — | Shipped |
-| IDE bridge | per-session IDE/MCP WS server (termherd as MCP client, sketched in §7); no crate yet, and not `mcp` | `tokio-tungstenite` | Deferred |
+| IDE bridge | per-session IDE/MCP WS server (termute as MCP client, sketched in §7); no crate yet, and not `mcp` | `tokio-tungstenite` | Deferred |
 
 ## 16. Migration path from the Electron app
 

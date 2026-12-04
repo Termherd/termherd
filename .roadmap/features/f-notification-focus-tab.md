@@ -6,7 +6,7 @@ status = "done"
 target = ["Should"]
 +++
 
-Clicking a tab's desktop notification brings termherd forward on that tab.
+Clicking a tab's desktop notification brings termute forward on that tab.
 
 Built in #352. **Confirmed by a real click on macOS** (2026-10-08): a Claude
 session that finished in a background tab raised a notification, and clicking it
@@ -25,7 +25,7 @@ there returns "expired" at once and never sees the click; XDG needs the
 `"default"` action declared and replaces a session's notification in place,
 so one waiter per session; Windows answers `Expired` when a toast times out
 into the action centre, so a click from there is lost, and the toast is
-attributed to PowerShell until termherd registers an application id. A waiting
+attributed to PowerShell until termute registers an application id. A waiting
 thread cannot be cancelled from outside the backend, so at most 16 wait at
 once; past that a notification posts without a click. Builds on
 [F-status-notifications](#f-status-notifications). Torture report:

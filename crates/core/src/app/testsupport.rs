@@ -1,6 +1,6 @@
 //! Shared test helpers for the `app` submodule test suites.
 
-use termherd_claude::digest::SessionDigest;
+use termute_claude::digest::SessionDigest;
 
 use crate::browser::SessionRecord;
 use crate::snapshot::WorkspaceSnapshot;

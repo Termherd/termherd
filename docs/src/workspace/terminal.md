@@ -145,18 +145,18 @@ zoom-in answers that key with or without Shift; `mod+plus` is the keypad
 
 ## Clickable links
 
-URLs in terminal output (`http`, `https`, `file`, `ftp`, `termherd`) are
+URLs in terminal output (`http`, `https`, `file`, `ftp`, `termute`) are
 detected per row. Hold <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>: the link under the
 pointer underlines and the cursor becomes a hand;
 <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+click opens it in your OS default handler.
 Trailing prose punctuation and unbalanced brackets are trimmed from the match.
-A `termherd://` link comes back to termherd itself: see
+A `termute://` link comes back to termute itself: see
 [Opening a tab from a link](tabs-and-splits.md#opening-a-tab-from-a-link).
 
 **Hidden hyperlinks** work the same way. A program can print a label over a
 URL it never shows — the OSC 8 escape, which `gh`, `ls --hyperlink`, `cargo`
 and Claude Code's rendered markdown all emit — so a table cell reading `#76`
-may point at the full issue URL. termherd carries that target with the grid:
+may point at the full issue URL. termute carries that target with the grid:
 hover the label and it underlines, click it and the hidden URL opens. Where a
 label sits over a hyperlink *and* looks like a URL itself, the hyperlink wins —
 it is what the program meant, the text is only its face.
@@ -227,7 +227,7 @@ with a logged warning, instead of failing the file. See
 
 ## What the shell announces
 
-TermHerd tracks the session's working directory from the shell's own OSC 7
+Termute tracks the session's working directory from the shell's own OSC 7
 announcements, so a pane's `cwd` follows your `cd`s rather than reporting the
 directory it was launched in forever. That live `cwd` is what
 <kbd>Cmd</kbd>+<kbd>T</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>
@@ -237,10 +237,10 @@ reports over
 
 ## The environment a pane starts with
 
-A pane inherits TermHerd's environment, with two kinds of change: the
+A pane inherits Termute's environment, with two kinds of change: the
 terminal identity Claude's status stream needs (see
-[Status](status.md)), and nothing of a Claude Code session TermHerd itself
-was started from. Started from a Claude Code shell, TermHerd would otherwise
+[Status](status.md)), and nothing of a Claude Code session Termute itself
+was started from. Started from a Claude Code shell, Termute would otherwise
 pass that session's `CLAUDECODE`, `CLAUDE_CODE_SESSION_ID`, `CLAUDE_PID`,
 messaging socket and the like to every pane, and a Claude launched there took
 itself for part of the parent session and could not be named. Variables you

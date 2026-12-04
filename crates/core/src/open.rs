@@ -1,4 +1,4 @@
-//! How a file leaves termherd: the configured editor command, or the OS
+//! How a file leaves termute: the configured editor command, or the OS
 //! default handler.
 //!
 //! Pure — the parse and the substitution live here, the spawn lives in the

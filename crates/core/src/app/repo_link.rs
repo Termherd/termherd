@@ -1,4 +1,4 @@
-//! A `termherd://open` link: bring forward the tab working in a repo, or open
+//! A `termute://open` link: bring forward the tab working in a repo, or open
 //! a shell there.
 
 use super::*;

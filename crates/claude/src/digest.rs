@@ -611,7 +611,7 @@ mod tests {
 
     #[test]
     fn a_name_outside_the_palette_leaves_no_colour_rather_than_a_stale_one() {
-        // The session has a colour termherd cannot draw; showing the one
+        // The session has a colour termute cannot draw; showing the one
         // before it would claim a colour the session no longer has.
         let lines = [color_line(&"blue".into()), color_line(&"magenta".into())];
         assert_eq!(color_after(&lines), None);

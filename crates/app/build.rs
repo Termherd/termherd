@@ -1,4 +1,4 @@
-//! Build script: embed the Windows application icon into `termherd.exe`, so the
+//! Build script: embed the Windows application icon into `termute.exe`, so the
 //! executable and the shortcuts the installer creates show the app icon in
 //! Explorer, the Start menu and the taskbar, and the manifest that keeps a
 //! console window from opening beside it ([`MANIFEST`]). A no-op on every
@@ -16,7 +16,7 @@ fn main() {
     embed_windows_resources();
 }
 
-/// Stamp the wall-clock build time (UTC) into `TERMHERD_BUILD_DATE` so `main`
+/// Stamp the wall-clock build time (UTC) into `TERMUTE_BUILD_DATE` so `main`
 /// can surface it on the startup log line via `env!`. Dependency-free: the
 /// civil-date conversion is Howard Hinnant's `days_from_civil` inverse.
 fn emit_build_date() {
@@ -26,7 +26,7 @@ fn emit_build_date() {
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_secs())
         .unwrap_or(0);
-    println!("cargo:rustc-env=TERMHERD_BUILD_DATE={}", format_utc(secs));
+    println!("cargo:rustc-env=TERMUTE_BUILD_DATE={}", format_utc(secs));
 }
 
 /// UNIX seconds -> `YYYY-MM-DD HH:MM:SS UTC`, no external crate.
@@ -50,7 +50,7 @@ fn format_utc(secs: u64) -> String {
 
 /// The application manifest. `consoleAllocationPolicy` `detached` keeps the
 /// console subsystem — a terminal still lends the process its console, so
-/// `termherd mcp-config > file` works in every shell — but stops Windows from
+/// `termute mcp-config > file` works in every shell — but stops Windows from
 /// opening a console window when nothing hands one over (Explorer, the Start
 /// menu). Windows 11 24H2 and later read it; older versions ignore it and open
 /// the console as before.

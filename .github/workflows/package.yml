@@ -52,11 +52,11 @@ jobs:
         with:
           tool: cargo-binstall
       - run: cargo binstall -y cargo-packager@0.11.8
-      - run: cargo build --release --target ${{ matrix.target }} -p termherd-app
+      - run: cargo build --release --target ${{ matrix.target }} -p termute-app
 
       - name: Package installers
         run: >
-          cargo packager -p termherd-app --release
+          cargo packager -p termute-app --release
           --target ${{ matrix.target }}
           --formats ${{ matrix.formats }}
           --out-dir "${{ github.workspace }}/dist"

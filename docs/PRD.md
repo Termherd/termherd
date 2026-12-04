@@ -1,4 +1,4 @@
-# TermHerd — Product Requirements Document
+# Termute — Product Requirements Document
 
 **Date:** 2026-06-13 (rev. 5 — `F-store-cache` (SQLite) moved to the bottom
 of Should: it is an optimisation over the in-memory scan/search, not a
@@ -17,7 +17,7 @@ The owner's prioritisation moves **IDE emulation and diff review to "Unsure"**
 and promotes **tabs, terminal splits, keyboard shortcuts, status
 notifications, and search** to Must. That reframes the product:
 
-> TermHerd is a **terminal workspace for Claude Code sessions** — browse,
+> Termute is a **terminal workspace for Claude Code sessions** — browse,
 > launch, arrange (tabs + splits), monitor, and search many sessions from one
 > native window. It is **not** an IDE: Claude continues to use the user's real
 > editor for file edits.
@@ -27,7 +27,7 @@ single largest, hardest native build — leaves the critical path**, and the new
 risk concentration (terminal multiplexing) is exactly the capability the owner
 wants. Risk now aligns with value.
 
-Dropping IDE emulation has one clean consequence: TermHerd does **not**
+Dropping IDE emulation has one clean consequence: Termute does **not**
 register in `~/.claude/ide`, so the CLI falls back to the user's configured
 editor (VS Code / Cursor) — the behaviour the Electron app already exposes as a
 toggle. Status notifications do **not** depend on this; they come from parsing
@@ -183,7 +183,7 @@ Abbreviated acceptance criteria.
   h/v, move focus, focus search, open new session — all reachable by keyboard;
   bindings persist.
 - FR10 — Thin settings: shell profile and theme, persisted to
-  `~/.termherd/settings.json`. Grown since, one block per shipped need —
+  `~/.termute/settings.json`. Grown since, one block per shipped need —
   terminal font size and colours, sidebar truncation, close confirmation, the
   screencast budget, the keymap overrides of FR9, and the editor command a
   clicked path opens in. The annotated list is
@@ -195,10 +195,10 @@ Abbreviated acceptance criteria.
 
 ### Shell
 
-- FR11 — Single-instance: one termherd per login session (Q8). A second
-  launch hands any `termherd://` link to the running instance and exits; the
+- FR11 — Single-instance: one termute per login session (Q8). A second
+  launch hands any `termute://` link to the running instance and exits; the
   exit codes are in `docs/src/guide/installation.md`, the per-OS link path
-  in `F-url-scheme`. termherd does not raise its window when a link or a
+  in `F-url-scheme`. termute does not raise its window when a link or a
   second launch arrives.
 - FR12 — Window bounds persist and restore, and so does the tab strip inside
   the window (`layout.json`, `F-layout-restore`).
@@ -218,7 +218,7 @@ Mapped from the NFR scorecard; each prior gap becomes a requirement.
   Linux: signed checksums on releases.
 - **Auto-update** — Should; background check/download from GitHub Releases.
 - **Security** — no webview ⇒ no remote-content/CSP surface; fs access scoped
-  to `~/.claude` (read) and `~/.termherd` (read/write), with one narrow,
+  to `~/.claude` (read) and `~/.termute` (read/write), with one narrow,
   ADR-ratified write exception for in-app plan/memory editing — writes reach
   only `~/.claude/CLAUDE.md` and `~/.claude/plans/*.md`, never the session tree
   (see [`docs/adr/0001`](adr/0001-plans-memory-write-scope.md)); **no
@@ -228,7 +228,7 @@ Mapped from the NFR scorecard; each prior gap becomes a requirement.
   `open.command` (FR10) replaces that handoff and lifts the refusal: the
   program is the user's own, named in their settings file, and the command is
   split into arguments *before* the path is substituted — so what the terminal
-  printed is an argument by construction, never a second command. termherd
+  printed is an argument by construction, never a second command. termute
   renders it into no shell grammar. One platform detail bounds that: a Windows
   program that is a `.bat`/`.cmd` (the form the settings template recommends
   there, since VS Code ships `code.cmd`) is launched by the standard library
@@ -240,8 +240,8 @@ Mapped from the NFR scorecard; each prior gap becomes a requirement.
   smooth (GPU-accelerated rendering).
 - **Observability** — single `tracing` stack, structured, leveled (Q11).
 - **Data/storage** — v1 Must persists only small config files under
-  `~/.termherd/` (window, settings); the SQLite (WAL, FTS5) cache at
-  `~/.termherd/` is Should (`F-store-cache`, OQ3). Reads
+  `~/.termute/` (window, settings); the SQLite (WAL, FTS5) cache at
+  `~/.termute/` is Should (`F-store-cache`, OQ3). Reads
   `~/.claude/projects` + `~/.claude/` unchanged ⇒ coexistence with Electron.
 - **Toolchain** — `rust-toolchain.toml` pins the version (Q10).
 
@@ -296,7 +296,7 @@ critical path.
 - OQ1 — Final GUI crate: `iced` (recommended — Elm/testable, the pane tree maps
   cleanly to it) vs `egui` (faster MVP) vs `GPUI` (best terminal primitives).
 - OQ2 — Keymap config format (TOML keymap file? defaults + overrides?).
-- OQ3 — Storage: fresh `~/.termherd` schema + one-time import from the
+- OQ3 — Storage: fresh `~/.termute` schema + one-time import from the
   Electron DB, or read the existing schema? (Recommend: fresh + import.)
 - OQ4 — Do tabs and splits share one focus model with the Could `F-session-grid`
   (grid = a saved layout preset)? (Recommend: yes — design once.)

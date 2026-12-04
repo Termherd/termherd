@@ -1,5 +1,5 @@
 //! The PTY host: [`PtyManager`] owns every live session and implements
-//! [`termherd_core::ports::PtyHost`]. `spawn` wires a session's three threads
+//! [`termute_core::ports::PtyHost`]. `spawn` wires a session's three threads
 //! (reader / waiter / terminal, see [`crate::session`]) and the control methods
 //! forward user actions to it over the command channel. Construct once in
 //! `main()` and inject as a `dyn PtyHost` (no global state, AGENTS.md quality
@@ -10,16 +10,16 @@ use std::io::Write;
 use std::sync::{Arc, Mutex, PoisonError, RwLock, mpsc};
 
 use portable_pty::{CommandBuilder, PtySize, native_pty_system};
-use termherd_core::ports::{PtyError, PtyHost};
-use termherd_core::workspace::SessionId;
-use termherd_core::{PointerEvent, ScrollTarget, SelectOp, SpawnSpec};
+use termute_core::ports::{PtyError, PtyHost};
+use termute_core::workspace::SessionId;
+use termute_core::{PointerEvent, ScrollTarget, SelectOp, SpawnSpec};
 
 use crate::events::EventSink;
 use crate::grid::Palette;
 use crate::kill::finish_kill;
 use crate::launch::{
     PrivateFiles, apply_integration, apply_mcp_config_env, apply_terminal_env,
-    discard_private_files, launch_command, strip_inherited_session_env, strip_termherd_session_env,
+    discard_private_files, launch_command, strip_inherited_session_env, strip_termute_session_env,
     write_mcp_config, write_title_settings,
 };
 use crate::session::{
@@ -142,7 +142,7 @@ fn shell_command(configured: Option<&Shell>, cwd: Option<&str>) -> CommandBuilde
         cmd.cwd(cwd);
     }
     strip_inherited_session_env(&mut cmd);
-    strip_termherd_session_env(&mut cmd);
+    strip_termute_session_env(&mut cmd);
     apply_terminal_env(&mut cmd);
     cmd
 }
@@ -215,8 +215,8 @@ impl PtyHost for PtyManager {
         // `launch_command`). Shells buffer stdin, so writing immediately is
         // safe even before the prompt appears.
         // A Claude launch also carries the settings overlay that keeps its OSC
-        // title — termherd's only status channel for it — switched on.
-        let settings_path = (spec.launch.provider() == Some(termherd_core::Provider::Claude))
+        // title — termute's only status channel for it — switched on.
+        let settings_path = (spec.launch.provider() == Some(termute_core::Provider::Claude))
             .then(|| write_title_settings(&self.private, spec.session))
             .flatten();
         if let Some(command) = launch_command(
@@ -345,7 +345,7 @@ mod tests {
     use crate::PtyEvent;
     use std::num::NonZeroU64;
     use std::time::{Duration, Instant};
-    use termherd_core::{Launch, SessionStatus};
+    use termute_core::{Launch, SessionStatus};
 
     fn sid(n: u64) -> SessionId {
         SessionId(NonZeroU64::new(n).expect("non-zero"))
@@ -353,7 +353,7 @@ mod tests {
 
     /// Session ids restart at 1 per process, so a test writing session files
     /// into the shared temp dir writes — and on teardown deletes — those of
-    /// the termherd the developer is running. Reruns this binary under a temp
+    /// the termute the developer is running. Reruns this binary under a temp
     /// dir holding a running app's files, which must come through untouched,
     /// and must gain none of the suite's.
     #[test]
@@ -385,13 +385,13 @@ mod tests {
             .filter_map(Result::ok)
             .map(|entry| entry.file_name().to_string_lossy().into_owned())
             .filter(|name| {
-                name.starts_with("termherd-")
+                name.starts_with("termute-")
                     && !LIVE_IDS.flat_map(live_names).any(|live| live == *name)
             })
             .collect();
         assert!(
             added.is_empty(),
-            "tests left termherd files there: {added:?}"
+            "tests left termute files there: {added:?}"
         );
         assert!(
             output.status.success() && stdout.contains("test result: ok."),
@@ -405,9 +405,9 @@ mod tests {
     /// The shell dir, mcp config and settings overlay the app names for `id`.
     fn live_names(id: u64) -> [String; 3] {
         [
-            format!("termherd-shell-{id}"),
-            format!("termherd-mcp-{id}.json"),
-            format!("termherd-settings-{id}.json"),
+            format!("termute-shell-{id}"),
+            format!("termute-mcp-{id}.json"),
+            format!("termute-settings-{id}.json"),
         ]
     }
 
@@ -459,7 +459,7 @@ mod tests {
         );
         let id = sid(3);
         mgr.spawn(spec(id)).expect("spawn");
-        let dir = root.path().join("termherd-shell-3");
+        let dir = root.path().join("termute-shell-3");
         assert!(dir.is_dir(), "the shell's startup files went elsewhere");
 
         mgr.kill(id).expect("kill");
@@ -479,7 +479,7 @@ mod tests {
 
     /// Marks the re-run of this binary that has a parent Claude session seeded
     /// into its real environment.
-    const SEEDED_RERUN: &str = "TERMHERD_TEST_SEEDED_CLAUDE_SESSION";
+    const SEEDED_RERUN: &str = "TERMUTE_TEST_SEEDED_CLAUDE_SESSION";
 
     /// What a Claude Code session exports that names it, against what a user
     /// configures in the same namespace.
@@ -553,7 +553,7 @@ mod tests {
         assert_eq!(mgr.len(), 1);
 
         // `echo` exists on every supported shell (cmd, sh, bash, pwsh).
-        mgr.write(id, b"echo TERMHERD_OK\r\n").expect("write");
+        mgr.write(id, b"echo TERMUTE_OK\r\n").expect("write");
 
         let deadline = Instant::now() + Duration::from_secs(15);
         let mut screen = String::new();
@@ -564,7 +564,7 @@ mod tests {
                     screen = s.text();
                     // The command itself echoes the literal; a second line with
                     // just the marker means the shell actually ran it.
-                    if screen.matches("TERMHERD_OK").count() >= 2 {
+                    if screen.matches("TERMUTE_OK").count() >= 2 {
                         saw_marker = true;
                         break;
                     }
@@ -605,8 +605,8 @@ mod tests {
         if cfg!(windows) {
             return;
         }
-        use termherd_core::ports::PtyHost;
-        use termherd_core::{MouseReporting, PointerEvent, PointerKind};
+        use termute_core::ports::PtyHost;
+        use termute_core::{MouseReporting, PointerEvent, PointerKind};
         let (tx, rx) = mpsc::channel::<PtyEvent>();
         let sink: EventSink = Arc::new(move |ev| {
             let _ = tx.send(ev);

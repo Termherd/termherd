@@ -1,8 +1,8 @@
-//! termherd-scan — filesystem discovery adapter (`F-session-browser`, M1).
+//! termute-scan — filesystem discovery adapter (`F-session-browser`, M1).
 //!
 //! Walks `~/.claude/projects`, derives each folder's real project path and
-//! digests every session JSONL, using the pure `termherd-claude` codec.
-//! Implements [`termherd_core::ports::ProjectScanner`].
+//! digests every session JSONL, using the pure `termute-claude` codec.
+//! Implements [`termute_core::ports::ProjectScanner`].
 //!
 //! The walking order is a faithful port of upstream's
 //! `deriveProjectPath` + `session-cache.readFolderFromFilesystem`
@@ -44,8 +44,8 @@ mod watch;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-use termherd_core::SessionRecord;
-use termherd_core::ports::{ProjectScanner, ScanError};
+use termute_core::SessionRecord;
+use termute_core::ports::{ProjectScanner, ScanError};
 use tracing::{debug, warn};
 
 use antigravity::scan_antigravity;
@@ -125,7 +125,7 @@ impl ProjectScanner for FsScanner {
             warn!(
                 skipped = outcome.skipped.len(),
                 "folders skipped (no cwd derivable); \
-                 set RUST_LOG=termherd_scan=debug for the list"
+                 set RUST_LOG=termute_scan=debug for the list"
             );
         }
         debug!(sessions = outcome.records.len(), root = %self.root.display(), "scan complete");

@@ -1,6 +1,6 @@
-//! termherd-mcp — the control-surface MCP server (`F-mcp-control-surface`).
+//! termute-mcp — the control-surface MCP server (`F-mcp-control-surface`).
 //!
-//! A view of termherd's configuration, spoken as MCP over stdio so an in-app
+//! A view of termute's configuration, spoken as MCP over stdio so an in-app
 //! Claude session can ask "what can I configure?" — and now change it — without
 //! leaving the conversation. It exposes the [`list_options`](handle_message)
 //! and [`set_option`](handle_message) tools, the option **schema** resource,
@@ -27,9 +27,9 @@ use serde_json::{Value, json};
 /// The MCP protocol revision we answer with when the client does not pin one.
 const DEFAULT_PROTOCOL_VERSION: &str = "2024-11-05";
 /// The URI the option schema is published under as an MCP resource.
-pub const SCHEMA_URI: &str = "termherd://options/schema";
+pub const SCHEMA_URI: &str = "termute://options/schema";
 /// The URI the keymap (`keys`) catalogue is published under as an MCP resource.
-pub const KEYS_URI: &str = "termherd://keys/schema";
+pub const KEYS_URI: &str = "termute://keys/schema";
 
 /// One configurable option exposed over the control surface. `pointer` is a
 /// JSON Pointer (RFC 6901) into `settings.json`, so reading a value never needs
@@ -54,10 +54,10 @@ pub struct OptionSpec {
 /// What `list_options` does, worded once for both surfaces that carry it (this
 /// stdio server and the live bridge).
 pub const LIST_OPTIONS_DESCRIPTION: &str =
-    "List termherd's configurable options with their current values.";
+    "List termute's configurable options with their current values.";
 
 /// What `set_option` does, worded once for both surfaces that carry it.
-pub const SET_OPTION_DESCRIPTION: &str = "Set one writable termherd option by id (see `writable` in list_options); the change lands in settings.json, which a running termherd applies at once. A read-only option or an out-of-shape value is refused, nothing written.";
+pub const SET_OPTION_DESCRIPTION: &str = "Set one writable termute option by id (see `writable` in list_options); the change lands in settings.json, which a running termute applies at once. A read-only option or an out-of-shape value is refused, nothing written.";
 
 /// The option catalog — the single source of what the control surface exposes.
 /// Kept small for this first draft; `keys` (the keymap overrides) and the
@@ -317,7 +317,7 @@ fn set_pointer(root: &mut Value, pointer: &str, value: Value) {
 /// (`null` when unbound). Read-only for now — rebinding is a later slice.
 #[must_use]
 pub fn keys_resource(settings: &Value) -> Value {
-    let actions: Vec<Value> = termherd_core::action_catalog(termherd_core::Platform::current())
+    let actions: Vec<Value> = termute_core::action_catalog(termute_core::Platform::current())
         .into_iter()
         .map(|binding| {
             // Current binding: whatever the `keys` section holds for this action
@@ -394,7 +394,7 @@ fn initialize_result(message: &Value) -> Value {
     json!({
         "protocolVersion": version,
         "capabilities": { "tools": {}, "resources": {} },
-        "serverInfo": { "name": "termherd-mcp", "version": env!("CARGO_PKG_VERSION") },
+        "serverInfo": { "name": "termute-mcp", "version": env!("CARGO_PKG_VERSION") },
     })
 }
 
@@ -484,7 +484,7 @@ fn resources_list_result() -> Value {
             {
                 "uri": SCHEMA_URI,
                 "name": "Option schema",
-                "description": "The schema of termherd's configurable options.",
+                "description": "The schema of termute's configurable options.",
                 "mimeType": "application/json",
             },
             {
@@ -573,7 +573,7 @@ mod tests {
         });
         let resp = respond(&req, &json!({}));
         assert_eq!(resp["result"]["protocolVersion"], json!("2025-06-18"));
-        assert_eq!(resp["result"]["serverInfo"]["name"], json!("termherd-mcp"));
+        assert_eq!(resp["result"]["serverInfo"]["name"], json!("termute-mcp"));
         assert!(resp["result"]["capabilities"].get("tools").is_some());
     }
 
@@ -650,7 +650,7 @@ mod tests {
 
         let bad = json!({
             "jsonrpc": "2.0", "id": 6, "method": "resources/read",
-            "params": { "uri": "termherd://nope" }
+            "params": { "uri": "termute://nope" }
         });
         let resp = respond(&bad, &json!({}));
         assert_eq!(resp["error"]["code"], json!(-32602));
@@ -856,7 +856,7 @@ mod tests {
         // The catalogue mirrors core's bindable vocabulary, not an empty list.
         assert_eq!(
             actions.len(),
-            termherd_core::action_catalog(termherd_core::Platform::current()).len()
+            termute_core::action_catalog(termute_core::Platform::current()).len()
         );
         let copy = actions
             .iter()

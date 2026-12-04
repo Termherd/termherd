@@ -8,7 +8,7 @@ target = ["Must"]
 
 A native PTY terminal per session, rendered on an iced canvas.
 
-PTY + native terminal widget (M2): `termherd-pty` adapter (`portable-pty` +
+PTY + native terminal widget (M2): `termute-pty` adapter (`portable-pty` +
 `alacritty_terminal`, reader + terminal thread per session, cursor-report reply
 for ConPTY); iced `canvas` renders the colour grid + cursor; raw keyboard
 routed to the focused PTY; wheel scrollback; drag-to-select + copy; `claude

@@ -20,8 +20,8 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use iced::futures::{SinkExt, Stream};
-use termherd_core::Placement;
-use termherd_core::{
+use termute_core::Placement;
+use termute_core::{
     Action as KeymapAction, App, ClaudeCommand, ClaudeIdentity, ClickCount, KeyChord, LiveSession,
     PointerEvent, PointerRoute, SessionKind, SessionStatus, SnapshotFilter, SnapshotInputs,
     WorkspaceSnapshot, claude_identity, workspace::SplitDir,
@@ -30,7 +30,7 @@ use tokio::sync::{mpsc, oneshot};
 
 use super::Message;
 use super::streams::TakeOnceSource;
-use termherd_claude::session_file::SessionFile;
+use termute_claude::session_file::SessionFile;
 
 /// Depth of the transport→shell request channel. Bounded so a burst of requests
 /// applies backpressure to the caller instead of growing memory without limit —
@@ -86,7 +86,7 @@ pub enum Request {
         /// megabytes of base64 in the caller's context.
         max_width: u32,
     },
-    /// Drive termherd's **own interface** — for the `press_keys` and
+    /// Drive termute's **own interface** — for the `press_keys` and
     /// `run_action` MCP tools. Each [`Press`] is applied in order against the
     /// keyboard-routing ladder, not against a terminal: raw keys *into* a
     /// session are [`Action::Run`]'s job.
@@ -237,10 +237,10 @@ impl fmt::Debug for ShotResult {
     }
 }
 
-/// A workspace mutation an MCP client asks termherd to perform. Each variant
-/// maps onto one or more existing core [`Event`](termherd_core::Event)s applied
+/// A workspace mutation an MCP client asks termute to perform. Each variant
+/// maps onto one or more existing core [`Event`](termute_core::Event)s applied
 /// through `App::apply` — the orchestration surface never bypasses the state
-/// machine, it drives termherd exactly as a keystroke does. A `session`/`pane`
+/// machine, it drives termute exactly as a keystroke does. A `session`/`pane`
 /// field is the stable handle as [`SessionInfo::handle`] reports it, resolved to
 /// a live `SessionId` before anything is applied.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -719,7 +719,7 @@ impl FirstRequest for tokio::task::JoinHandle<Vec<Request>> {
 mod tests {
     use super::*;
     use std::time::Duration;
-    use termherd_core::{
+    use termute_core::{
         Event, ForegroundJob, Launch, LaunchSpec, SessionStatus, SnapshotFilter, SnapshotInputs,
     };
 
@@ -732,7 +732,7 @@ mod tests {
                 cwd: Some(format!("/tmp/p{i}")),
                 launch: Launch::Shell,
                 title: format!("tab {i}"),
-                placement: termherd_core::Placement::Foreground,
+                placement: termute_core::Placement::Foreground,
             }));
         }
         app
@@ -859,7 +859,7 @@ mod tests {
                 |id| Launch::claude_resume(id.to_owned()),
             ),
             title: title.to_owned(),
-            placement: termherd_core::Placement::Foreground,
+            placement: termute_core::Placement::Foreground,
         }));
         let id = app.workspace.focused_session().expect("a focused session");
         id.0.get().to_string()
@@ -901,7 +901,7 @@ mod tests {
         let info = &list_sessions(&app, &BTreeMap::new())[0];
         assert_eq!(
             info.kind,
-            SessionKind::Agent(termherd_core::Provider::Claude)
+            SessionKind::Agent(termute_core::Provider::Claude)
         );
         assert_eq!(info.handle, handle, "the handle is the runtime id");
         assert_eq!(

@@ -8,7 +8,7 @@
 # why; the board says when it gets picked up.
 
 versions = ["Must", "Should", "Could", "Backlog", "Unsure"]
-title = "TermHerd — Roadmap"
+title = "Termute — Roadmap"
 
 # The buckets are the document's shape, not a sort key, so each gets its own
 # section and the column folds into the heading.
@@ -23,7 +23,7 @@ values = ["feature", "fix", "chore"]
 
 # User-facing surfaces rather than crates: `core` and `app` are touched by
 # nearly every feature, so a crate axis would tag most rows the same and rank
-# nothing. A surface answers "what part of termherd does this change".
+# nothing. A surface answers "what part of termute does this change".
 [fields.area]
 values = ["terminal", "workspace", "sidebar", "keymap", "mcp", "sessions", "packaging"]
 multi = true

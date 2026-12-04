@@ -5,8 +5,8 @@
 
 use iced::{Task, window};
 
-use termherd_core::Effect;
-use termherd_core::workspace::{SessionId, Step, Workspace};
+use termute_core::Effect;
+use termute_core::workspace::{SessionId, Step, Workspace};
 
 use super::{Focus, Message, Shell, TabDrag};
 
@@ -57,7 +57,7 @@ impl Shell {
             .get(index)
             .map(|tab| tab.sessions())
             .unwrap_or_default();
-        let effects = self.core.apply(termherd_core::Event::CloseTab(index));
+        let effects = self.core.apply(termute_core::Event::CloseTab(index));
         for id in dying {
             self.screens.remove(&id);
         }
@@ -132,7 +132,7 @@ impl Shell {
             .workspace
             .focused_session()
             .map(|id| self.vanishing_pane(id));
-        prelude.extend(self.core.apply(termherd_core::Event::CloseFocusedPane));
+        prelude.extend(self.core.apply(termute_core::Event::CloseFocusedPane));
         let kill = self.perform(prelude);
         let follow = vanishing.map_or_else(Task::none, |pane| self.after_pane_vanished(pane));
         Task::batch([kill, follow])
@@ -160,7 +160,7 @@ impl Shell {
     /// silent no-op in `core`, so a number key with no matching tab does
     /// nothing.
     pub(super) fn activate_tab(&mut self, index: usize) -> Task<Message> {
-        let effects = self.core.apply(termherd_core::Event::ActivateTab(index));
+        let effects = self.core.apply(termute_core::Event::ActivateTab(index));
         self.perform(effects)
     }
 
@@ -179,7 +179,7 @@ impl Shell {
     pub(super) fn toggle_park_active_tab(&mut self) -> Option<Task<Message>> {
         let index = self.core.workspace.active;
         self.core.workspace.tabs.get(index)?;
-        let effects = self.core.apply(termherd_core::Event::ToggleParkTab(index));
+        let effects = self.core.apply(termute_core::Event::ToggleParkTab(index));
         Some(self.perform(effects))
     }
 
@@ -241,7 +241,7 @@ impl Shell {
             window::Event::Focused => {
                 let effects = self
                     .core
-                    .apply(termherd_core::Event::WindowFocusChanged(true));
+                    .apply(termute_core::Event::WindowFocusChanged(true));
                 self.perform(effects)
             }
             window::Event::Unfocused => {
@@ -256,7 +256,7 @@ impl Shell {
                 self.tab_drag = None;
                 let effects = self
                     .core
-                    .apply(termherd_core::Event::WindowFocusChanged(false));
+                    .apply(termute_core::Event::WindowFocusChanged(false));
                 self.perform(effects)
             }
             // A *folder* dropped on the window adds it to the sidebar
@@ -276,7 +276,7 @@ impl Shell {
         }
     }
 
-    /// The single convergence point for every way the user can quit TermHerd.
+    /// The single convergence point for every way the user can quit Termute.
     /// All three macOS triggers — the window-close button, the menu Quit item,
     /// and Cmd+Q — arrive here as a `CloseRequested` window event: the menu
     /// Quit action is repointed from AppKit's `terminate:` to `performClose:`

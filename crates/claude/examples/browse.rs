@@ -5,13 +5,13 @@
 //! fs checks done inline here are the future `scan` adapter's job, and the
 //! grouping logic previewed here will live in `core`.
 //!
-//! Run with: `cargo run -p termherd-claude --example browse`
+//! Run with: `cargo run -p termute-claude --example browse`
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use termherd_claude::derive::{collapse_worktree, extract_cwd};
-use termherd_claude::digest::{SessionDigest, digest_session};
+use termute_claude::derive::{collapse_worktree, extract_cwd};
+use termute_claude::digest::{SessionDigest, digest_session};
 
 struct SessionRow {
     digest: SessionDigest,
@@ -68,7 +68,7 @@ fn main() {
     }
 
     let total: usize = groups.values().map(Vec::len).sum();
-    println!("TermHerd — aperçu du navigateur de sessions (codec M1)");
+    println!("Termute — aperçu du navigateur de sessions (codec M1)");
     println!(
         "{} projet(s), {} session(s), {} sans prompt réel (ignorées)\n",
         groups.len(),

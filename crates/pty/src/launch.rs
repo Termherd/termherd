@@ -6,9 +6,9 @@
 use std::path::{Path, PathBuf};
 
 use portable_pty::CommandBuilder;
-use termherd_claude::session_id::{is_uuid, is_valid};
-use termherd_core::workspace::SessionId;
-use termherd_core::{AgentLaunch, Launch, McpConfig, Provider};
+use termute_claude::session_id::{is_uuid, is_valid};
+use termute_core::workspace::SessionId;
+use termute_core::{AgentLaunch, Launch, McpConfig, Provider};
 
 use crate::integration::{SHELL_DIR_PREFIX, integration_for};
 
@@ -16,7 +16,7 @@ use crate::integration::{SHELL_DIR_PREFIX, integration_for};
 /// `None` for a plain shell (the bare shell *is* the deliverable). Typing keeps
 /// CLI resolution on the user's own shell + PATH, robust across platforms
 /// (FR4a). `mcp_config`, when set, is the path to a written `mcpServers` file
-/// passed as `--mcp-config` so a Claude session can reach termherd's live
+/// passed as `--mcp-config` so a Claude session can reach termute's live
 /// bridge — the path is on argv, but the token inside the file is not.
 /// `settings` is the [`write_title_settings`] overlay that keeps Claude's
 /// status channel open. A fresh Claude launch's minted id goes on as
@@ -114,10 +114,10 @@ fn claude_launch_command(
 /// Write the settings overlay a Claude launch passes to `--settings`, and return
 /// its path.
 ///
-/// termherd derives every Claude session's activity from the CLI's OSC 0 title
+/// termute derives every Claude session's activity from the CLI's OSC 0 title
 /// (see [`apply_terminal_env`]), and `CLAUDE_CODE_DISABLE_TERMINAL_TITLE` turns
 /// that title off. A user who sets it in `~/.claude/settings.json` silences
-/// termherd's only status channel — and that `env` block outranks the
+/// termute's only status channel — and that `env` block outranks the
 /// environment we spawn with, so exporting the variable back to `0` does
 /// nothing. Only a `--settings` overlay outranks it in turn; it *merges* with
 /// the user's settings rather than replacing them, so nothing else they
@@ -130,7 +130,7 @@ fn claude_launch_command(
 pub fn write_title_settings(private: &PrivateFiles, session: SessionId) -> Option<PathBuf> {
     let path = private.settings(session);
     let json = r#"{"env":{"CLAUDE_CODE_DISABLE_TERMINAL_TITLE":"0"}}"#;
-    match termherd_private_fs::write_file(&path, json) {
+    match termute_private_fs::write_file(&path, json) {
         Ok(()) => Some(path),
         Err(error) => {
             tracing::warn!(
@@ -150,7 +150,7 @@ pub fn write_title_settings(private: &PrivateFiles, session: SessionId) -> Optio
 /// *decides* lives there, pure and unit-tested. It lives in this module because
 /// the files are secrets-adjacent in the same sense as the mcp config: they are
 /// executed by the user's shell, so they go through the same private-write
-/// discipline (see [`termherd_private_fs::create_dir`]).
+/// discipline (see [`termute_private_fs::create_dir`]).
 ///
 /// A shell with no recipe, or a directory that cannot be made privately, leaves
 /// the command untouched: that session then falls back on the foreground process
@@ -206,15 +206,15 @@ fn write_startup_files(dir: &Path, files: &[(PathBuf, String)]) -> std::io::Resu
         return Ok(());
     }
     // Session ids restart at 1 with each run, so a directory left behind by a
-    // crashed one would collide — and [`termherd_private_fs::create_dir`]
+    // crashed one would collide — and [`termute_private_fs::create_dir`]
     // refuses to adopt what it finds, which would cost that session its marks
     // *for good*. Clearing first
     // keeps that refusal aimed at directories we could not have written: in a
     // shared temp directory another user's entry cannot be removed either.
     let _ = std::fs::remove_dir_all(dir);
-    termherd_private_fs::create_dir(dir)?;
+    termute_private_fs::create_dir(dir)?;
     for (path, contents) in files {
-        termherd_private_fs::write_file(path, contents)?;
+        termute_private_fs::write_file(path, contents)?;
     }
     Ok(())
 }
@@ -224,7 +224,7 @@ fn write_startup_files(dir: &Path, files: &[(PathBuf, String)]) -> std::io::Resu
 /// torn down.
 ///
 /// Without it each run leaves its temp files behind for good — and the mcp
-/// config holds a **bearer token** for termherd's live bridge, which has no
+/// config holds a **bearer token** for termute's live bridge, which has no
 /// business outliving the session it authorised. Best-effort by construction:
 /// a file already gone is the desired state, and a teardown is no place to fail.
 pub(crate) fn discard_private_files(private: &PrivateFiles, session: SessionId) {
@@ -262,22 +262,21 @@ impl PrivateFiles {
     /// Where [`write_mcp_config`] puts `session`'s mcp config.
     #[must_use]
     pub fn mcp_config(&self, session: SessionId) -> PathBuf {
-        self.0
-            .join(format!("termherd-mcp-{}.json", session.0.get()))
+        self.0.join(format!("termute-mcp-{}.json", session.0.get()))
     }
 
     /// Where [`write_title_settings`] puts `session`'s settings overlay.
     #[must_use]
     pub fn settings(&self, session: SessionId) -> PathBuf {
         self.0
-            .join(format!("termherd-settings-{}.json", session.0.get()))
+            .join(format!("termute-settings-{}.json", session.0.get()))
     }
 }
 
 /// Write the `mcpServers` config for a Claude launch and return its path, so
 /// `launch_command` can point `--mcp-config` at it. The file — not argv — holds
 /// the bearer token. The text itself comes from
-/// [`termherd_claude::mcp::servers_config`], shared with the attach path so one
+/// [`termute_claude::mcp::servers_config`], shared with the attach path so one
 /// config format stays one config format. `None` (logged, not fatal) if the
 /// write fails: the session then launches without the live bridge.
 pub fn write_mcp_config(
@@ -286,8 +285,8 @@ pub fn write_mcp_config(
     config: &McpConfig,
 ) -> Option<PathBuf> {
     let path = private.mcp_config(session);
-    let json = termherd_claude::mcp::servers_config(&config.url, &config.token);
-    match termherd_private_fs::write_file(&path, &json) {
+    let json = termute_claude::mcp::servers_config(&config.url, &config.token);
+    match termute_private_fs::write_file(&path, &json) {
         Ok(()) => Some(path),
         Err(error) => {
             tracing::warn!(
@@ -301,7 +300,7 @@ pub fn write_mcp_config(
 
 /// What [`apply_terminal_env`] advertises as the host terminal. Claude CLI only
 /// emits its status / notification OSC sequences (the busy / idle / attention
-/// signals `termherd_claude::osc` decodes, FR8) when it believes it is running
+/// signals `termute_claude::osc` decodes, FR8) when it believes it is running
 /// under iTerm2 — it sniffs `TERM_PROGRAM`. Without this the status stays on
 /// whatever it was at launch (`Starting`), which is the "tab status stuck" bug.
 const TERM_PROGRAM: &str = "iTerm.app";
@@ -321,14 +320,14 @@ pub(crate) fn apply_terminal_env(cmd: &mut CommandBuilder) {
 
 /// The variables a Claude Code session exports to every process it starts, each
 /// naming *that* session: its id, its pid, its messaging socket and token, the
-/// mark that a process runs inside it. A termherd started from such a process
+/// mark that a process runs inside it. A termute started from such a process
 /// would otherwise hand them to every PTY, and a Claude started there takes
 /// itself for part of the parent session — it then wrote no
-/// `~/.claude/sessions/<pid>.json`, which is how termherd names a session.
+/// `~/.claude/sessions/<pid>.json`, which is how termute names a session.
 ///
 /// A list, not a `CLAUDE` prefix: the same namespace holds what a user
 /// configures on purpose (`CLAUDE_CONFIG_DIR`, `CLAUDE_CODE_USE_BEDROCK`, …),
-/// which must keep reaching the sessions termherd starts.
+/// which must keep reaching the sessions termute starts.
 pub(crate) const INHERITED_SESSION_VARS: &[&str] = &[
     "CLAUDECODE",
     "CLAUDE_CODE_ENTRYPOINT",
@@ -355,27 +354,27 @@ pub(crate) fn strip_inherited_session_env(cmd: &mut CommandBuilder) {
     }
 }
 
-/// TermHerd's own per-session environment variables. Stripped before every
-/// spawn so a plain shell or a nested TermHerd instance never inherits an
+/// Termute's own per-session environment variables. Stripped before every
+/// spawn so a plain shell or a nested Termute instance never inherits an
 /// outer session's live-bridge pointer; agent launches that own a bridge
 /// re-export their own path via [`apply_mcp_config_env`].
-pub(crate) const TERMHERD_SESSION_VARS: &[&str] = &[termherd_core::locations::MCP_CONFIG_VAR];
+pub(crate) const TERMUTE_SESSION_VARS: &[&str] = &[termute_core::locations::MCP_CONFIG_VAR];
 
-/// Remove every [`TERMHERD_SESSION_VARS`] entry from what `cmd` will spawn
+/// Remove every [`TERMUTE_SESSION_VARS`] entry from what `cmd` will spawn
 /// with.
-pub(crate) fn strip_termherd_session_env(cmd: &mut CommandBuilder) {
-    for name in TERMHERD_SESSION_VARS {
+pub(crate) fn strip_termute_session_env(cmd: &mut CommandBuilder) {
+    for name in TERMUTE_SESSION_VARS {
         cmd.env_remove(name);
     }
 }
 
 /// Export the session's private `mcpServers` file path into the spawned PTY
 /// environment so CLIs without a `--mcp-config` flag (such as Antigravity) can
-/// reach the parent instance's live bridge through `termherd mcp-proxy`. The
+/// reach the parent instance's live bridge through `termute mcp-proxy`. The
 /// file — not the environment — holds the bearer token.
 pub(crate) fn apply_mcp_config_env(cmd: &mut CommandBuilder, mcp_config: Option<&Path>) {
     if let Some(path) = mcp_config {
-        cmd.env(termherd_core::locations::MCP_CONFIG_VAR, path);
+        cmd.env(termute_core::locations::MCP_CONFIG_VAR, path);
     }
 }
 
@@ -470,42 +469,42 @@ mod tests {
     }
 
     #[test]
-    fn stripping_termherd_session_env_removes_mcp_config_var() {
+    fn stripping_termute_session_env_removes_mcp_config_var() {
         let mut cmd = CommandBuilder::new("/bin/sh");
         cmd.env(
-            termherd_core::locations::MCP_CONFIG_VAR,
+            termute_core::locations::MCP_CONFIG_VAR,
             "/tmp/parent-mcp.json",
         );
-        cmd.env("TERMHERD_DATA_DIR", "/tmp/data");
-        strip_termherd_session_env(&mut cmd);
+        cmd.env("TERMUTE_DATA_DIR", "/tmp/data");
+        strip_termute_session_env(&mut cmd);
         assert!(
-            cmd.get_env(termherd_core::locations::MCP_CONFIG_VAR)
+            cmd.get_env(termute_core::locations::MCP_CONFIG_VAR)
                 .is_none(),
-            "parent TERMHERD_MCP_CONFIG must not leak into child spawns"
+            "parent TERMUTE_MCP_CONFIG must not leak into child spawns"
         );
         assert_eq!(
-            cmd.get_env("TERMHERD_DATA_DIR"),
+            cmd.get_env("TERMUTE_DATA_DIR"),
             Some("/tmp/data".as_ref()),
-            "unrelated TERMHERD_* vars stay intact"
+            "unrelated TERMUTE_* vars stay intact"
         );
     }
 
     #[test]
     fn apply_mcp_config_env_exports_only_when_present() {
         let mut without = CommandBuilder::new("/bin/sh");
-        strip_termherd_session_env(&mut without);
+        strip_termute_session_env(&mut without);
         apply_mcp_config_env(&mut without, None);
         assert!(
             without
-                .get_env(termherd_core::locations::MCP_CONFIG_VAR)
+                .get_env(termute_core::locations::MCP_CONFIG_VAR)
                 .is_none()
         );
 
         let mut with = CommandBuilder::new("/bin/sh");
-        strip_termherd_session_env(&mut with);
+        strip_termute_session_env(&mut with);
         apply_mcp_config_env(&mut with, Some(mcp()));
         assert_eq!(
-            with.get_env(termherd_core::locations::MCP_CONFIG_VAR),
+            with.get_env(termute_core::locations::MCP_CONFIG_VAR),
             Some(mcp().as_os_str())
         );
     }
@@ -549,17 +548,17 @@ mod tests {
 
     /// The three flags a fully-wired Claude launch carries, as paths.
     fn mcp() -> &'static Path {
-        Path::new("/tmp/termherd-mcp-3.json")
+        Path::new("/tmp/termute-mcp-3.json")
     }
     fn settings() -> &'static Path {
-        Path::new("/tmp/termherd-settings-3.json")
+        Path::new("/tmp/termute-settings-3.json")
     }
 
     /// What a launch *set* on the builder, as opposed to what the builder
     /// merely reports: `get_env` answers from the inherited process environment
     /// when nothing overrode it. Every variable these tests are about — TERM,
-    /// TERM_PROGRAM, ZDOTDIR — is one a termherd session exports to its own
-    /// shells, so a test run from inside termherd finds them all there and an
+    /// TERM_PROGRAM, ZDOTDIR — is one a termute session exports to its own
+    /// shells, so a test run from inside termute finds them all there and an
     /// assertion that nothing was set passes for the wrong reason. Reading only
     /// the builder's own overrides is what makes the claim independent of where
     /// the test was launched from.
@@ -714,7 +713,7 @@ mod tests {
     fn a_nested_run_does_not_replay_from_the_directory_it_inherited() {
         // The only assertion that crosses the real `std::env` wiring, and it
         // can only run where the bug exists: a test process launched from a
-        // termherd shell, whose environment carries a generated ZDOTDIR. CI
+        // termute shell, whose environment carries a generated ZDOTDIR. CI
         // inherits none, so there it asserts nothing — which is the whole
         // claim, not a caveat on a broader one, and it says so on the way out
         // rather than reading as coverage from its name. The rule itself is
@@ -724,7 +723,7 @@ mod tests {
             return;
         };
         if !crate::integration::is_generated_shell_dir(&inherited) {
-            eprintln!("skipped: the inherited ZDOTDIR is the user's own, not one termherd wrote");
+            eprintln!("skipped: the inherited ZDOTDIR is the user's own, not one termute wrote");
             return;
         }
         let (_tmp, private) = scratch();
@@ -770,7 +769,7 @@ mod tests {
     fn a_claude_launch_with_an_mcp_config_passes_the_flag_before_resume() {
         assert_eq!(
             launch_command(&Launch::claude_fresh(None), Some(mcp()), None),
-            Some("claude --mcp-config /tmp/termherd-mcp-3.json\r".to_owned()),
+            Some("claude --mcp-config /tmp/termute-mcp-3.json\r".to_owned()),
             "a fresh Claude gets the mcp flag"
         );
         assert_eq!(
@@ -779,7 +778,7 @@ mod tests {
                 Some(mcp()),
                 None
             ),
-            Some("claude --mcp-config /tmp/termherd-mcp-3.json --resume abc-123\r".to_owned()),
+            Some("claude --mcp-config /tmp/termute-mcp-3.json --resume abc-123\r".to_owned()),
             "the mcp flag precedes --resume"
         );
     }
@@ -790,7 +789,7 @@ mod tests {
         // status channel — alive against a user who disabled it globally.
         assert_eq!(
             launch_command(&Launch::claude_fresh(None), None, Some(settings())),
-            Some("claude --settings /tmp/termherd-settings-3.json\r".to_owned())
+            Some("claude --settings /tmp/termute-settings-3.json\r".to_owned())
         );
         assert_eq!(
             launch_command(
@@ -800,8 +799,8 @@ mod tests {
             ),
             Some(
                 concat!(
-                    "claude --mcp-config /tmp/termherd-mcp-3.json",
-                    " --settings /tmp/termherd-settings-3.json --resume abc-123\r"
+                    "claude --mcp-config /tmp/termute-mcp-3.json",
+                    " --settings /tmp/termute-settings-3.json --resume abc-123\r"
                 )
                 .to_owned()
             ),
@@ -812,7 +811,7 @@ mod tests {
     #[test]
     fn the_settings_overlay_re_enables_the_terminal_title() {
         // The one claim the file exists for: whatever the user's own settings
-        // say, a termherd-launched session reports its status.
+        // say, a termute-launched session reports its status.
         let (_tmp, private) = scratch();
         let path = write_title_settings(&private, session(41)).expect("the overlay is written");
         let written = std::fs::read_to_string(&path).expect("readable overlay");
@@ -845,8 +844,8 @@ mod tests {
                 Some(settings())
             ),
             Some(format!(
-                "claude --mcp-config /tmp/termherd-mcp-3.json \
-                 --settings /tmp/termherd-settings-3.json --session-id {MINTED}\r"
+                "claude --mcp-config /tmp/termute-mcp-3.json \
+                 --settings /tmp/termute-settings-3.json --session-id {MINTED}\r"
             ))
         );
     }

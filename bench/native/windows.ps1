@@ -1,14 +1,14 @@
 # Native S1 and S0 (idle, no session), beside the user's own instance through
 # a private home and TMP. Needs a build whose lock follows TMP; an older one
-# exits with code 2. No S2-S5: termherd ignores posted input.
+# exits with code 2. No S2-S5: termute ignores posted input.
 param(
-  [Parameter(Mandatory)][string]$Exe,         # termherd.exe to measure
+  [Parameter(Mandatory)][string]$Exe,         # termute.exe to measure
   [int]$Reps = 3,
   [switch]$RealHistory,                       # copy ~/.claude/projects into the private home
   [string]$Out = (Join-Path $PSScriptRoot "..\results\native")
 )
 Import-Module (Join-Path $PSScriptRoot "Win.psm1") -Force
-$iso = Join-Path $env:TEMP "termherd-bench-iso"
+$iso = Join-Path $env:TEMP "termute-bench-iso"
 New-Item -ItemType Directory -Force "$iso\tmp", "$iso\home\.claude\projects", $Out | Out-Null
 if ($RealHistory) { Copy-Item -Recurse -Force "$env:USERPROFILE\.claude\projects\*" "$iso\home\.claude\projects\" }
 
@@ -21,7 +21,7 @@ $rows = foreach ($r in 1..$Reps) {
   $p = [Diagnostics.Process]::Start($psi)
   while ($true) {                                 # S1: a sized window, first non-black pixel
     $p.Refresh()
-    if ($p.HasExited) { throw "termherd exited with code $($p.ExitCode) (lock not isolated?)" }
+    if ($p.HasExited) { throw "termute exited with code $($p.ExitCode) (lock not isolated?)" }
     if ($p.MainWindowHandle -ne 0) {
       $rc = New-Object W+RECT; [W]::GetClientRect($p.MainWindowHandle, [ref]$rc) | Out-Null
       if (($rc.R - $rc.L) -ge 1000 -and [W]::Pixel($p.MainWindowHandle, 700, 200) -ne 0) { break }

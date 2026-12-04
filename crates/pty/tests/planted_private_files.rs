@@ -8,9 +8,9 @@ use std::num::NonZeroU64;
 use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 
-use termherd_core::McpConfig;
-use termherd_core::workspace::SessionId;
-use termherd_pty::{PrivateFiles, write_mcp_config, write_title_settings};
+use termute_core::McpConfig;
+use termute_core::workspace::SessionId;
+use termute_pty::{PrivateFiles, write_mcp_config, write_title_settings};
 
 fn session(id: u64) -> Option<SessionId> {
     NonZeroU64::new(id).map(SessionId)

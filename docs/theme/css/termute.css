@@ -1,18 +1,18 @@
-/* TermHerd documentation — terminal chrome, applied to prose.
+/* Termute documentation — terminal chrome, applied to prose.
  *
  * The app is a dark, keyboard-driven workspace; the book borrows exactly two
  * things from it: one accent, and keycaps that read as keys. Everything else
  * stays mdBook's default chrome — the docs are glass. */
 
 :root {
-  --termherd-accent: #4f9dd9;
-  --termherd-rule: #d9dce3;
+  --termute-accent: #4f9dd9;
+  --termute-rule: #d9dce3;
 }
 
 /* The one accent, used only where the reader is acting: links. */
 .content a:link,
 .content a:visited {
-  color: var(--termherd-accent);
+  color: var(--termute-accent);
 }
 
 .content a:hover {
@@ -29,7 +29,7 @@
 
 .content table th,
 .content table td {
-  border: 1px solid var(--termherd-rule);
+  border: 1px solid var(--termute-rule);
   padding: 0.4rem 0.6rem;
   text-align: left;
   vertical-align: top;
@@ -61,7 +61,7 @@
 
 /* Screenshots of a dark app sit on the bench, not on the page background. */
 .content img {
-  border: 1px solid var(--termherd-rule);
+  border: 1px solid var(--termute-rule);
   border-radius: 6px;
   display: block;
   margin: 1.25rem auto;

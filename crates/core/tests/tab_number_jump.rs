@@ -5,8 +5,8 @@
 //! — without any GUI/PTY. It is the closest headless proxy for "press ⌘3, land
 //! on the third tab".
 
-use termherd_core::keymap::tab_jump_mod;
-use termherd_core::{Action, App, Effect, Event, KeyChord, Keymap, Launch, LaunchSpec, Placement};
+use termute_core::keymap::tab_jump_mod;
+use termute_core::{Action, App, Effect, Event, KeyChord, Keymap, Launch, LaunchSpec, Placement};
 
 /// Open a session as a new (active) tab.
 fn launch(app: &mut App, title: &str) {

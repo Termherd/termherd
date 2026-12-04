@@ -8,11 +8,11 @@ target = ["Could"]
 
 Send a confirmed slash command into a Claude session at its prompt.
 
-One write path for every edit termherd makes to a Claude session (#337): a
+One write path for every edit termute makes to a Claude session (#337): a
 closed catalogue (`/rename`, `/color`, `/desktop`), sent only when the session
 is idle, behind a confirmation overlay that names the exact line typed. The
 overlay is a `KeyboardOwner` rung, so `escape` leaves it. Claude drives the
-information termherd shows; termherd sends actions.
+information termute shows; termute sends actions.
 
 Shipped (#337): `core::ClaudeCommand` renders the line, and makes a name safe to
 type — control characters and line breaks become spaces, invisible formatting is

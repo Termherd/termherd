@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use termherd_core::workspace::SessionId;
-use termherd_core::{ForegroundJob, SessionStatus};
+use termute_core::workspace::SessionId;
+use termute_core::{ForegroundJob, SessionStatus};
 
 use crate::grid::Screen;
 

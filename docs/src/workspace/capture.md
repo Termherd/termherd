@@ -8,7 +8,7 @@ the app's exact state, without asking a human to describe it.
 | Capture state | <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | `capture-<ts>.json` + `capture-<ts>.png` |
 | Record (start / stop) | <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> | `capture-<ts>.gif` |
 
-Everything lands in `~/.termherd/captures/`. `<ts>` is a UTC
+Everything lands in `~/.termute/captures/`. `<ts>` is a UTC
 `YYYYMMDD-HHMMSS-mmm` stamp, so **the latest capture is the highest-named
 file** — an assistant finds it by sorting the directory, with no clock of its
 own.
@@ -30,7 +30,7 @@ never means one thing on disk and another on the wire.
 Because it is text, no vision is needed to read it:
 
 ```text
-> Read the newest file in ~/.termherd/captures/ and tell me
+> Read the newest file in ~/.termute/captures/ and tell me
 > why the second pane shows no prompt.
 ```
 
@@ -81,7 +81,7 @@ pasted token, an `env` listing, a `.env` file someone printed.
   looks, because hashes, UUIDs and base64 output would be masked with it.
 - **Only the newest 50 captures are kept.** After each capture or
   screencast, the oldest ones beyond 50 are deleted; a JSON dump and its
-  screenshot count as one. Only files named like TermHerd's own
+  screenshot count as one. Only files named like Termute's own
   (`capture-YYYYMMDD-HHMMSS-mmm.json`, `.png` or `.gif`) are ever deleted:
   anything else you put in the directory, or a capture you rename, stays.
   Copy a capture out of the directory to keep it.

@@ -7,7 +7,7 @@ use std::path::Path;
 
 use crate::open_file::open_without_waiting;
 
-use termherd_claude::session_file::{self, SessionFile};
+use termute_claude::session_file::{self, SessionFile};
 use tracing::debug;
 
 /// Far above the ~500 bytes Claude Code writes, far below what would stall the

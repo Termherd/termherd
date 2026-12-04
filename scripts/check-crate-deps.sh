@@ -5,13 +5,13 @@
 set -euo pipefail
 
 declare -A allowed=(
-    [termherd-claude]=""
-    [termherd-private-fs]=""
-    [termherd-core]="termherd-claude"
-    [termherd-scan]="termherd-core termherd-claude"
-    [termherd-pty]="termherd-core termherd-claude termherd-private-fs"
-    [termherd-mcp]="termherd-core"
-    [termherd-app]="termherd-core termherd-claude termherd-scan termherd-pty termherd-mcp termherd-private-fs"
+    [termute-claude]=""
+    [termute-private-fs]=""
+    [termute-core]="termute-claude"
+    [termute-scan]="termute-core termute-claude"
+    [termute-pty]="termute-core termute-claude termute-private-fs"
+    [termute-mcp]="termute-core"
+    [termute-app]="termute-core termute-claude termute-scan termute-pty termute-mcp termute-private-fs"
 )
 
 # Both jq calls feed process substitutions, where a failure does not trip
@@ -51,7 +51,7 @@ while IFS=$'\t' read -r crate dep; do
 done < <(jq -r '
     .packages[] as $p
     | $p.dependencies[]
-    | select(.name | startswith("termherd-"))
+    | select(.name | startswith("termute-"))
     | [$p.name, .name] | @tsv
 ' <<<"$metadata" | sort -u)
 
@@ -71,7 +71,7 @@ done
 agents_md="${AGENTS_MD:-AGENTS.md}"
 declare -A listed=()
 while read -r dir; do
-    listed["termherd-${dir%"$cr"}"]=1
+    listed["termute-${dir%"$cr"}"]=1
 done < <(sed -n '/^## Architecture/,/^## /s/^- `crates\/\([a-z-]*\)`.*/\1/p' "$agents_md")
 declare -A member=()
 for crate in "${crates[@]}"; do
@@ -83,7 +83,7 @@ for crate in "${crates[@]}"; do
 done
 for crate in "${!listed[@]}"; do
     if [[ -z "${member[$crate]+set}" ]]; then
-        echo "::error::$agents_md lists 'crates/${crate#termherd-}', which is not a workspace member." >&2
+        echo "::error::$agents_md lists 'crates/${crate#termute-}', which is not a workspace member." >&2
         violations=$((violations + 1))
     fi
 done

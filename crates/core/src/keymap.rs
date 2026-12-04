@@ -3,7 +3,7 @@
 //! Pure and configurable (FR9, OQ2): the shell builds a [`KeyChord`] from a raw
 //! key event and asks the [`Keymap`] for the [`Action`] to run. Default
 //! bindings are platform-aware (macOS uses ⌘); the app overrides them from
-//! `~/.termherd/settings.json`. No I/O here — parsing and lookup are pure, so
+//! `~/.termute/settings.json`. No I/O here — parsing and lookup are pure, so
 //! every binding decision is unit-testable headless.
 
 use std::collections::HashMap;
@@ -140,7 +140,7 @@ pub enum Action {
     OpenTabMenu,
     /// Ask to hand the focused Claude session to the Claude desktop app by
     /// typing `/desktop` — behind the same confirmation as every command
-    /// termherd types into Claude. Inert unless the focused pane is a Claude
+    /// termute types into Claude. Inert unless the focused pane is a Claude
     /// idle at its prompt.
     SendToDesktop,
     /// Open the focused session's working directory in the OS file manager.
@@ -175,10 +175,10 @@ pub enum Action {
     /// A no-op when no tab has been closed yet.
     ReopenClosedTab,
     /// Capture the current state for the AI dev loop: a JSON state dump
-    /// plus a PNG screenshot, written to `~/.termherd/captures/`.
+    /// plus a PNG screenshot, written to `~/.termute/captures/`.
     Capture,
     /// Start or stop the GIF screencast: a toggle that records the window
-    /// to `~/.termherd/captures/capture-<ts>.gif`.
+    /// to `~/.termute/captures/capture-<ts>.gif`.
     ToggleRecord,
     /// Grow the terminal font one step.
     ZoomIn,
@@ -476,7 +476,7 @@ pub enum Platform {
 }
 
 impl Platform {
-    /// Every family, for a check that must hold wherever termherd runs.
+    /// Every family, for a check that must hold wherever termute runs.
     pub const ALL: [Platform; 3] = [Platform::MacOs, Platform::Windows, Platform::Linux];
 
     /// The family this build runs on. Any other Unix counts as Linux.

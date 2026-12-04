@@ -1,6 +1,6 @@
 # CI gates — reference & runbook
 
-How TermHerd's continuous integration is wired: every automated gate, what
+How Termute's continuous integration is wired: every automated gate, what
 it protects, when it runs, and how to reproduce it locally before you push.
 
 > **See it visually:** [`ci-gate-map.md`](ci-gate-map.md) is a diagram-first
@@ -8,7 +8,7 @@ it protects, when it runs, and how to reproduce it locally before you push.
 > [`ci-gate-map.html`](ci-gate-map.html) is the same in full colour for a
 > browser. This file stays the source of truth.
 
-TermHerd exists to fix four quality gaps (god-object, races, silent catches,
+Termute exists to fix four quality gaps (god-object, races, silent catches,
 untestable design) **by construction** (see `AGENTS.md`, `docs/PRD.md` §4).
 CI is half of "by construction": the rules below are enforced by a machine on
 every change, not by reviewer memory. They cluster on three axes:
@@ -42,8 +42,8 @@ them), and
 - **Looks like a contradiction, is not:**
   - `portable` runs on `push`→`main` only when `cargo` files changed, while
     `cross-os (windows-latest)` runs on every `rust` push. That is intentional:
-    `--workspace` in `cross-os` unifies `termherd-app`'s features across shared
-    dependencies, so `portable` (`--exclude termherd-app`) keeps its own
+    `--workspace` in `cross-os` unifies `termute-app`'s features across shared
+    dependencies, so `portable` (`--exclude termute-app`) keeps its own
     feature-scoped Windows cache key and refreshes it only when Cargo manifests
     or `Cargo.lock` change.
   - `release.yml` pins actions by version tag (`@v7`, `@v7.0.2`), whereas all
@@ -64,7 +64,7 @@ them), and
 | Formatting + module arch | `ci` · `rustfmt & arch` (`fmt`) | `cargo fmt` + intra-crate module boundaries + OS-cfg containment + file-length report | PR, push→main | ubuntu | yes (report-only length signal) |
 | Lint + complexity | `ci` · `clippy` | Clippy `-D warnings`; `unwrap`/`expect`/`panic` (core/claude), `too_many_lines`, `todo`/`unimplemented` | PR, push→main | ubuntu | yes |
 | Tests | `ci` · `test` | `cargo nextest run --workspace` | PR, push→main | ubuntu | yes |
-| Portable crates on Windows | `ci` · `portable` | clippy + `nextest` for `--workspace --exclude termherd-app` — everything but the GUI | PR, push→main (Cargo paths) | win | yes |
+| Portable crates on Windows | `ci` · `portable` | clippy + `nextest` for `--workspace --exclude termute-app` — everything but the GUI | PR, push→main (Cargo paths) | win | yes |
 | Cross-OS clippy + tests | `ci` · `cross-os` | Same clippy + `nextest` on macOS & Windows | push→main, tag (skipped on PR) | mac · win | signal |
 | Cargo & crate arch | `ci` · `cargo-checks` (`cargo`) | `cargo-deny` (licences, RUSTSEC, sources) + `cargo-machete` (unused deps) + hexagonal crate dep rule & toolchain lockstep | PR, push→main | ubuntu | yes |
 | Workflow lint | `ci` · `actionlint` | Valid, shellcheck-clean workflow YAML | PR, push→main | ubuntu | yes |
@@ -126,7 +126,7 @@ Superseded PR runs are auto-cancelled (a fresh push kills the stale run) for
 for the full `--workspace` on macOS & Windows), while `portable` is skipped on
 pure-`.rs` merges and runs on `main` only when Cargo manifests/lockfile changed
 to refresh its own feature-scoped Windows cache key (`--workspace` in `cross-os`
-unifies `termherd-app` features, so sharing one cache key would force a 50s
+unifies `termute-app` features, so sharing one cache key would force a 50s
 recompile on every PR). `codeql` runs when Rust or Cargo files changed
 (cancelling any stale in-progress `main` scan so consecutive merges only scan
 the tip). `ci` runs on `main` key their concurrency group by commit SHA so
@@ -381,7 +381,7 @@ The toolchain is pinned to **Rust 1.95.0 / edition 2024**
 | `rustfmt & arch` | `cargo fmt --all --check && just check-arch` |
 | `clippy` (+ `too_many_lines`, panic-free) | `cargo clippy --workspace --all-targets -- -D warnings` |
 | `test` | `cargo test --workspace` (CI uses `cargo nextest run --workspace`) |
-| `portable` | no local mirror — it is a *Windows* run. Nearest approximation: `cargo check -p termherd-pty --target x86_64-pc-windows-msvc`, which catches compile breakage but never behaviour |
+| `portable` | no local mirror — it is a *Windows* run. Nearest approximation: `cargo check -p termute-pty --target x86_64-pc-windows-msvc`, which catches compile breakage but never behaviour |
 | `cargo-checks` (`deny` · `machete` · `deps`) | `cargo deny check && cargo machete && just check-deps` |
 | `markdownlint` | `markdownlint-cli2` (uses `.markdownlint-cli2.jsonc`) |
 | `roadmap` | `just roadmap-check` (needs the pinned `roadmark`; the version is in the job); a release branch runs `just roadmap` and commits `ROADMAP.md` |
@@ -391,7 +391,7 @@ The toolchain is pinned to **Rust 1.95.0 / edition 2024**
 in CI. To pre-empt `actionlint`, run the `actionlint` binary over
 `.github/workflows/` if you have it installed.
 
-Off CI: the benchmark harness ([`BENCH.md`](BENCH.md), `just bench termherd
+Off CI: the benchmark harness ([`BENCH.md`](BENCH.md), `just bench termute
 3`) measures memory and CPU against the PRD §7 budget. It needs Docker.
 
 ---
@@ -445,7 +445,7 @@ here so an exception is never a surprise:
   FFI for Cmd+Q, the Edit menu giving Ctrl+Cmd+Space its *Emoji & Symbols*
   item, the Window menu giving Cmd+M its *Minimize*, the `insertText:` relay
   that turns Character Viewer text winit drops into an input-method commit,
-  and the `GetURL` relay that hands a `termherd://` link to the inbox), a
+  and the `GetURL` relay that hands a `termute://` link to the inbox), a
   `cfg`-gated module with a `#![allow(unsafe_code)]` and a `// SAFETY:` note
   per block. See `AGENTS.md` → Quality bar.
 - **OS-cfg homes** (`scripts/check-os-cfg-containment.sh` allow-list): the files

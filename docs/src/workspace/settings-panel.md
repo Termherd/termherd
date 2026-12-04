@@ -41,4 +41,4 @@ what the others bring.
 A program asks the terminal for its background colour when it starts, and
 picks a light or a dark look from the answer. Claude Code does this. A Claude
 session that was already running keeps the look it chose until it restarts;
-TermHerd's own colours change at once. New sessions get it right.
+Termute's own colours change at once. New sessions get it right.

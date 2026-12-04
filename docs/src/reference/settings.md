@@ -1,8 +1,8 @@
 # `settings.json`
 
 ```text
-~/.termherd/settings.json                     (macOS, Linux)
-%USERPROFILE%\.termherd\settings.json         (Windows)
+~/.termute/settings.json                     (macOS, Linux)
+%USERPROFILE%\.termute\settings.json         (Windows)
 ```
 
 **Changes apply as soon as the file is saved** — no restart, no session
@@ -23,7 +23,7 @@ both times:
 - Every field is optional. A missing file, a missing field, or a corrupt file
   falls back to built-in defaults — settings never block startup.
 - A file that is not valid JSON is **set aside** as `settings.json.corrupt-1`
-  (then `-2`, …) and the sidebar says so, so nothing TermHerd saves later can
+  (then `-2`, …) and the sidebar says so, so nothing Termute saves later can
   overwrite what you wrote. Fix the copy and move it back. `metadata.json` is
   protected the same way.
 - Out-of-range values **clamp** instead of failing the file.
@@ -48,7 +48,7 @@ What a live change reaches:
 A program that read the terminal's colours when it started — Claude Code
 picks its light or dark look that way — keeps its choice until it restarts.
 
-Three neighbouring files are TermHerd's, not yours to edit: `window.json`
+Three neighbouring files are Termute's, not yours to edit: `window.json`
 (size and position — a position left off every connected monitor is dropped,
 so the window re-centers instead of opening out of reach), `layout.json` (the
 tab strip a launch reopens) and `metadata.json` (stars, archives, custom
@@ -188,9 +188,9 @@ and [Orchestrating sessions](../mcp/orchestrating.md) for the whole loop).
 "mcp": { "allow_claude_nesting": false }
 ```
 
-`attach`: whether a running TermHerd publishes its
+`attach`: whether a running Termute publishes its
 [live bridge](../mcp/live-bridge.md) for a client it did **not** launch — a
-script, an editor, or the very terminal you started TermHerd from.
+script, an editor, or the very terminal you started Termute from.
 
 ```json
 "mcp": { "attach": true }
@@ -198,12 +198,12 @@ script, an editor, or the very terminal you started TermHerd from.
 
 | Value | Means |
 | --- | --- |
-| `false` | the default: nothing is published, and only sessions TermHerd spawned can reach the bridge |
-| `true` | `~/.termherd/bridge.json` carries `{ url, token }` for the running instance, readable only by you |
-| `"never"` | as `false`, **and** the `TERMHERD_MCP_ATTACH` override below cannot turn it on |
+| `false` | the default: nothing is published, and only sessions Termute spawned can reach the bridge |
+| `true` | `~/.termute/bridge.json` carries `{ url, token }` for the running instance, readable only by you |
+| `"never"` | as `false`, **and** the `TERMUTE_MCP_ATTACH` override below cannot turn it on |
 
-`attach` is read **at launch only**: changing it while TermHerd runs takes
-effect at the next start. `TERMHERD_MCP_ATTACH=1` (or `0`) in TermHerd's own
+`attach` is read **at launch only**: changing it while Termute runs takes
+effect at the next start. `TERMUTE_MCP_ATTACH=1` (or `0`) in Termute's own
 environment flips `true` and `false` for one launch — useful for a one-off
 automation run without editing the file. Against `"never"` it does nothing,
 and says so in the log at `info`.
@@ -211,7 +211,7 @@ and says so in the log at `info`.
 Publishing is off by default because of what it exposes: any process running as
 you can then read the token and drive the workspace, including `run_in_session`,
 which types into a terminal. See [Attaching from
-outside](../mcp/attach.md) for the whole picture and the `termherd mcp-config`
+outside](../mcp/attach.md) for the whole picture and the `termute mcp-config`
 subcommand that consumes the file.
 
 ### `open`
@@ -268,7 +268,7 @@ The eight ids it covers today: `theme`, `shell.program`, `shell.args`,
 `terminal.colors.scheme`, `terminal.colors.foreground`,
 `terminal.colors.background`, `terminal.colors.cursor`,
 `terminal.colors.palette`. Two of them — `shell.program` and `shell.args` —
-are **read-only** over MCP: they name what TermHerd executes at the next
+are **read-only** over MCP: they name what Termute executes at the next
 launch, so an agent may read them but never set them. The `close`, `sidebar`,
 `record`, `capture`, `open`, `mcp`, `keys`, `terminal.font_size`,
 `terminal.copy_on_select`, `terminal.paste_on_right_click` and

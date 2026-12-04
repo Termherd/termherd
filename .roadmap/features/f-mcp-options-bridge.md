@@ -8,7 +8,7 @@ target = ["Could"]
 
 `list_options` and `set_option` on the live bridge, not only the stdio slice.
 
-Shipped as #298. A session termherd launched — the only kind it launches —
+Shipped as #298. A session termute launched — the only kind it launches —
 saw seventeen tools, none about settings, so "switch me to a light theme"
 needed the stdio server registered by hand. The bridge now carries both over
 the same pure catalogue in `crates/mcp` (one implementation, two transports;

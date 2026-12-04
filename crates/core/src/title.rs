@@ -7,7 +7,7 @@
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct TitleSources<'a> {
     /// A name the session was given on purpose: one kept for it in
-    /// termherd's own metadata, else Claude's `/rename`.
+    /// termute's own metadata, else Claude's `/rename`.
     pub named: Option<&'a str>,
     /// The title the running program last reported over OSC.
     pub live: Option<&'a str>,

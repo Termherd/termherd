@@ -70,7 +70,7 @@ mod tests {
     #[test]
     fn a_claude_started_by_the_shell_is_found() {
         let processes = [
-            process(1, 0, "termherd.exe"),
+            process(1, 0, "termute.exe"),
             process(SHELL, 1, "pwsh.exe"),
             process(201, SHELL, "claude.exe"),
         ];

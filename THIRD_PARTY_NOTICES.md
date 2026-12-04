@@ -1,6 +1,6 @@
 # Third-party notices
 
-Notices for data TermHerd embeds. Ships with every release.
+Notices for data Termute embeds. Ships with every release.
 
 ## Terminal colour schemes
 
@@ -45,7 +45,7 @@ SOFTWARE.
 
 Every scheme above but Solarized and Gruvbox was taken from the alacritty-theme
 collection, <https://github.com/alacritty/alacritty-theme>, under the Apache
-License 2.0. TermHerd modified those files: each `themes/<name>.toml` was
+License 2.0. Termute modified those files: each `themes/<name>.toml` was
 converted into a Rust table of the same colour values, keeping the
 foreground, background, cursor and the 16 ANSI colours and dropping every
 other field. The collection carries no NOTICE file. Its licence follows.

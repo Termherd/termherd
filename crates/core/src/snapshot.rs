@@ -1,5 +1,5 @@
 //! Filterable workspace snapshot — the structured "DOM" an MCP client (or the
-//! G1 dev loop) reads to perceive termherd before acting on it.
+//! G1 dev loop) reads to perceive termute before acting on it.
 //!
 //! The design constraint is context size: a driving agent must never pay for
 //! state it did not ask for. So a snapshot is **light by default and filterable
@@ -16,8 +16,8 @@
 
 use std::collections::BTreeMap;
 
-use termherd_claude::color::ClaudeColor;
-use termherd_claude::session_file::SessionFile;
+use termute_claude::color::ClaudeColor;
+use termute_claude::session_file::SessionFile;
 
 use crate::app::SessionStatus;
 use crate::provider::Provider;
@@ -240,7 +240,7 @@ pub struct PaneSnapshot {
     pub kind: SessionKind,
     /// The directory the session is in, if known — followed as the shell
     /// announces it (OSC 7), so it tracks a `cd` rather than freezing on the
-    /// launch directory. A shell termherd has no integration recipe for
+    /// launch directory. A shell termute has no integration recipe for
     /// announces nothing, and keeps reporting where it was launched.
     pub cwd: Option<String>,
     /// Current activity.

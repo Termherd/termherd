@@ -4,8 +4,8 @@
 //! spawn-and-focus flow lives in one place.
 
 use iced::Task;
-use termherd_core::workspace::SessionId;
-use termherd_core::{Effect, Launch, LaunchSpec, Placement};
+use termute_core::workspace::SessionId;
+use termute_core::{Effect, Launch, LaunchSpec, Placement};
 
 use super::{Focus, Message, Shell};
 
@@ -70,7 +70,7 @@ impl Shell {
         let title = self.core.tab_title(&cwd, &launch);
         let effects = self
             .core
-            .apply(termherd_core::Event::LaunchSession(LaunchSpec {
+            .apply(termute_core::Event::LaunchSession(LaunchSpec {
                 cwd: Some(cwd),
                 launch,
                 title,
@@ -119,7 +119,7 @@ impl Shell {
     /// a session running in a subdirectory still names its repo. `None` when
     /// nothing is focused, its directory is unknown, or no checkout holds it.
     pub(super) fn focused_repo(&self) -> Option<std::path::PathBuf> {
-        termherd_scan::repo_root(std::path::Path::new(&self.focused_cwd()?))
+        termute_scan::repo_root(std::path::Path::new(&self.focused_cwd()?))
     }
 
     /// Open a fresh Claude session in the repo containing the focused session,
@@ -188,7 +188,7 @@ impl Shell {
     /// close stack is empty (`core` yields no effects), so a caller learns there
     /// was nothing to reopen instead of being told a tab came back.
     pub(super) fn reopen_closed_tab(&mut self) -> Option<Task<Message>> {
-        let effects = self.core.apply(termherd_core::Event::ReopenClosedTab {
+        let effects = self.core.apply(termute_core::Event::ReopenClosedTab {
             fresh_claude_id: mint_session_id(),
         });
         if effects.is_empty() {
@@ -204,9 +204,9 @@ impl Shell {
     /// Replay the strip a last run left. `core` reports the tab it shows, which
     /// settles the view; every other restored tab is sized now, so the program
     /// in it draws its first screen at the size it will be shown at.
-    pub(super) fn restore_layout(&mut self, layout: termherd_core::Layout) -> Task<Message> {
+    pub(super) fn restore_layout(&mut self, layout: termute_core::Layout) -> Task<Message> {
         let before = self.core.workspace.tabs.len();
-        let effects = self.core.apply(termherd_core::Event::RestoreLayout(
+        let effects = self.core.apply(termute_core::Event::RestoreLayout(
             layout.with_fresh_ids(mint_session_id),
         ));
         let spawn = self.perform(effects);

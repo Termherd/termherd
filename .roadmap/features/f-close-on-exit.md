@@ -11,7 +11,7 @@ A pane whose shell exits cleanly closes itself; a failed one stays readable.
 Auto-close a pane/tab on clean exit (#185, shipped in #187): a PTY exiting with
 code 0 (the user typed `exit` at a prompt) closes its pane — collapse the
 split, or close the tab (onto the reopen stack) when it was the last pane; an
-emptied workspace stays open, termherd never quits. Non-zero/unknown exits keep
+emptied workspace stays open, termute never quits. Non-zero/unknown exits keep
 the dead-terminal view so errors stay readable. Quitting Claude still never
 closes the tab — structurally: `claude` is typed *into* a shell, so its exit
 returns to the prompt with the PTY alive (the planned `Launch::Claude` gate

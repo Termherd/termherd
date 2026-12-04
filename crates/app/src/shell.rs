@@ -21,13 +21,13 @@ use iced::advanced::widget::{self, operate, operation::focusable};
 use iced::futures::channel::mpsc::UnboundedReceiver;
 use iced::widget::text_editor;
 use iced::{Point, Size, Subscription, Task, Theme, keyboard, window};
-use termherd_core::ports::{PathResolver, ProjectScanner, PtyHost};
-use termherd_core::workspace::SessionId;
-use termherd_core::{
+use termute_core::ports::{PathResolver, ProjectScanner, PtyHost};
+use termute_core::workspace::SessionId;
+use termute_core::{
     AvailableProviders, ConfigInput, Keymap, Launch, Overlay, PointerEvent, Provider, ScrollTarget,
     SelectOp, SessionRecord, SessionStatus,
 };
-use termherd_pty::{PtyEvent, Screen};
+use termute_pty::{PtyEvent, Screen};
 
 use crate::docs::DocEntry;
 use crate::record_config::RecordConfig;
@@ -81,15 +81,15 @@ use record::RecordState;
 use streams::{PtyOutput, RESCAN_INTERVAL, pty_stream, rescan_tick_stream, watch_stream};
 
 fn search_id() -> widget::Id {
-    widget::Id::new("termherd-search")
+    widget::Id::new("termute-search")
 }
 
 fn rename_id() -> widget::Id {
-    widget::Id::new("termherd-rename")
+    widget::Id::new("termute-rename")
 }
 
 fn tab_rename_id() -> widget::Id {
-    widget::Id::new("termherd-tab-rename")
+    widget::Id::new("termute-tab-rename")
 }
 
 /// Resolved user configuration handed to the shell at startup: the theme,
@@ -104,7 +104,7 @@ pub struct Startup {
     /// Folded project paths restored from disk.
     pub collapsed: HashSet<String>,
     /// The tab strip the last run left, replayed at launch.
-    pub layout: termherd_core::Layout,
+    pub layout: termute_core::Layout,
     /// Config files that existed but could not be used at startup, shown in
     /// the sidebar until dismissed.
     pub load_problems: Vec<crate::json_store::LoadProblem>,
@@ -137,7 +137,7 @@ pub fn run(
     scanner: Arc<dyn ProjectScanner>,
     watch_root: Option<PathBuf>,
     path_resolver: Arc<dyn PathResolver>,
-    pty: Arc<termherd_pty::PtyManager>,
+    pty: Arc<termute_pty::PtyManager>,
     pty_rx: UnboundedReceiver<PtyEvent>,
     live_bridge: LiveBridge,
     startup: Startup,
@@ -178,7 +178,7 @@ pub fn run(
         Shell::update,
         Shell::view,
     )
-    .title(|_: &Shell| String::from("TermHerd"))
+    .title(|_: &Shell| String::from("Termute"))
     .theme(Shell::theme)
     .window(window::Settings {
         size: Size::new(config.width, config.height),
@@ -220,7 +220,7 @@ enum Focus {
 
 struct Shell {
     /// The headless core; all browser and session state lives there.
-    core: termherd_core::App,
+    core: termute_core::App,
     bounds: WindowConfig,
     scanner: Arc<dyn ProjectScanner>,
     watch_root: Option<PathBuf>,
@@ -399,8 +399,8 @@ struct TabDrag {
 struct SplitDrag {
     /// A session of the tab whose divider is dragged.
     tab: SessionId,
-    path: Vec<termherd_core::workspace::Branch>,
-    dir: termherd_core::workspace::SplitDir,
+    path: Vec<termute_core::workspace::Branch>,
+    dir: termute_core::workspace::SplitDir,
     ratio: f32,
     start: Point,
     extent: f32,
@@ -510,7 +510,7 @@ enum Message {
     /// The job in front of a session's shell changed (its pid, or none).
     PtyForegroundJob {
         session: SessionId,
-        job: Option<termherd_core::ForegroundJob>,
+        job: Option<termute_core::ForegroundJob>,
     },
     /// A session's program entered or left the alternate screen.
     PtyAltScreen {
@@ -542,8 +542,8 @@ enum Message {
     /// Begin a split-handle drag; global mouse events track it through release.
     SplitDragStart {
         tab: usize,
-        path: Vec<termherd_core::workspace::Branch>,
-        dir: termherd_core::workspace::SplitDir,
+        path: Vec<termute_core::workspace::Branch>,
+        dir: termute_core::workspace::SplitDir,
         ratio: f32,
     },
     SplitDragMove(Point),
@@ -640,7 +640,7 @@ enum Message {
     PickColorPickerEntry(usize),
     /// Close the colour picker without picking (a click off it).
     CloseColorPicker,
-    /// Confirm quitting TermHerd, closing the window (and hard-killing every
+    /// Confirm quitting Termute, closing the window (and hard-killing every
     /// live session). Reached only after the quit modal is accepted.
     ConfirmCloseWindow,
     /// Dismiss the quit confirmation, keeping the app and its sessions running.
@@ -682,7 +682,7 @@ enum Message {
     DismissLoadProblems,
     /// `settings.json` changed on disk: reload and apply it.
     SettingsFileChanged,
-    /// A `termherd://` link may be waiting in the inbox: open what it names.
+    /// A `termute://` link may be waiting in the inbox: open what it names.
     LinkInboxChanged,
     /// Close the settings panel (its close button, the scrim, Escape).
     CloseSettings,
@@ -734,24 +734,24 @@ enum Message {
     /// The clickable target now under the pointer in a terminal, or `None` when
     /// the pointer left every one. The canvas finds it; `core` owns it.
     TermTarget {
-        session: termherd_core::SessionId,
-        probe: Option<termherd_core::TargetProbe>,
+        session: termute_core::SessionId,
+        probe: Option<termute_core::TargetProbe>,
     },
     /// The user Ctrl/Cmd+clicked a terminal target — a URL or a file path.
     ActivateTarget {
-        session: termherd_core::SessionId,
-        probe: termherd_core::TargetProbe,
+        session: termute_core::SessionId,
+        probe: termute_core::TargetProbe,
     },
     /// A path candidate came back from the resolver: the file it names, or
     /// `None` when it names none.
     PathResolved {
-        request: termherd_core::PathRequest,
-        resolved: Option<termherd_core::ResolvedPath>,
+        request: termute_core::PathRequest,
+        resolved: Option<termute_core::ResolvedPath>,
     },
     /// The pause before the next of a paced run of writes has passed: write
     /// `due` now, and pace `rest`.
     PacedDue {
-        session: termherd_core::SessionId,
+        session: termute_core::SessionId,
         due: Vec<u8>,
         rest: Vec<Vec<u8>>,
     },
@@ -898,9 +898,9 @@ impl Shell {
         let (notification_clicks, notification_clicked) = notify_click::channel();
         let settings_file = startup.settings_file;
         let captures = startup.data_dir.as_ref().map(crate::capture::captures_dir);
-        let mut core = termherd_core::App::new();
-        core.apply(termherd_core::Event::MetadataLoaded(startup.metadata));
-        core.apply(termherd_core::Event::CollapsedLoaded(startup.collapsed));
+        let mut core = termute_core::App::new();
+        core.apply(termute_core::Event::MetadataLoaded(startup.metadata));
+        core.apply(termute_core::Event::CollapsedLoaded(startup.collapsed));
         // Every settings-derived field starts at its default and is then
         // adopted from the file below, exactly as a reload adopts it.
         let mut shell = Self {
@@ -1063,19 +1063,17 @@ impl Shell {
     fn select(
         &mut self,
         session: SessionId,
-        op: termherd_core::SelectOp,
+        op: termute_core::SelectOp,
         copy: bool,
     ) -> Option<Task<Message>> {
-        let mut effects = self
-            .core
-            .apply(termherd_core::Event::Select { session, op });
+        let mut effects = self.core.apply(termute_core::Event::Select { session, op });
         if effects.is_empty() {
             return None;
         }
         if copy {
             effects.extend(
                 self.core
-                    .apply(termherd_core::Event::CopyTerminalSelection { session }),
+                    .apply(termute_core::Event::CopyTerminalSelection { session }),
             );
         }
         Some(self.perform(effects))
@@ -1110,7 +1108,7 @@ impl Shell {
     #[allow(clippy::too_many_lines)]
     fn dispatch(&mut self, message: Message) -> Task<Message> {
         self.drop_stale_lists();
-        // Clicking (or typing) anywhere else in TermHerd while an inline rename
+        // Clicking (or typing) anywhere else in Termute while an inline rename
         // is open discards it — the blur-cancels-edit convention. Only genuine
         // user interactions dismiss it; background traffic (PTY output,
         // rescans, window events) and the rename's own messages must not, or a
@@ -1136,9 +1134,7 @@ impl Shell {
                 tracing::info!(sessions = records.len(), "scan completed");
                 self.scan_error = None;
                 self.look_for_watch_root();
-                let effects = self
-                    .core
-                    .apply(termherd_core::Event::ScanCompleted(records));
+                let effects = self.core.apply(termute_core::Event::ScanCompleted(records));
                 debug_assert!(effects.is_empty());
                 // If changes arrived mid-scan, the coalesced follow-up scan
                 // will refresh the docs itself; otherwise refresh them now
@@ -1169,13 +1165,13 @@ impl Shell {
             }
             Message::RescanTick => self.rescan_tick(),
             Message::SearchChanged(query) => {
-                let effects = self.core.apply(termherd_core::Event::SearchChanged(query));
+                let effects = self.core.apply(termute_core::Event::SearchChanged(query));
                 self.perform(effects)
             }
             Message::SearchTitlesOnly(titles_only) => {
                 let effects = self
                     .core
-                    .apply(termherd_core::Event::SearchTitlesOnlyToggled(titles_only));
+                    .apply(termute_core::Event::SearchTitlesOnlyToggled(titles_only));
                 self.perform(effects)
             }
             Message::LaunchProject(cwd) => {
@@ -1204,7 +1200,7 @@ impl Shell {
                 resume,
                 provider,
             } => {
-                // Re-clicking a session already open in TermHerd re-focuses its
+                // Re-clicking a session already open in Termute re-focuses its
                 // tab instead of spawning a second terminal for the same
                 // session (FR4). A Claude re-key rewrites the session file
                 // under the same pid, which no job change announces, so read
@@ -1224,33 +1220,33 @@ impl Shell {
             Message::PtyStatus { session, status } => {
                 let effects = self
                     .core
-                    .apply(termherd_core::Event::StatusChanged { session, status });
+                    .apply(termute_core::Event::StatusChanged { session, status });
                 self.settle_waiters(session);
                 self.perform(effects)
             }
             Message::PtyTitle { session, title } => {
                 let effects = self
                     .core
-                    .apply(termherd_core::Event::SessionTitleChanged { session, title });
+                    .apply(termute_core::Event::SessionTitleChanged { session, title });
                 self.perform(effects)
             }
             Message::PtyCwd { session, cwd } => {
                 let effects = self
                     .core
-                    .apply(termherd_core::Event::SessionCwdChanged { session, cwd });
+                    .apply(termute_core::Event::SessionCwdChanged { session, cwd });
                 self.perform(effects)
             }
             Message::PtyForegroundJob { session, job } => {
                 let effects = self
                     .core
-                    .apply(termherd_core::Event::ForegroundJobChanged { session, job });
+                    .apply(termute_core::Event::ForegroundJobChanged { session, job });
                 self.refresh_session_file(session);
                 self.perform(effects)
             }
             Message::PtyAltScreen { session, on } => {
                 let effects = self
                     .core
-                    .apply(termherd_core::Event::AltScreenChanged { session, on });
+                    .apply(termute_core::Event::AltScreenChanged { session, on });
                 self.perform(effects)
             }
             Message::PtyNotify { session, body } => {
@@ -1258,7 +1254,7 @@ impl Shell {
                 // shell must perform — hand it to the OS notification centre.
                 let effects = self
                     .core
-                    .apply(termherd_core::Event::SessionNotified { session, body });
+                    .apply(termute_core::Event::SessionNotified { session, body });
                 self.perform(effects)
             }
             Message::NotificationClicked(session) => self.on_notification_clicked(session),
@@ -1266,7 +1262,7 @@ impl Shell {
                 let vanishing = self.vanishing_pane(session);
                 let effects = self
                     .core
-                    .apply(termherd_core::Event::PtyExited { session, clean });
+                    .apply(termute_core::Event::PtyExited { session, clean });
                 // An exit is the other way a session's activity settles: a crash
                 // records `Exited` without emitting a status change, and a clean
                 // exit takes the session out of the registry entirely.
@@ -1327,10 +1323,10 @@ impl Shell {
                     return Task::none();
                 };
                 let delta = match drag.dir {
-                    termherd_core::workspace::SplitDir::Vertical => position.x - drag.start.x,
-                    termherd_core::workspace::SplitDir::Horizontal => position.y - drag.start.y,
+                    termute_core::workspace::SplitDir::Vertical => position.x - drag.start.x,
+                    termute_core::workspace::SplitDir::Horizontal => position.y - drag.start.y,
                 };
-                let effects = self.core.apply(termherd_core::Event::SetSplitRatio {
+                let effects = self.core.apply(termute_core::Event::SetSplitRatio {
                     tab,
                     path: drag.path.clone(),
                     ratio: drag.ratio + delta / drag.extent,
@@ -1358,7 +1354,7 @@ impl Shell {
             Message::TermPointer { session, pointer } => {
                 let effects = self
                     .core
-                    .apply(termherd_core::Event::TerminalPointer { session, pointer });
+                    .apply(termute_core::Event::TerminalPointer { session, pointer });
                 self.perform(effects)
             }
             Message::Select { session, op } => {
@@ -1370,7 +1366,7 @@ impl Shell {
             Message::RequestCopySelection { session } => {
                 let effects = self
                     .core
-                    .apply(termherd_core::Event::CopyTerminalSelection { session });
+                    .apply(termute_core::Event::CopyTerminalSelection { session });
                 self.perform(effects)
             }
             Message::CopySelection(text) => {
@@ -1403,11 +1399,11 @@ impl Shell {
             }
             Message::PasteInto { session, content } => self.paste_into(session, content),
             Message::ConfirmPaste => {
-                let effects = self.core.apply(termherd_core::Event::ConfirmPaste);
+                let effects = self.core.apply(termute_core::Event::ConfirmPaste);
                 self.perform(effects)
             }
             Message::CancelPaste => {
-                let effects = self.core.apply(termherd_core::Event::CancelPaste);
+                let effects = self.core.apply(termute_core::Event::CancelPaste);
                 self.perform(effects)
             }
             Message::RequestCloseTab(index) => self.request_close(index).unwrap_or_else(Task::none),
@@ -1442,7 +1438,7 @@ impl Shell {
                 Some((from, over)) if from != over => {
                     let effects = self
                         .core
-                        .apply(termherd_core::Event::MoveTab { from, to: over });
+                        .apply(termute_core::Event::MoveTab { from, to: over });
                     self.perform(effects)
                 }
                 // No movement — the press/release was a plain click: activate.
@@ -1497,16 +1493,16 @@ impl Shell {
                 Task::none()
             }
             Message::ToggleStar(session) => {
-                let effects = self.core.apply(termherd_core::Event::ToggleStar(session));
+                let effects = self.core.apply(termute_core::Event::ToggleStar(session));
                 self.perform(effects)
             }
             Message::RevealRowTranscript(path) => {
-                self.perform(vec![termherd_core::Effect::OpenPath(
-                    termherd_core::OpenTarget::Reveal { path },
+                self.perform(vec![termute_core::Effect::OpenPath(
+                    termute_core::OpenTarget::Reveal { path },
                 )])
             }
             Message::ToggleRepoStar(path) => {
-                let effects = self.core.apply(termherd_core::Event::ToggleRepoStar(path));
+                let effects = self.core.apply(termute_core::Event::ToggleRepoStar(path));
                 self.perform(effects)
             }
             Message::PickRepoFolder => Task::perform(
@@ -1521,9 +1517,7 @@ impl Shell {
             }
             Message::ForgetRepo(path) => self.forget_repo_key(&path, repos::RepoGesture::Button),
             Message::ToggleArchive(session) => {
-                let effects = self
-                    .core
-                    .apply(termherd_core::Event::ToggleArchive(session));
+                let effects = self.core.apply(termute_core::Event::ToggleArchive(session));
                 self.perform(effects)
             }
             Message::RequestArchive(session) => {
@@ -1535,9 +1529,7 @@ impl Shell {
                 // could have dropped it while the prompt was up, and toggling a
                 // vanished id would persist phantom metadata for it.
                 Some(session) if self.core.is_browsable(&session) => {
-                    let effects = self
-                        .core
-                        .apply(termherd_core::Event::ToggleArchive(session));
+                    let effects = self.core.apply(termute_core::Event::ToggleArchive(session));
                     self.perform(effects)
                 }
                 _ => Task::none(),
@@ -1557,15 +1549,15 @@ impl Shell {
             Message::ShowArchived(show) => {
                 let effects = self
                     .core
-                    .apply(termherd_core::Event::ShowArchivedToggled(show));
+                    .apply(termute_core::Event::ShowArchivedToggled(show));
                 self.perform(effects)
             }
             Message::ToggleCollapsed(path) => {
-                let effects = self.core.apply(termherd_core::Event::ToggleCollapsed(path));
+                let effects = self.core.apply(termute_core::Event::ToggleCollapsed(path));
                 self.perform(effects)
             }
             Message::ToggleExpanded(path) => {
-                let effects = self.core.apply(termherd_core::Event::ToggleExpanded(path));
+                let effects = self.core.apply(termute_core::Event::ToggleExpanded(path));
                 self.perform(effects)
             }
             Message::ToggleSidebar => self.toggle_sidebar(),
@@ -1580,7 +1572,7 @@ impl Shell {
                 Task::none()
             }
             Message::NextAttention => {
-                self.dispatch_action(termherd_core::keymap::Action::NextAttention)
+                self.dispatch_action(termute_core::keymap::Action::NextAttention)
                     .1
             }
             Message::CloseSettings => {
@@ -1613,7 +1605,7 @@ impl Shell {
                     }
                     let effects = self
                         .core
-                        .apply(termherd_core::Event::RenameSession { session, title });
+                        .apply(termute_core::Event::RenameSession { session, title });
                     self.perform(effects)
                 }
                 None => Task::none(),
@@ -1641,19 +1633,19 @@ impl Shell {
             Message::TermTarget { session, probe } => {
                 let effects = self
                     .core
-                    .apply(termherd_core::Event::TermTarget { session, probe });
+                    .apply(termute_core::Event::TermTarget { session, probe });
                 self.perform(effects)
             }
             Message::ActivateTarget { session, probe } => {
                 let effects = self
                     .core
-                    .apply(termherd_core::Event::ActivateTarget { session, probe });
+                    .apply(termute_core::Event::ActivateTarget { session, probe });
                 self.perform(effects)
             }
             Message::PathResolved { request, resolved } => {
                 let effects = self
                     .core
-                    .apply(termherd_core::Event::PathResolved { request, resolved });
+                    .apply(termute_core::Event::PathResolved { request, resolved });
                 self.perform(effects)
             }
             Message::PacedDue { session, due, rest } => self.write_paced(session, due, rest),
@@ -1730,7 +1722,7 @@ impl Shell {
             .and_then(|job| self.session_file(job.pid));
         let effects = self
             .core
-            .apply(termherd_core::Event::SessionFileRead { session, file });
+            .apply(termute_core::Event::SessionFileRead { session, file });
         // Callers here hold no `Task` to carry an effect out with, so an effect
         // this event starts emitting must fail the tests rather than vanish.
         debug_assert!(
@@ -1761,7 +1753,7 @@ impl Shell {
             .then(|| {
                 let effects = self
                     .core
-                    .apply(termherd_core::Event::CopyTerminalSelection { session });
+                    .apply(termute_core::Event::CopyTerminalSelection { session });
                 self.perform(effects)
             })
     }
@@ -1770,7 +1762,7 @@ impl Shell {
     /// what a click on a pane means, whichever button made it.
     fn focus_pane(&mut self, session: SessionId) -> Task<Message> {
         self.focus = Focus::Terminal;
-        let effects = self.core.apply(termherd_core::Event::FocusPane(session));
+        let effects = self.core.apply(termute_core::Event::FocusPane(session));
         self.perform(effects)
     }
 
@@ -1789,7 +1781,7 @@ impl Shell {
             .screens
             .get(&session)
             .is_some_and(|screen| screen.bracketed_paste);
-        let effects = self.core.apply(termherd_core::Event::Paste {
+        let effects = self.core.apply(termute_core::Event::Paste {
             session,
             text,
             bracketed,
@@ -1817,7 +1809,7 @@ impl Shell {
     /// the tab vanished) since the edit began. No-op when nothing is pending or
     /// the anchored tab is gone.
     ///
-    /// [`rename_tab`]: termherd_core::workspace::Workspace::rename_tab
+    /// [`rename_tab`]: termute_core::workspace::Workspace::rename_tab
     fn commit_tab_rename(&mut self) {
         let Some((anchor, title)) = self.tab_rename.take() else {
             return;
@@ -1831,13 +1823,13 @@ impl Shell {
         }
         let effects = self
             .core
-            .apply(termherd_core::Event::RenameTab { index, title });
+            .apply(termute_core::Event::RenameTab { index, title });
         debug_assert!(effects.is_empty());
     }
 
     /// The first pane of the tab at `index` and the name the tab shows, when
     /// renaming that tab is Claude's to do — see
-    /// [`termherd_core::App::tab_names_through_claude`].
+    /// [`termute_core::App::tab_names_through_claude`].
     fn claude_named_tab(&self, index: usize) -> Option<(SessionId, String)> {
         let session = self.core.tab_claude_namer(index)?;
         let tab = self.core.workspace.tabs.get(index)?;
@@ -1846,7 +1838,7 @@ impl Shell {
 
     /// The open tab a sidebar rename of conversation `claude_id` is asked of
     /// Claude through, as [`Self::claude_named_tab`] answers it. A blank
-    /// rename stays local whatever is open: it only clears the name termherd
+    /// rename stays local whatever is open: it only clears the name termute
     /// keeps, which is not Claude's to give back.
     fn open_claude_to_rename(&self, claude_id: &str, title: &str) -> Option<(SessionId, String)> {
         if title.trim().is_empty() {
@@ -1909,7 +1901,7 @@ impl Shell {
 /// Tests for the keyboard routing seam in [`Shell::on_key`]: a configured
 /// shortcut must win over raw terminal input, unbound keys must reach the PTY,
 /// and keys are swallowed unless a terminal holds focus. These exercise the
-/// precedence wiring that the pure `termherd_pty::key_bytes` tests cannot.
+/// precedence wiring that the pure `termute_pty::key_bytes` tests cannot.
 #[cfg(test)]
 mod key_routing {
     use super::routing::KeyboardOwner;
@@ -1918,8 +1910,8 @@ mod key_routing {
     use iced::keyboard::key::{Named, NativeCode, Physical};
     use iced::keyboard::{Key, Location, Modifiers};
     use std::sync::Mutex as StdMutex;
-    use termherd_core::ports::{PtyError, ScanError};
-    use termherd_core::{
+    use termute_core::ports::{PtyError, ScanError};
+    use termute_core::{
         Action, ClickCount, CommandRefusal, PointerEvent, PointerKind, PointerRoute, SelectSide,
         SessionKind, SnapshotFilter, SpawnSpec,
     };
@@ -2042,7 +2034,7 @@ mod key_routing {
             settings: crate::settings::Settings::default(),
             metadata: Overlay::default(),
             collapsed: HashSet::new(),
-            layout: termherd_core::Layout::default(),
+            layout: termute_core::Layout::default(),
             load_problems: Vec::new(),
             data_dir: None,
             settings_file: None,
@@ -2073,7 +2065,7 @@ mod key_routing {
         Ports {
             scanner: Arc::new(EmptyScanner),
             watch_root: None,
-            path_resolver: Arc::new(termherd_scan::FsPathResolver::new()),
+            path_resolver: Arc::new(termute_scan::FsPathResolver::new()),
             pty,
             pty_output: PtyOutput::new(rx),
             settings: Arc::new(()),
@@ -2116,9 +2108,9 @@ mod key_routing {
             },
         );
 
-        let request = termherd_core::PathRequest {
-            session: termherd_core::SessionId(std::num::NonZeroU64::MIN),
-            purpose: termherd_core::PathPurpose::Open,
+        let request = termute_core::PathRequest {
+            session: termute_core::SessionId(std::num::NonZeroU64::MIN),
+            purpose: termute_core::PathPurpose::Open,
             row: 3,
             start: 0,
             end: 11,
@@ -2126,19 +2118,16 @@ mod key_routing {
             line: Some(42),
             col: None,
         };
-        let effects = shell.core.apply(termherd_core::Event::PathResolved {
+        let effects = shell.core.apply(termute_core::Event::PathResolved {
             request,
-            resolved: Some(termherd_core::ResolvedPath {
+            resolved: Some(termute_core::ResolvedPath {
                 path: "/repo/src/main.rs".into(),
                 real: "/repo/src/main.rs".into(),
             }),
         });
         match effects.as_slice() {
             [
-                termherd_core::Effect::OpenPath(termherd_core::OpenTarget::Editor {
-                    program,
-                    args,
-                }),
+                termute_core::Effect::OpenPath(termute_core::OpenTarget::Editor { program, args }),
             ] => {
                 assert_eq!(program, "code");
                 assert_eq!(args, &["-g", "/repo/src/main.rs:42:1"]);
@@ -2149,7 +2138,7 @@ mod key_routing {
 
     #[test]
     fn the_shortcut_shown_follows_the_users_keymap() {
-        use termherd_core::keymap::{Action, KeyChord, Platform};
+        use termute_core::keymap::{Action, KeyChord, Platform};
         let (mut shell, _pty) = shell_with_terminal();
         let default = match Platform::current() {
             Platform::MacOs => "⌘B",
@@ -2207,9 +2196,9 @@ mod key_routing {
     fn minted_fresh_claude(launch: Option<&Launch>) -> Option<&str> {
         match launch {
             Some(Launch::Agent {
-                provider: termherd_core::Provider::Claude,
-                launch: termherd_core::AgentLaunch::Fresh(Some(id)),
-            }) if termherd_claude::session_id::is_uuid(id) => Some(id),
+                provider: termute_core::Provider::Claude,
+                launch: termute_core::AgentLaunch::Fresh(Some(id)),
+            }) if termute_claude::session_id::is_uuid(id) => Some(id),
             _ => None,
         }
     }
@@ -2244,7 +2233,7 @@ mod key_routing {
         if let Some(pid) = pid {
             let _ = shell.update(Message::PtyForegroundJob {
                 session,
-                job: Some(termherd_core::ForegroundJob {
+                job: Some(termute_core::ForegroundJob {
                     pid,
                     started: Some(STARTED.to_owned()),
                 }),
@@ -2292,8 +2281,8 @@ mod key_routing {
         );
         assert_eq!(shell.focused_agent_name(), None);
 
-        write_session_file(dir.path(), 4399, "termherd-b0");
-        assert_eq!(shell.focused_agent_name().as_deref(), Some("termherd-b0"));
+        write_session_file(dir.path(), 4399, "termute-b0");
+        assert_eq!(shell.focused_agent_name().as_deref(), Some("termute-b0"));
         let (ran, _task) = shell.perform_presses(vec![Press::Command(Action::CopyAgentName)]);
         assert_eq!(
             ran.steps,
@@ -2305,7 +2294,7 @@ mod key_routing {
     fn copy_agent_name_reads_the_file_afresh() {
         // Claude rewrites its name in place, so a cached one may be stale.
         let dir = tempfile::tempdir().expect("tempdir");
-        write_session_file(dir.path(), 4399, "termherd-b0");
+        write_session_file(dir.path(), 4399, "termute-b0");
         let (mut shell, _session) = shell_reading_sessions_from(dir.path(), Some(4399));
         write_session_file(dir.path(), 4399, "knowledge-hub-35");
 
@@ -2318,13 +2307,10 @@ mod key_routing {
     #[test]
     fn a_new_job_in_front_is_named_from_its_session_file() {
         let dir = tempfile::tempdir().expect("tempdir");
-        write_session_file(dir.path(), 4399, "termherd-b0");
+        write_session_file(dir.path(), 4399, "termute-b0");
         let (shell, session) = shell_reading_sessions_from(dir.path(), Some(4399));
 
-        assert_eq!(
-            shell.core.peer_name(session).as_deref(),
-            Some("termherd-b0")
-        );
+        assert_eq!(shell.core.peer_name(session).as_deref(), Some("termute-b0"));
     }
 
     #[test]
@@ -2332,14 +2318,11 @@ mod key_routing {
         // The file appears after the job does: Claude writes it once started.
         let dir = tempfile::tempdir().expect("tempdir");
         let (mut shell, session) = shell_reading_sessions_from(dir.path(), Some(4399));
-        write_session_file(dir.path(), 4399, "termherd-b0");
+        write_session_file(dir.path(), 4399, "termute-b0");
         assert_eq!(shell.core.peer_name(session), None, "not read yet");
 
         let _ = shell.update(Message::TabDragOver(0));
-        assert_eq!(
-            shell.core.peer_name(session).as_deref(),
-            Some("termherd-b0")
-        );
+        assert_eq!(shell.core.peer_name(session).as_deref(), Some("termute-b0"));
         assert!(shell.tab_drag.is_none(), "a hover starts no drag");
     }
 
@@ -2352,16 +2335,16 @@ mod key_routing {
         assert_ne!(first, second, "the split focused a new pane");
         let _ = shell.update(Message::PtyForegroundJob {
             session: second,
-            job: Some(termherd_core::ForegroundJob {
+            job: Some(termute_core::ForegroundJob {
                 pid: 4400,
                 started: Some(STARTED.to_owned()),
             }),
         });
-        write_session_file(dir.path(), 4399, "termherd-b0");
+        write_session_file(dir.path(), 4399, "termute-b0");
         write_session_file(dir.path(), 4400, "knowledge-hub-35");
 
         let _ = shell.update(Message::TabDragOver(0));
-        assert_eq!(shell.core.peer_name(first).as_deref(), Some("termherd-b0"));
+        assert_eq!(shell.core.peer_name(first).as_deref(), Some("termute-b0"));
         assert_eq!(
             shell.core.peer_name(second).as_deref(),
             Some("knowledge-hub-35")
@@ -2393,7 +2376,7 @@ mod key_routing {
         let session = shell.core.workspace.focused_session().expect("focused");
         let _ = shell.update(Message::PtyForegroundJob {
             session,
-            job: Some(termherd_core::ForegroundJob {
+            job: Some(termute_core::ForegroundJob {
                 pid: 4399,
                 started: Some("Wed Oct  7 06:48:07 2026".to_owned()),
             }),
@@ -2408,7 +2391,7 @@ mod key_routing {
             Some("proj-35")
         );
         let tabs = SnapshotFilter {
-            sections: vec![termherd_core::Section::Tabs],
+            sections: vec![termute_core::Section::Tabs],
             ..SnapshotFilter::default()
         };
         assert!(
@@ -2418,7 +2401,7 @@ mod key_routing {
                 .contains_key(&4399)
         );
         let config_only = SnapshotFilter {
-            sections: vec![termherd_core::Section::Config],
+            sections: vec![termute_core::Section::Config],
             ..SnapshotFilter::default()
         };
         assert!(
@@ -2447,7 +2430,7 @@ mod key_routing {
     #[test]
     fn snapshot_inputs_gather_config_when_asked_and_scope_terminal_text() {
         use super::bridge::Request;
-        use termherd_core::{SnapshotFilter, TerminalScope};
+        use termute_core::{SnapshotFilter, TerminalScope};
 
         let (mut shell, _pty) = shell_with_terminal();
         let session = shell.core.workspace.focused_session().expect("focused");
@@ -2456,7 +2439,7 @@ mod key_routing {
 
         // Config section on, and the focused handle's terminal text requested.
         let inputs = shell.snapshot_inputs(&Request::Snapshot(SnapshotFilter {
-            sections: vec![termherd_core::Section::Config],
+            sections: vec![termute_core::Section::Config],
             terminals: TerminalScope::Only(vec![handle]),
             text_lines: 40,
         }));
@@ -2471,7 +2454,7 @@ mod key_routing {
 
         // Config section off and no terminal scope: nothing gathered.
         let bare = shell.snapshot_inputs(&Request::Snapshot(SnapshotFilter {
-            sections: vec![termherd_core::Section::Tabs],
+            sections: vec![termute_core::Section::Tabs],
             terminals: TerminalScope::None,
             text_lines: 40,
         }));
@@ -2485,10 +2468,10 @@ mod key_routing {
     // pin the shell-side seam: handle resolution, the applied mutation, and
     // the reported resulting focus.
 
-    // `Action` already names the `termherd_core` type in this module, so the
+    // `Action` already names the `termute_core` type in this module, so the
     // bridge's carries a `Bridge` prefix here.
     use super::bridge::Action as BridgeAction;
-    use termherd_core::workspace::SplitDir;
+    use termute_core::workspace::SplitDir;
 
     /// The focused session's handle string, or `None` when nothing is focused.
     fn focused(shell: &Shell) -> Option<String> {
@@ -2506,7 +2489,7 @@ mod key_routing {
         let (outcome, _task) = shell.perform_action(BridgeAction::Open {
             project: Some("/tmp/x".into()),
             kind: SessionKind::Shell,
-            placement: termherd_core::Placement::Foreground,
+            placement: termute_core::Placement::Foreground,
         });
         assert_eq!(outcome.error, None, "opening a session never rejects");
         assert_eq!(
@@ -2525,8 +2508,8 @@ mod key_routing {
         let mut shell = shell_over(pty.clone());
         let (outcome, _task) = shell.perform_action(BridgeAction::Open {
             project: None,
-            kind: SessionKind::Agent(termherd_core::Provider::Claude),
-            placement: termherd_core::Placement::Foreground,
+            kind: SessionKind::Agent(termute_core::Provider::Claude),
+            placement: termute_core::Placement::Foreground,
         });
         assert_eq!(outcome.error, None);
         let launches = pty.launches();
@@ -2551,7 +2534,7 @@ mod key_routing {
     }
 
     /// The paced Enter of a submit, come due.
-    fn enter_due(session: termherd_core::SessionId) -> Message {
+    fn enter_due(session: termute_core::SessionId) -> Message {
         Message::PacedDue {
             session,
             due: b"\r".to_vec(),
@@ -2585,7 +2568,7 @@ mod key_routing {
     fn a_submit_due_after_its_session_exited_writes_nothing() {
         let (mut shell, pty) = shell_with_terminal();
         let session = shell.core.workspace.focused_session().expect("focused");
-        let _ = shell.core.apply(termherd_core::Event::PtyExited {
+        let _ = shell.core.apply(termute_core::Event::PtyExited {
             session,
             clean: true,
         });
@@ -2771,7 +2754,7 @@ mod key_routing {
     /// and neither drives the local selection.
     #[test]
     fn pointer_action_reports_forwarded_when_the_child_reads_the_mouse() {
-        use termherd_core::MouseReporting;
+        use termute_core::MouseReporting;
         let (mut shell, pty, handle) = shell_showing("$ vim");
         let session = shell.core.workspace.focused_session().expect("focused");
         shell
@@ -2872,7 +2855,7 @@ mod key_routing {
     /// handed the clicks themselves, as the canvas hands it each press.
     #[test]
     fn pointer_action_forwards_a_repeated_click_as_that_many_clicks() {
-        use termherd_core::MouseReporting;
+        use termute_core::MouseReporting;
         let (outcome, pty, session) =
             clicks_at("$ vim", 2, ClickCount::Triple, |shell, session| {
                 shell
@@ -2892,7 +2875,7 @@ mod key_routing {
     /// held, as from a hand — never presses stacked with no release.
     #[test]
     fn pointer_action_forwards_a_repeated_press_as_clicks_then_the_press() {
-        use termherd_core::MouseReporting;
+        use termute_core::MouseReporting;
         let (mut shell, pty, handle) = shell_showing("$ vim");
         let session = shell.core.workspace.focused_session().expect("focused");
         shell
@@ -3029,10 +3012,10 @@ mod key_routing {
             provider: Provider::Claude,
             session_id: id.to_owned(),
             project_path: project.to_owned(),
-            digest: termherd_claude::digest::SessionDigest {
+            digest: termute_claude::digest::SessionDigest {
                 summary: "hello".to_owned(),
                 message_count: 1,
-                ..termherd_claude::digest::SessionDigest::default()
+                ..termute_claude::digest::SessionDigest::default()
             },
             modified: None,
             transcript: std::path::PathBuf::new(),
@@ -3110,7 +3093,7 @@ mod key_routing {
         let _ = shell.perform_action(BridgeAction::DeclareRepo { path: path.clone() });
         shell
             .core
-            .apply(termherd_core::Event::ScanCompleted(vec![scan_record(
+            .apply(termute_core::Event::ScanCompleted(vec![scan_record(
                 "s1", &repo,
             )]));
         let (outcome, _task) = shell.perform_action(BridgeAction::ForgetRepo { path });
@@ -3131,7 +3114,7 @@ mod key_routing {
         // A search the user left in the box, matching nothing about this repo.
         shell
             .core
-            .apply(termherd_core::Event::SearchChanged("zzz-no-match".into()));
+            .apply(termute_core::Event::SearchChanged("zzz-no-match".into()));
 
         let (outcome, _task) =
             shell.perform_action(BridgeAction::DeclareRepo { path: repo.clone() });
@@ -3145,7 +3128,7 @@ mod key_routing {
         // And with sessions, the count is the row's own — not the filtered one.
         shell
             .core
-            .apply(termherd_core::Event::ScanCompleted(vec![scan_record(
+            .apply(termute_core::Event::ScanCompleted(vec![scan_record(
                 "s1", &repo,
             )]));
         let (outcome, _task) = shell.perform_action(BridgeAction::DeclareRepo { path: repo });
@@ -3280,7 +3263,7 @@ mod key_routing {
             .perform_action(BridgeAction::Open {
                 project: Some("/tmp/worker".into()),
                 kind: SessionKind::Shell,
-                placement: termherd_core::Placement::Background,
+                placement: termute_core::Placement::Background,
             })
             .0
     }
@@ -3316,7 +3299,7 @@ mod key_routing {
         let (outcome, _task) = shell.perform_action(BridgeAction::Open {
             project: None,
             kind: SessionKind::Shell,
-            placement: termherd_core::Placement::Foreground,
+            placement: termute_core::Placement::Foreground,
         });
         assert!(opened(&outcome).is_some());
         assert_eq!(opened(&outcome), outcome.focused, "it is the focused one");
@@ -3449,12 +3432,12 @@ mod key_routing {
     /// the shell, its PTY double, and the split's two sessions.
     fn shell_with_a_split_behind() -> (Shell, Arc<RecordingPty>, SessionId, SessionId) {
         let (mut shell, pty, first) = shell_with_two_tabs();
-        let _ = shell.core.apply(termherd_core::Event::ActivateTab(0));
+        let _ = shell.core.apply(termute_core::Event::ActivateTab(0));
         let effects = shell
             .core
-            .apply(termherd_core::Event::SplitFocused(SplitDir::Vertical));
+            .apply(termute_core::Event::SplitFocused(SplitDir::Vertical));
         let _ = shell.perform(effects);
-        let _ = shell.core.apply(termherd_core::Event::ActivateTab(1));
+        let _ = shell.core.apply(termute_core::Event::ActivateTab(1));
         let left = SessionId(std::num::NonZeroU64::new(first).expect("non-zero"));
         let right = shell.core.workspace.tabs[0].sessions()[1];
         (shell, pty, left, right)
@@ -3771,7 +3754,7 @@ mod key_routing {
     // These pin what the ladder *reports*, which is the half a caller reads.
 
     use super::bridge::{Press, PressStep};
-    use termherd_core::KeyChord;
+    use termute_core::KeyChord;
 
     /// Press one chord spec and return the step it produced.
     fn press_chord(shell: &mut Shell, spec: &str) -> PressStep {
@@ -3791,7 +3774,7 @@ mod key_routing {
 
     /// The first default chord of `action` on this platform.
     fn default_spec(action: &str) -> String {
-        termherd_core::action_catalog(termherd_core::Platform::current())
+        termute_core::action_catalog(termute_core::Platform::current())
             .into_iter()
             .find(|binding| binding.name == action)
             .and_then(|binding| binding.default_chords.into_iter().next())
@@ -3849,8 +3832,8 @@ mod key_routing {
     }
 
     #[test]
-    fn an_unbound_named_key_reaches_the_terminal_through_termherds_encoder() {
-        // What `run_in_session` cannot show: the bytes termherd itself sends for
+    fn an_unbound_named_key_reaches_the_terminal_through_termutes_encoder() {
+        // What `run_in_session` cannot show: the bytes termute itself sends for
         // a key, so an agent can audit the encoder on a live pane.
         //
         // Catches a row whose name and terminal key disagree; swapped iced keys
@@ -4001,7 +3984,7 @@ mod key_routing {
     fn set_status(shell: &mut Shell, session: SessionId, status: SessionStatus) {
         let _ = shell
             .core
-            .apply(termherd_core::Event::StatusChanged { session, status });
+            .apply(termute_core::Event::StatusChanged { session, status });
     }
 
     #[test]
@@ -4679,7 +4662,7 @@ mod key_routing {
         });
         assert_eq!(
             pty.writes(),
-            vec![termherd_pty::paste_bytes("hi", true)],
+            vec![termute_pty::paste_bytes("hi", true)],
             "the terminal asked for bracketed paste and got it"
         );
     }
@@ -4735,7 +4718,7 @@ mod key_routing {
         let _ = press_chord(&mut shell, "enter");
         assert_eq!(
             pty.writes_seen(),
-            vec![(pointed, termherd_pty::paste_bytes(text, false))],
+            vec![(pointed, termute_pty::paste_bytes(text, false))],
             "enter writes exactly what the paste would have, where it pointed"
         );
         assert_eq!(shell.keyboard_owner(), None);
@@ -4762,7 +4745,7 @@ mod key_routing {
         let _ = shell.update(Message::ConfirmPaste);
         assert_eq!(
             pty.writes_seen(),
-            vec![(session, termherd_pty::paste_bytes("a\nb", false))]
+            vec![(session, termute_pty::paste_bytes("a\nb", false))]
         );
     }
 
@@ -4775,7 +4758,7 @@ mod key_routing {
         shell.screens.insert(session, screen);
         let _ = shell.update(Message::Paste(Some("a\nb".to_string())));
         assert_eq!(shell.keyboard_owner(), None);
-        assert_eq!(pty.writes(), vec![termherd_pty::paste_bytes("a\nb", true)]);
+        assert_eq!(pty.writes(), vec![termute_pty::paste_bytes("a\nb", true)]);
     }
 
     #[test]
@@ -4890,7 +4873,7 @@ mod key_routing {
             active_tab(&shell),
             (
                 "faceto".to_owned(),
-                Some(SessionKind::Agent(termherd_core::Provider::Claude))
+                Some(SessionKind::Agent(termute_core::Provider::Claude))
             )
         );
     }
@@ -4902,18 +4885,18 @@ mod key_routing {
             provider: Provider::Claude,
             session_id: id.to_string(),
             project_path: path.to_string(),
-            digest: termherd_claude::digest::SessionDigest {
+            digest: termute_claude::digest::SessionDigest {
                 summary: summary.to_string(),
                 message_count: 1,
                 custom_title: custom.map(str::to_string),
-                ..termherd_claude::digest::SessionDigest::default()
+                ..termute_claude::digest::SessionDigest::default()
             },
             modified: None,
             transcript: std::path::PathBuf::new(),
         };
         let _ = shell
             .core
-            .apply(termherd_core::Event::ScanCompleted(vec![record]));
+            .apply(termute_core::Event::ScanCompleted(vec![record]));
     }
 
     /// The sidebar was split into per-section row builders; render it with every
@@ -4928,15 +4911,15 @@ mod key_routing {
             provider: Provider::Claude,
             session_id: id.to_string(),
             project_path: "/tmp/alpha".to_string(),
-            digest: termherd_claude::digest::SessionDigest {
+            digest: termute_claude::digest::SessionDigest {
                 summary: "shared title".to_string(),
                 message_count: 1,
-                ..termherd_claude::digest::SessionDigest::default()
+                ..termute_claude::digest::SessionDigest::default()
             },
             modified: None,
             transcript: std::path::PathBuf::new(),
         };
-        let _ = shell.core.apply(termherd_core::Event::ScanCompleted(vec![
+        let _ = shell.core.apply(termute_core::Event::ScanCompleted(vec![
             row("sess-a"),
             row("sess-b"),
         ]));
@@ -4969,7 +4952,7 @@ mod key_routing {
         let (mut shell, _pty) = shell_with_terminal();
         let _ = shell
             .core
-            .apply(termherd_core::Event::ScanCompleted(Vec::new()));
+            .apply(termute_core::Event::ScanCompleted(Vec::new()));
         shell.docs = vec![DocEntry {
             kind: crate::docs::DocKind::Plan,
             label: "PRD.md".to_string(),
@@ -5205,7 +5188,7 @@ mod key_routing {
         let up = || press(Key::Named(Named::ArrowUp), Modifiers::default(), None);
         let _ = shell.on_key(up());
         let mut screen = screen_of("$ ");
-        screen.cursor_keys = termherd_pty::CursorKeys::Application;
+        screen.cursor_keys = termute_pty::CursorKeys::Application;
         shell.screens.insert(session, screen);
         let _ = shell.on_key(up());
         assert_eq!(pty.writes(), vec![b"\x1b[A".to_vec(), b"\x1bOA".to_vec()]);
@@ -5257,9 +5240,9 @@ mod key_routing {
     /// Build a `Screen` of one line of text, for seeding the focused PTY of a
     /// capture test.
     fn screen_of(text: &str) -> Screen {
-        let line: Vec<termherd_pty::ScreenCell> = text
+        let line: Vec<termute_pty::ScreenCell> = text
             .chars()
-            .map(|c| termherd_pty::ScreenCell {
+            .map(|c| termute_pty::ScreenCell {
                 c,
                 fg: [0, 0, 0],
                 bg: [0, 0, 0],
@@ -5322,7 +5305,7 @@ mod key_routing {
             .count();
         assert_eq!(dumps, crate::capture::KEPT_CAPTURES);
         assert!(!oldest.exists(), "the oldest capture made room");
-        assert!(foreign.exists(), "a file termherd did not write stays");
+        assert!(foreign.exists(), "a file termute did not write stays");
     }
 
     #[test]
@@ -5585,7 +5568,7 @@ mod key_routing {
             .workspace
             .tabs
             .iter()
-            .map(termherd_core::workspace::Tab::first_session)
+            .map(termute_core::workspace::Tab::first_session)
             .collect()
     }
 
@@ -5604,7 +5587,7 @@ mod key_routing {
         let mut shell = shell_with_three_tabs();
         let ids = [0, 1, 2].map(|index| shell.core.workspace.tabs[index].first_session());
         for index in [2, 1, 0] {
-            let _ = shell.core.apply(termherd_core::Event::ToggleParkTab(index));
+            let _ = shell.core.apply(termute_core::Event::ToggleParkTab(index));
         }
         shell.core.workspace.active = 2;
         assert_eq!(tab_order(&shell), ids, "precondition: launch order");
@@ -5619,7 +5602,7 @@ mod key_routing {
     fn attention(shell: &mut Shell, session: SessionId) {
         let _ = shell.update(Message::PtyStatus {
             session,
-            status: termherd_core::SessionStatus::Attention,
+            status: termute_core::SessionStatus::Attention,
         });
     }
 
@@ -5662,7 +5645,7 @@ mod key_routing {
     #[test]
     fn dragging_the_shown_tab_into_the_parked_zone_settles_on_the_tab_now_shown() {
         let mut shell = shell_with_three_tabs();
-        let _ = shell.core.apply(termherd_core::Event::ToggleParkTab(0));
+        let _ = shell.core.apply(termute_core::Event::ToggleParkTab(0));
         // [b c | a], c shown.
         let b = shell.core.workspace.tabs[0].first_session();
         assert_eq!(shell.core.workspace.active, 1, "precondition: c shown");
@@ -5686,7 +5669,7 @@ mod key_routing {
         shell.split_drag = Some(SplitDrag {
             tab: shell.anchor_of(2).expect("tab 2"),
             path: Vec::new(),
-            dir: termherd_core::workspace::SplitDir::Vertical,
+            dir: termute_core::workspace::SplitDir::Vertical,
             ratio: 0.5,
             start: Point::new(0.0, 0.0),
             extent: 100.0,
@@ -5705,7 +5688,7 @@ mod key_routing {
         let _ = shell.launch("/tmp/d".to_string(), Launch::Shell);
         // [a | b c d]: three parked tabs behind the first.
         for _ in 0..3 {
-            let _ = shell.core.apply(termherd_core::Event::ToggleParkTab(1));
+            let _ = shell.core.apply(termute_core::Event::ToggleParkTab(1));
         }
         assert_eq!(shell.core.workspace.first_parked(), 1, "precondition");
         let carried = shell.core.workspace.tabs[3].first_session();
@@ -5736,7 +5719,7 @@ mod key_routing {
         let _ = shell.update(Message::SplitDragStart {
             tab,
             path: Vec::new(),
-            dir: termherd_core::workspace::SplitDir::Vertical,
+            dir: termute_core::workspace::SplitDir::Vertical,
             ratio: 0.5,
         });
         let _ = shell.update(Message::SplitDragMove(Point::new(
@@ -5744,7 +5727,7 @@ mod key_routing {
             start.y,
         )));
 
-        let termherd_core::workspace::Pane::Split { ratio, .. } =
+        let termute_core::workspace::Pane::Split { ratio, .. } =
             &shell.core.workspace.tabs[tab].root
         else {
             panic!("expected a split tab");
@@ -5983,17 +5966,17 @@ mod key_routing {
     /// Records what the settings panel sent beyond the shell.
     #[derive(Default)]
     struct RecordingAppearance {
-        repainted: std::sync::Mutex<Vec<termherd_pty::Palette>>,
+        repainted: std::sync::Mutex<Vec<termute_pty::Palette>>,
         persisted: std::sync::Mutex<Vec<crate::settings::AppearanceChange>>,
         shells: std::sync::Mutex<Vec<Option<String>>>,
     }
 
     impl live_settings::SettingsSink for RecordingAppearance {
-        fn repaint(&self, palette: termherd_pty::Palette) {
+        fn repaint(&self, palette: termute_pty::Palette) {
             self.repainted.lock().expect("lock").push(palette);
         }
 
-        fn set_shell(&self, shell: Option<termherd_pty::Shell>) {
+        fn set_shell(&self, shell: Option<termute_pty::Shell>) {
             self.shells
                 .lock()
                 .expect("lock")
@@ -6041,7 +6024,7 @@ mod key_routing {
         assert_eq!(shell.theme(), iced::Theme::GruvboxLight);
         assert_eq!(
             *sink.repainted.lock().expect("lock"),
-            [termherd_pty::Palette::named("gruvbox-light").expect("known scheme")]
+            [termute_pty::Palette::named("gruvbox-light").expect("known scheme")]
         );
         assert_eq!(
             *sink.shells.lock().expect("lock"),
@@ -6051,7 +6034,7 @@ mod key_routing {
             shell
                 .keymap
                 .lookup(&KeyChord::parse("ctrl+alt+b").expect("a test chord parses")),
-            Some(termherd_core::Action::ToggleSidebar)
+            Some(termute_core::Action::ToggleSidebar)
         );
         assert_eq!(
             shell.close_confirm.tab,
@@ -6096,7 +6079,7 @@ mod key_routing {
     fn a_startup_load_problem_is_kept_until_dismissed() {
         let problem = crate::json_store::LoadProblem {
             file: "settings.json".to_string(),
-            kept_as: Some(PathBuf::from("/home/u/.termherd/settings.json.corrupt-1")),
+            kept_as: Some(PathBuf::from("/home/u/.termute/settings.json.corrupt-1")),
         };
         let (_tx, rx) = iced::futures::channel::mpsc::unbounded::<PtyEvent>();
         let mut shell = Shell::new(
@@ -6142,7 +6125,7 @@ mod key_routing {
         );
         assert_eq!(
             *sink.repainted.lock().expect("lock"),
-            [termherd_pty::Palette::named("solarized-light").expect("known scheme")]
+            [termute_pty::Palette::named("solarized-light").expect("known scheme")]
         );
     }
 
@@ -6166,9 +6149,9 @@ mod key_routing {
             ThemeChoice::GruvboxLight,
         ))));
 
-        let expected = termherd_pty::Palette {
+        let expected = termute_pty::Palette {
             cursor: [0xff, 0, 0],
-            ..termherd_pty::Palette::named("gruvbox-light").expect("known scheme")
+            ..termute_pty::Palette::named("gruvbox-light").expect("known scheme")
         };
         assert_eq!(*sink.repainted.lock().expect("lock"), [expected]);
         assert_eq!(
@@ -6186,7 +6169,7 @@ mod key_routing {
 
     // ---- Claude slash commands, behind a confirmation ---------------------
 
-    use termherd_core::{ClaudeColor, ClaudeCommand};
+    use termute_core::{ClaudeColor, ClaudeCommand};
 
     const RULE: &str = "──────────";
 
@@ -6848,7 +6831,7 @@ mod key_routing {
     #[test]
     fn reveal_points_at_the_focused_directory_and_the_scanned_transcript() {
         use crate::shell::reveal::Reveal;
-        use termherd_core::OpenTarget;
+        use termute_core::OpenTarget;
         let (mut shell, _pty) = empty_shell();
         let _ = shell.launch(
             "/tmp/claude".to_string(),
@@ -6871,7 +6854,7 @@ mod key_routing {
         record.transcript = "/claude/projects/-tmp-claude-wt/abc-123.jsonl".into();
         let _ = shell
             .core
-            .apply(termherd_core::Event::ScanCompleted(vec![record]));
+            .apply(termute_core::Event::ScanCompleted(vec![record]));
         assert_eq!(
             shell.focused_reveal(Reveal::Transcript),
             Some(OpenTarget::Reveal {
@@ -6942,7 +6925,7 @@ mod key_routing {
                 let session = shell.core.workspace.focused_session().expect("focused");
                 shell.claude_command = Some(claude_command::PendingCommand {
                     session,
-                    command: termherd_core::ClaudeCommand::Desktop,
+                    command: termute_core::ClaudeCommand::Desktop,
                     enter_ignored_until: None,
                     refused: None,
                 });
@@ -7091,7 +7074,7 @@ mod key_routing {
         // must still land on the right tab.
         let _ = shell
             .core
-            .apply(termherd_core::Event::MoveTab { from: 0, to: 2 });
+            .apply(termute_core::Event::MoveTab { from: 0, to: 2 });
         let _ = shell.update(Message::CommitTabRename);
 
         let idx = shell
@@ -7676,7 +7659,7 @@ mod key_routing {
         let session = session_id(2);
         let mut spec = bare_spawn(
             session,
-            Launch::agent_fresh(termherd_core::Provider::Antigravity, None),
+            Launch::agent_fresh(termute_core::Provider::Antigravity, None),
         );
 
         shell.attach_mcp(&mut spec);
@@ -7961,7 +7944,7 @@ mod key_routing {
 
     /// Serialises the tests that spawn a **real** PTY. Session ids restart at 1
     /// with each `Shell`, and the shell-integration files live in
-    /// `$TMPDIR/termherd-shell-<id>` — so two of these running at once both
+    /// `$TMPDIR/termute-shell-<id>` — so two of these running at once both
     /// claim session 1's directory, and whichever writes second deletes the
     /// other's startup file out from under a shell that has not read it yet.
     /// The victim then runs unintegrated, announces nothing, and fails on its
@@ -7992,14 +7975,14 @@ mod key_routing {
         let private = tempfile::tempdir().expect("tempdir");
 
         let (tx, rx) = mpsc::channel::<PtyEvent>();
-        let sink: termherd_pty::EventSink = Arc::new(move |ev| {
+        let sink: termute_pty::EventSink = Arc::new(move |ev| {
             let _ = tx.send(ev);
         });
-        let pty = Arc::new(termherd_pty::PtyManager::new(
+        let pty = Arc::new(termute_pty::PtyManager::new(
             sink,
             None,
-            termherd_pty::Palette::default(),
-            termherd_pty::PrivateFiles::new(private.path()),
+            termute_pty::Palette::default(),
+            termute_pty::PrivateFiles::new(private.path()),
         ));
         let mut shell = shell_over(pty.clone());
         let cwd = std::env::temp_dir().to_string_lossy().into_owned();
@@ -8064,17 +8047,17 @@ mod key_routing {
         let private = tempfile::tempdir().expect("tempdir");
 
         let (tx, rx) = mpsc::channel::<PtyEvent>();
-        let sink: termherd_pty::EventSink = Arc::new(move |ev| {
+        let sink: termute_pty::EventSink = Arc::new(move |ev| {
             let _ = tx.send(ev);
         });
-        let pty = Arc::new(termherd_pty::PtyManager::new(
+        let pty = Arc::new(termute_pty::PtyManager::new(
             sink,
-            Some(termherd_pty::Shell {
+            Some(termute_pty::Shell {
                 program: "bash".to_owned(),
                 args: Vec::new(),
             }),
-            termherd_pty::Palette::default(),
-            termherd_pty::PrivateFiles::new(private.path()),
+            termute_pty::Palette::default(),
+            termute_pty::PrivateFiles::new(private.path()),
         ));
         let mut shell = shell_over(pty.clone());
         // Named for this process: two concurrent runs must not race over one
@@ -8082,7 +8065,7 @@ mod key_routing {
         // `%` is deliberate — it is the one character the shell escapes on the
         // way out and the decoder resolves on the way in, so a real directory
         // called `…100%20…` must not come back with a space in it.
-        let leaf = format!("termherd-cwd-e2e-{}-100%20", std::process::id());
+        let leaf = format!("termute-cwd-e2e-{}-100%20", std::process::id());
         let root = std::env::temp_dir();
         let elsewhere = root.join(&leaf);
         std::fs::create_dir_all(&elsewhere).expect("a directory to cd into");
@@ -8361,17 +8344,17 @@ mod key_routing {
             provider: Provider::Claude,
             session_id: id.to_string(),
             project_path: "/tmp/project".to_string(),
-            digest: termherd_claude::digest::SessionDigest {
+            digest: termute_claude::digest::SessionDigest {
                 summary: "a session".to_string(),
                 message_count: 1,
-                ..termherd_claude::digest::SessionDigest::default()
+                ..termute_claude::digest::SessionDigest::default()
             },
             modified: None,
             transcript: std::path::PathBuf::new(),
         };
         let _ = shell
             .core
-            .apply(termherd_core::Event::ScanCompleted(vec![record]));
+            .apply(termute_core::Event::ScanCompleted(vec![record]));
     }
 
     fn type_into_doc(shell: &mut Shell, c: char) {
@@ -9017,8 +9000,8 @@ mod key_routing {
     }
 
     /// A strip of two tabs, the first split in two, as a last run left it.
-    fn saved_strip() -> termherd_core::Layout {
-        use termherd_core::{PaneLaunch, PaneLayout, TabLayout};
+    fn saved_strip() -> termute_core::Layout {
+        use termute_core::{PaneLaunch, PaneLayout, TabLayout};
         let shell_in = |cwd: &str| {
             PaneLayout::Leaf(PaneLaunch {
                 cwd: Some(cwd.into()),
@@ -9032,10 +9015,10 @@ mod key_routing {
             color: None,
             parked: false,
         };
-        termherd_core::Layout {
+        termute_core::Layout {
             tabs: vec![
                 tab(PaneLayout::Split {
-                    dir: termherd_core::workspace::SplitDir::Vertical,
+                    dir: termute_core::workspace::SplitDir::Vertical,
                     ratio: 0.5,
                     a: Box::new(shell_in("/tmp/a")),
                     b: Box::new(shell_in("/tmp/b")),
@@ -9147,7 +9130,7 @@ mod key_routing {
             .collect();
         assert_eq!(dumps.len(), 1, "one JSON dump: {dumps:?}");
         assert!(
-            termherd_private_fs::is_private(&tmp.path().join("captures")).expect("stat"),
+            termute_private_fs::is_private(&tmp.path().join("captures")).expect("stat"),
             "the captures dir is reachable by others"
         );
     }
@@ -9177,7 +9160,7 @@ mod key_routing {
         let _ = shell.update(Message::RequestArchive("sess".into()));
         let _ = shell
             .core
-            .apply(termherd_core::Event::ScanCompleted(Vec::new()));
+            .apply(termute_core::Event::ScanCompleted(Vec::new()));
         let _ = shell.update(Message::ConfirmArchive);
         assert!(!shell.core.is_archived("sess"));
         assert_eq!(shell.archiving, None);
@@ -9479,7 +9462,7 @@ mod key_routing {
         let mut rx = serve(&mut shell, wait_for(session.0.get()));
         assert_eq!(waited(&mut rx), None, "parked while busy");
 
-        let effects = shell.core.apply(termherd_core::Event::CloseTab(0));
+        let effects = shell.core.apply(termute_core::Event::CloseTab(0));
         let _ = shell.perform(effects);
         assert!(
             !shell.core.sessions.contains_key(&session),
@@ -9720,7 +9703,7 @@ mod key_routing {
             // `overlay` would read as success.
             // The Claude exits while its menu is open, taking its name along.
             let dir = tempfile::tempdir().expect("tempdir");
-            write_session_file(dir.path(), 4399, "termherd-b0");
+            write_session_file(dir.path(), 4399, "termute-b0");
             let (mut shell, _session) = shell_reading_sessions_from(dir.path(), Some(4399));
             let _ = shell.update(Message::OpenTabMenu(0));
             let _ = select(&mut shell, Action::CopyAgentName);
@@ -9839,7 +9822,7 @@ mod key_routing {
             assert!(!offered(&shell), "no session file, no name to copy");
             let _ = shell.update(Message::CloseTabMenu);
 
-            write_session_file(dir.path(), 4399, "termherd-b0");
+            write_session_file(dir.path(), 4399, "termute-b0");
             let _ = shell.update(Message::OpenTabMenu(0));
             assert!(offered(&shell), "a named Claude in front of a shell pane");
         }
@@ -10318,16 +10301,14 @@ mod key_routing {
             // screen, reading as an empty prompt: only the foreground says
             // Claude has gone, and `/color` must not reach zsh.
             let (mut shell, pty, session) = shell_with_idle_claude();
-            let job = |pid| termherd_core::ForegroundJob { pid, started: None };
+            let job = |pid| termute_core::ForegroundJob { pid, started: None };
+            let _ = shell.core.apply(termute_core::Event::ForegroundJobChanged {
+                session,
+                job: Some(job(42)),
+            });
             let _ = shell
                 .core
-                .apply(termherd_core::Event::ForegroundJobChanged {
-                    session,
-                    job: Some(job(42)),
-                });
-            let _ = shell
-                .core
-                .apply(termherd_core::Event::ForegroundJobChanged { session, job: None });
+                .apply(termute_core::Event::ForegroundJobChanged { session, job: None });
 
             let _ = pick_by_keys(&mut shell, ClaudeColor::Orange);
 
@@ -10477,7 +10458,7 @@ mod key_routing {
         fn a_link_into_an_empty_workspace_opens_a_shell_with_the_keys_on_it() {
             let (mut shell, pty, root) = shell_with_inbox();
             shell.focus = Focus::Search;
-            drop_link(&root, "termherd://open?repo=/work/repo");
+            drop_link(&root, "termute://open?repo=/work/repo");
 
             let _ = shell.update(Message::LinkInboxChanged);
 
@@ -10510,7 +10491,7 @@ mod key_routing {
             let repo = shell.core.workspace.focused_session().expect("focused");
             let _ = shell.launch("/work/other".to_owned(), Launch::Shell);
             shell.focus = Focus::Search;
-            drop_link(&root, "termherd://open?repo=/work/repo");
+            drop_link(&root, "termute://open?repo=/work/repo");
 
             let _ = shell.update(Message::LinkInboxChanged);
 
@@ -10533,7 +10514,7 @@ mod key_routing {
             let detour = repo.join("..").join("repo");
             drop_link(
                 &root,
-                &format!("termherd://open?repo={}", detour.to_string_lossy()),
+                &format!("termute://open?repo={}", detour.to_string_lossy()),
             );
 
             let _ = shell.update(Message::LinkInboxChanged);
@@ -10553,7 +10534,7 @@ mod key_routing {
             let _ = shell.launch(detour.clone(), Launch::Shell);
             let tab = shell.core.workspace.focused_session().expect("focused");
             let _ = shell.launch("/work/other".to_owned(), Launch::Shell);
-            drop_link(&root, &format!("termherd://open?repo={detour}"));
+            drop_link(&root, &format!("termute://open?repo={detour}"));
 
             let _ = shell.update(Message::LinkInboxChanged);
 
@@ -10564,7 +10545,7 @@ mod key_routing {
         #[test]
         fn a_refused_link_opens_nothing_and_leaves_the_inbox_empty() {
             let (mut shell, pty, root) = shell_with_inbox();
-            drop_link(&root, "termherd://open?repo=/r&run=rm");
+            drop_link(&root, "termute://open?repo=/r&run=rm");
 
             let _ = shell.update(Message::LinkInboxChanged);
 

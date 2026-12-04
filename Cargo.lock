@@ -4026,7 +4026,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "termherd-app"
+name = "termute-app"
 version = "0.1.0-prerelease.6"
 dependencies = [
  "base64 0.22.1",
@@ -4051,12 +4051,12 @@ dependencies = [
  "serde_json",
  "single-instance",
  "tempfile",
- "termherd-claude",
- "termherd-core",
- "termherd-mcp",
- "termherd-private-fs",
- "termherd-pty",
- "termherd-scan",
+ "termute-claude",
+ "termute-core",
+ "termute-mcp",
+ "termute-private-fs",
+ "termute-pty",
+ "termute-scan",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
@@ -4066,7 +4066,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "termherd-claude"
+name = "termute-claude"
 version = "0.0.0"
 dependencies = [
  "proptest",
@@ -4074,47 +4074,47 @@ dependencies = [
 ]
 
 [[package]]
-name = "termherd-core"
+name = "termute-core"
 version = "0.0.0"
 dependencies = [
  "proptest",
- "termherd-claude",
+ "termute-claude",
  "thiserror 2.0.21",
  "unicode-segmentation",
 ]
 
 [[package]]
-name = "termherd-mcp"
+name = "termute-mcp"
 version = "0.0.0"
 dependencies = [
  "serde_json",
- "termherd-core",
+ "termute-core",
 ]
 
 [[package]]
-name = "termherd-private-fs"
+name = "termute-private-fs"
 version = "0.0.0"
 dependencies = [
  "tempfile",
 ]
 
 [[package]]
-name = "termherd-pty"
+name = "termute-pty"
 version = "0.0.0"
 dependencies = [
  "alacritty_terminal",
  "portable-pty",
  "proptest",
  "tempfile",
- "termherd-claude",
- "termherd-core",
- "termherd-private-fs",
+ "termute-claude",
+ "termute-core",
+ "termute-private-fs",
  "tracing",
  "windows-sys 0.61.2",
 ]
 
 [[package]]
-name = "termherd-scan"
+name = "termute-scan"
 version = "0.0.0"
 dependencies = [
  "libc",
@@ -4123,8 +4123,8 @@ dependencies = [
  "rusqlite",
  "serde_json",
  "tempfile",
- "termherd-claude",
- "termherd-core",
+ "termute-claude",
+ "termute-core",
  "tracing",
  "tracing-subscriber",
 ]

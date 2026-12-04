@@ -47,16 +47,16 @@ expect "real workspace passes" 0 "$tmp/real"
 # without editing a Cargo.toml.
 metadata=$(cargo metadata --no-deps --format-version 1)
 shim "$tmp/unused" bash env rustc sort sed tr jq cat
-jq '(.packages[] | select(.name == "termherd-mcp") | .dependencies) |= []' \
+jq '(.packages[] | select(.name == "termute-mcp") | .dependencies) |= []' \
   <<<"$metadata" > "$tmp/unused/metadata.json"
 printf '#!/usr/bin/env bash\ncat "%s"\n' "$tmp/unused/metadata.json" > "$tmp/unused/cargo"
 chmod +x "$tmp/unused/cargo"
-expect "an allowed edge no crate uses fails" 1 "$tmp/unused" "may depend on 'termherd-core' but does not"
+expect "an allowed edge no crate uses fails" 1 "$tmp/unused" "may depend on 'termute-core' but does not"
 
 # The crate list in AGENTS.md must name every workspace member, and nothing
 # else, so a crate cannot be added or dropped without its line.
 sed '/^- `crates\/private-fs`/d' AGENTS.md > "$tmp/agents-missing.md"
-AGENTS_MD="$tmp/agents-missing.md" expect "a crate AGENTS.md omits fails" 1 "$tmp/real" "'termherd-private-fs' is not listed"
+AGENTS_MD="$tmp/agents-missing.md" expect "a crate AGENTS.md omits fails" 1 "$tmp/real" "'termute-private-fs' is not listed"
 awk '/^- Unbuilt: /{print "- `crates/store` — gone."}1' AGENTS.md > "$tmp/agents-extra.md"
 AGENTS_MD="$tmp/agents-extra.md" expect "a crate AGENTS.md invents fails" 1 "$tmp/real" "lists 'crates/store'"
 

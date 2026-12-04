@@ -1,5 +1,5 @@
 [book]
-title = "TermHerd"
+title = "Termute"
 authors = ["Bastien Gallay and contributors"]
 description = "A terminal workspace for Claude Code sessions — browse, launch, arrange, monitor, drive."
 language = "en"

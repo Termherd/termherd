@@ -8,10 +8,10 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use termherd_claude::digest::digest_session;
-use termherd_claude::session_id::is_valid as is_valid_session_id;
-use termherd_core::SessionRecord;
-use termherd_core::ports::ScanError;
+use termute_claude::digest::digest_session;
+use termute_claude::session_id::is_valid as is_valid_session_id;
+use termute_core::SessionRecord;
+use termute_core::ports::ScanError;
 
 use crate::cache::{CachedCwd, CachedDigest, ScanCache, file_sig};
 use crate::derive::{cached_cwd, derive_cwd, jsonl_files};
@@ -95,7 +95,7 @@ fn scan_folder(dir: &Path, old: &ScanCache, next: &mut ScanCache) -> Option<Vec<
             continue;
         };
         // Refused at the same per-file tier as an unparseable transcript below;
-        // see `termherd_claude::session_id::is_valid` for why the stem is untrusted.
+        // see `termute_claude::session_id::is_valid` for why the stem is untrusted.
         if !is_valid_session_id(&session_id) {
             continue;
         }
@@ -117,7 +117,7 @@ fn scan_folder(dir: &Path, old: &ScanCache, next: &mut ScanCache) -> Option<Vec<
             continue;
         };
         records.push(SessionRecord {
-            provider: termherd_core::Provider::Claude,
+            provider: termute_core::Provider::Claude,
             session_id,
             project_path: project_path.clone(),
             digest,
@@ -133,7 +133,7 @@ mod tests {
     use super::*;
     use crate::FsScanner;
     use std::fs;
-    use termherd_core::ports::ProjectScanner;
+    use termute_core::ports::ProjectScanner;
 
     fn write_session(dir: &Path, name: &str, cwd: &str, prompt: &str) {
         let line = format!("{{\"type\":\"user\",\"cwd\":\"{cwd}\",\"message\":\"{prompt}\"}}\n");
@@ -168,7 +168,7 @@ mod tests {
 
     #[test]
     fn a_session_id_carrying_shell_metacharacters_is_refused_at_the_scan_boundary() {
-        // A `.jsonl` filename becomes the `--resume <id>` termherd types into the
+        // A `.jsonl` filename becomes the `--resume <id>` termute types into the
         // freshly spawned shell. A real Claude session id is `[A-Za-z0-9_-]+`, so
         // any other character is refused here — before it can reach that line —
         // rather than trusted and quoted downstream in a shell grammar that

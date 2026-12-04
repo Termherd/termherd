@@ -1,14 +1,14 @@
 //! Pure pointer geometry for the terminal grid: mapping a pointer to a cell and
 //! its selection side, resolving the word or link under a cell, and reading the
 //! text of a highlighted span. The selection itself is anchored and rotated by
-//! the terminal (`termherd_pty`), which carries the highlighted spans on each
+//! the terminal (`termute_pty`), which carries the highlighted spans on each
 //! [`Screen`]; the functions here only translate pointer positions and read the
 //! resulting spans, so every one is exhaustively unit-testable.
 
 use iced::{Point, Rectangle, mouse};
-use termherd_core::paths::is_path_char;
-use termherd_core::{ClickCount, ProbeKind, SelectOp, SelectSide, TargetProbe, grid_line};
-use termherd_pty::Screen;
+use termute_core::paths::is_path_char;
+use termute_core::{ClickCount, ProbeKind, SelectOp, SelectSide, TargetProbe, grid_line};
+use termute_pty::Screen;
 
 /// The grid cell under the cursor, if any — `None` when the pointer is off the
 /// grid.
@@ -97,7 +97,7 @@ pub(super) fn target_at(screen: &Screen, col: u16, row: u16) -> Option<TargetPro
             .map(|c| c.iter().map(|c| c.c).collect())
             .unwrap_or_default()
     };
-    if let Some(span) = termherd_core::links::detect(&text)
+    if let Some(span) = termute_core::links::detect(&text)
         .into_iter()
         .find(|span| span.contains(&here))
     {
@@ -108,7 +108,7 @@ pub(super) fn target_at(screen: &Screen, col: u16, row: u16) -> Option<TargetPro
             kind: ProbeKind::Url(read(span)),
         });
     }
-    let span = termherd_core::paths::detect(&text)
+    let span = termute_core::paths::detect(&text)
         .into_iter()
         .find(|span| span.range.contains(&here))?;
     Some(TargetProbe {
@@ -190,7 +190,7 @@ fn word_at(screen: &Screen, col: u16, row: u16) -> Option<((u16, u16), (u16, u16
 #[cfg(test)]
 mod tests {
     use super::*;
-    use termherd_pty::{HyperlinkSpan, ScreenCell};
+    use termute_pty::{HyperlinkSpan, ScreenCell};
 
     /// A single-row screen holding `line`, one char per cell.
     fn screen_from(line: &str) -> Screen {

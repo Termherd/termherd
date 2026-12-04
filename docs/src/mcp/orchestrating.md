@@ -3,9 +3,9 @@
 Recipes for one Claude session driving others through the
 [live bridge](./live-bridge.md): opening workers, handing them work, waiting
 for them and reading what they did. Every tool named here is a live-bridge
-tool; a Claude session lists them as `mcp__termherd__<tool>`.
+tool; a Claude session lists them as `mcp__termute__<tool>`.
 
-The driving session must be one TermHerd launched as a Claude tab, or a client
+The driving session must be one Termute launched as a Claude tab, or a client
 [attached from outside](./attach.md). A `claude` typed by hand into a shell
 pane has no bridge.
 
@@ -121,9 +121,9 @@ window as a PNG and weighs hundreds of times a `snapshot`: take one only for a
 question text cannot answer — a colour, a glyph, a layout — and at the end of
 the run rather than inside a loop.
 
-## TermHerd's own interface
+## Termute's own interface
 
-`press_keys` and `run_action` drive TermHerd, not a terminal. An open prompt
+`press_keys` and `run_action` drive Termute, not a terminal. An open prompt
 takes their keys, and `escape` leaves any prompt. `enter` on the quit prompt
-quits TermHerd, and with it the bridge the driving session is talking through.
+quits Termute, and with it the bridge the driving session is talking through.
 See [Driving the keyboard](./keyboard.md).

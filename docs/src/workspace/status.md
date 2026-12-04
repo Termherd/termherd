@@ -40,14 +40,14 @@ Status is folded from what the terminal says about itself — not guessed from
 output text.
 
 **Claude sessions** report through the CLI's OSC title stream. Two things are
-needed for that stream to exist, and TermHerd arranges both:
+needed for that stream to exist, and Termute arranges both:
 
 - The CLI only emits its busy/idle/attention stream when it detects iTerm2 as
   the host, so the PTY adapter advertises `TERM_PROGRAM=iTerm.app` (with a
   version) on every spawned session.
 - A `CLAUDE_CODE_DISABLE_TERMINAL_TITLE` in your own `~/.claude/settings.json`
   would silence it entirely, and that `env` block outranks the environment
-  TermHerd spawns with. So a Claude launch passes a private `--settings`
+  Termute spawns with. So a Claude launch passes a private `--settings`
   overlay, which outranks it in turn and *merges with* — never replaces — your
   settings. The flag needs Claude Code **1.0.61**; the CLI floor sits higher
   still, at **2.0.73**, for `--session-id` (see
@@ -69,13 +69,13 @@ prompt and command marks fold into the same status:
 Each recipe replays *your* startup files first, so your prompt and aliases are
 untouched.
 
-Bash and fish need their snippet as a **command-line argument**, and TermHerd
+Bash and fish need their snippet as a **command-line argument**, and Termute
 will not add one to the platform's *default* program — that would demote your
 login shell to an ordinary one and change which startup files run. So: name
 your shell explicitly in `settings.json` to get the finer marks. zsh needs no
 argument and is integrated by default — unless your `~/.zshenv` itself sets
-`ZDOTDIR`, which takes zsh away from TermHerd's files: see
-[Environment variables](../reference/environment.md#termherd_orig_zdotdir).
+`ZDOTDIR`, which takes zsh away from Termute's files: see
+[Environment variables](../reference/environment.md#termute_orig_zdotdir).
 
 **Where injection cannot apply** — an unknown shell, an unwritable temp
 directory — the PTY's **foreground process group** stands in. It is retired for
@@ -85,19 +85,19 @@ group, so a shell with neither route stays on `starting` there.
 
 ## Desktop notifications
 
-When a session asks for you (Claude's OSC 9 notification), TermHerd posts a
+When a session asks for you (Claude's OSC 9 notification), Termute posts a
 desktop notification titled with the session's tab name and carrying Claude's
 message. None is posted for the pane you are already looking at while the
-TermHerd window has focus.
+Termute window has focus.
 
 **Clicking the notification brings you back to that session**:
-TermHerd comes to the front — restored first if it was minimised — and
+Termute comes to the front — restored first if it was minimised — and
 activates the tab and pane that raised it, the same reveal the MCP
 [`focus_pane`](../mcp/live-bridge.md) tool performs. The notification
 remembers the session, not the tab title, so two tabs with the same name are
 never confused. If the tab was closed in the meantime, or a prompt is open (a
 close or quit confirmation, the settings panel, the document editor), the
-click brings TermHerd forward and changes nothing else; an inline rename is
+click brings Termute forward and changes nothing else; an inline rename is
 dismissed, as any click elsewhere dismisses it. Dismissing the notification
 does nothing.
 
@@ -105,7 +105,7 @@ does nothing.
 > minimised-window and open-prompt cases, and the Linux and Windows rows, are
 > read from the notification libraries' sources.
 
-| OS | Click reaches TermHerd | Window comes forward |
+| OS | Click reaches Termute | Window comes forward |
 | --- | --- | --- |
 | macOS | ✅ while the banner is still in the notification centre | ✅ |
 | Linux | ⚠️ only if the notification server supports actions | ❓ Wayland may refuse |
@@ -113,7 +113,7 @@ does nothing.
 
 On Linux a session's new notification replaces its previous one, so each
 session shows one banner. On Windows the toast is attributed to PowerShell
-until TermHerd registers its own application id.
+until Termute registers its own application id.
 
 At most 16 notifications wait for a click at once; past that, a new one still
 appears but clicking it does nothing, until earlier ones are clicked or
@@ -137,15 +137,15 @@ Under the default, "runs a foreground process" means:
 | shell, macOS and Linux | it is `busy` or `attention`, or a program other than the shell has the terminal (`vim`, `less`, `htop`, a long `make`) |
 | shell, Windows | it is `busy` or `attention`, a Claude runs in it, or a program is on the alternate screen (`vim`, `less`) |
 
-On macOS and Linux TermHerd reads which process owns the terminal, so a
+On macOS and Linux Termute reads which process owns the terminal, so a
 program in front of the shell counts even when the status reads `idle`: after
 a `claude` typed by hand has exited, for instance, Claude's last title can
 leave the shell reading `idle` while `vim` runs. Windows has no such reading:
-there TermHerd finds only a Claude below the shell, so beyond the status only
+there Termute finds only a Claude below the shell, so beyond the status only
 a Claude and full-screen programs count; a long command a shell without
 integration runs closes without asking.
 
-Quitting names the cost: *"Quit TermHerd? 3 open sessions will be
+Quitting names the cost: *"Quit Termute? 3 open sessions will be
 force-stopped — any running work is lost."* Every non-exited session dies on
 quit, Claude or shell. A doc with unsaved changes is named in the same prompt,
 and makes the quit ask under every policy, `noConfirmation` included.

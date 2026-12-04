@@ -8,7 +8,7 @@
 //! off raw frames. Keeping the GUI free also keeps the *recording* smooth, since
 //! a stalled UI would be captured in its own frames.
 //!
-//! Output: `~/.termherd/captures/capture-<ts>.gif`, the capture dir.
+//! Output: `~/.termute/captures/capture-<ts>.gif`, the capture dir.
 
 use std::fs::File;
 use std::io::{BufWriter, Write};
@@ -139,7 +139,7 @@ struct Session {
 
 impl Session {
     fn open(path: &Path, tw: u32, th: u32) -> std::io::Result<Self> {
-        let writer = BufWriter::new(termherd_private_fs::create_file(path)?);
+        let writer = BufWriter::new(termute_private_fs::create_file(path)?);
         let mut encoder =
             gif::Encoder::new(writer, tw as u16, th as u16, &[]).map_err(std::io::Error::other)?;
         encoder
@@ -320,7 +320,7 @@ mod tests {
             .expect("open")
             .finish()
             .expect("finish");
-        assert!(termherd_private_fs::is_private(&path).expect("stat"));
+        assert!(termute_private_fs::is_private(&path).expect("stat"));
     }
 
     #[test]

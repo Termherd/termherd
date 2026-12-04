@@ -9,7 +9,7 @@ use std::ops::Range;
 use std::path::PathBuf;
 use std::time::{Duration, SystemTime};
 
-use termherd_claude::digest::SessionDigest;
+use termute_claude::digest::SessionDigest;
 
 use crate::provider::Provider;
 
@@ -525,22 +525,22 @@ mod tests {
 
     #[test]
     fn project_label_is_the_last_path_component() {
-        assert_eq!(project_label("/Users/me/dev/termherd"), "termherd");
+        assert_eq!(project_label("/Users/me/dev/termute"), "termute");
     }
 
     #[test]
     fn project_label_ignores_a_trailing_separator() {
-        assert_eq!(project_label("/Users/me/dev/termherd/"), "termherd");
+        assert_eq!(project_label("/Users/me/dev/termute/"), "termute");
     }
 
     #[test]
     fn project_label_handles_windows_separators() {
-        assert_eq!(project_label(r"C:\Users\me\dev\termherd"), "termherd");
+        assert_eq!(project_label(r"C:\Users\me\dev\termute"), "termute");
     }
 
     #[test]
     fn project_label_of_a_bare_name_is_itself() {
-        assert_eq!(project_label("termherd"), "termherd");
+        assert_eq!(project_label("termute"), "termute");
     }
 
     #[test]

@@ -260,7 +260,7 @@ its *why* in one short clause. Heuristics:
 surfaced it (Tidy First: keep the diff coherent); *roadmap* fits one larger
 than that work (CUPID-Composable: don't bundle unrelated work).
 
-### Testing in `termherd`
+### Testing in `termute`
 
 - **Unit tests** live in the same file, under `#[cfg(test)] mod tests`. `core`
   and `claude` are pure, so they are exhaustively unit-tested — there is no I/O

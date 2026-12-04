@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use crate::paths::DataDir;
 
 /// The log's name in the data dir.
-const NAME: &str = "termherd.log";
+const NAME: &str = "termute.log";
 
 /// Past this size the log is set aside at startup, so it cannot grow forever.
 pub const ROTATE_AT: u64 = 5 * 1024 * 1024;
@@ -41,7 +41,7 @@ pub fn path(data_dir: Option<&DataDir>) -> Option<PathBuf> {
 /// `.old`.
 pub fn open(path: &Path, rotate_at: u64) -> std::io::Result<File> {
     if let Some(dir) = path.parent() {
-        termherd_private_fs::ensure_dir(dir)?;
+        termute_private_fs::ensure_dir(dir)?;
     }
     if std::fs::metadata(path).is_ok_and(|meta| meta.len() >= rotate_at) {
         // A rename another program blocks (holding a log open without delete
@@ -69,7 +69,7 @@ mod tests {
     #[test]
     fn a_new_log_is_created() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("termherd.log");
+        let path = dir.path().join("termute.log");
 
         writeln!(open(&path, 100).unwrap(), "first").unwrap();
 
@@ -79,7 +79,7 @@ mod tests {
     #[test]
     fn a_missing_data_dir_is_created() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join(".termherd").join("termherd.log");
+        let path = dir.path().join(".termute").join("termute.log");
 
         writeln!(open(&path, 100).unwrap(), "first launch").unwrap();
 
@@ -89,7 +89,7 @@ mod tests {
     #[test]
     fn a_second_open_appends_rather_than_truncating() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("termherd.log");
+        let path = dir.path().join("termute.log");
         std::fs::write(&path, "running instance\n").unwrap();
 
         writeln!(open(&path, 100).unwrap(), "second launch").unwrap();
@@ -104,7 +104,7 @@ mod tests {
     #[test]
     fn a_log_at_the_limit_is_set_aside() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("termherd.log");
+        let path = dir.path().join("termute.log");
         std::fs::write(&path, "0123456789").unwrap();
         std::fs::write(old_path(&path), "older still").unwrap();
 
@@ -112,7 +112,7 @@ mod tests {
 
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "fresh\n");
         assert_eq!(
-            std::fs::read_to_string(dir.path().join("termherd.log.old")).unwrap(),
+            std::fs::read_to_string(dir.path().join("termute.log.old")).unwrap(),
             "0123456789"
         );
     }
@@ -120,7 +120,7 @@ mod tests {
     #[test]
     fn a_log_another_instance_holds_open_is_still_set_aside() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("termherd.log");
+        let path = dir.path().join("termute.log");
         let mut running = open(&path, 100).unwrap();
         write!(running, "0123456789").unwrap();
 
@@ -137,7 +137,7 @@ mod tests {
     #[test]
     fn a_rotation_over_an_old_log_still_held_open_still_opens_a_log() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("termherd.log");
+        let path = dir.path().join("termute.log");
         let mut oldest = open(&path, 100).unwrap();
         write!(oldest, "0123456789").unwrap();
         let mut older = open(&path, 10).unwrap();
@@ -156,7 +156,7 @@ mod tests {
     #[test]
     fn a_log_just_under_the_limit_is_kept() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("termherd.log");
+        let path = dir.path().join("termute.log");
         std::fs::write(&path, "012345678").unwrap();
 
         writeln!(open(&path, 10).unwrap(), "more").unwrap();
@@ -170,6 +170,6 @@ mod tests {
         let not_a_dir = dir.path().join("file");
         std::fs::write(&not_a_dir, "").unwrap();
 
-        assert!(open(&not_a_dir.join("termherd.log"), 10).is_err());
+        assert!(open(&not_a_dir.join("termute.log"), 10).is_err());
     }
 }

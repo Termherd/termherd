@@ -1,5 +1,5 @@
 //! Thin user settings (FR10) — shell profile and GUI theme, persisted to
-//! `~/.termherd/settings.json`. A file adapter owned by the shell, like
+//! `~/.termute/settings.json`. A file adapter owned by the shell, like
 //! [`crate::window_config`]; `core` never sees it. Window bounds keep their
 //! own `window.json` (FR12).
 
@@ -7,9 +7,9 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
-use termherd_core::keymap::Platform;
-use termherd_core::{Action, KeyChord, Keymap};
-use termherd_pty::Palette;
+use termute_core::keymap::Platform;
+use termute_core::{Action, KeyChord, Keymap};
+use termute_pty::Palette;
 use tracing::warn;
 
 use crate::attach::AttachMode;
@@ -44,7 +44,7 @@ pub struct Settings {
     /// prompts first. Absent → both confirm only while a session runs a
     /// foreground process, and close/quit an all-idle target silently.
     pub close: CloseSettings,
-    /// How a clicked file leaves termherd. Absent → the OS default handler.
+    /// How a clicked file leaves termute. Absent → the OS default handler.
     pub open: OpenSettings,
     /// MCP control surface settings. Absent → defaults.
     pub mcp: McpSettings,
@@ -77,7 +77,7 @@ pub struct McpSettings {
     pub allow_claude_nesting: bool,
     /// Whether this instance publishes `{ url, token }` for a client it did not
     /// spawn: `false` (the default), `true`, or `"never"` — which also refuses
-    /// the `TERMHERD_MCP_ATTACH` override. See [`crate::attach`].
+    /// the `TERMUTE_MCP_ATTACH` override. See [`crate::attach`].
     pub attach: AttachMode,
 }
 
@@ -86,7 +86,7 @@ pub struct McpSettings {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct OpenSettings {
-    /// The command run for every file termherd opens, with the `{path}`,
+    /// The command run for every file termute opens, with the `{path}`,
     /// `{line}` and `{col}` templates. Sanitised by
     /// [`Settings::open_command`].
     pub command: Option<CommandSpec>,
@@ -428,7 +428,7 @@ const FONT_SIZE_RANGE: (f32, f32) = (6.0, 40.0);
 impl Default for TerminalSettings {
     fn default() -> Self {
         Self {
-            font_size: f64::from(termherd_core::DEFAULT_FONT_SIZE),
+            font_size: f64::from(termute_core::DEFAULT_FONT_SIZE),
             colors: ColorSettings::default(),
             copy_on_select: false,
             paste_on_right_click: false,
@@ -447,7 +447,7 @@ impl TerminalSettings {
                 .clamp(f64::from(FONT_SIZE_RANGE.0), f64::from(FONT_SIZE_RANGE.1))
                 as f32
         } else {
-            termherd_core::DEFAULT_FONT_SIZE
+            termute_core::DEFAULT_FONT_SIZE
         }
     }
 }
@@ -699,11 +699,11 @@ impl Settings {
     /// A command that does not parse warns and degrades to that handoff — like
     /// every other bad value here, it costs its own setting and nothing else.
     #[must_use]
-    pub fn open_command(&self) -> Option<termherd_core::OpenCommand> {
+    pub fn open_command(&self) -> Option<termute_core::OpenCommand> {
         let spec = self.open.command.as_ref()?;
         let parsed = match spec {
-            CommandSpec::Line(line) => termherd_core::OpenCommand::parse(line),
-            CommandSpec::Argv(argv) => termherd_core::OpenCommand::from_words(argv.iter().cloned()),
+            CommandSpec::Line(line) => termute_core::OpenCommand::parse(line),
+            CommandSpec::Argv(argv) => termute_core::OpenCommand::from_words(argv.iter().cloned()),
         };
         parsed
             .inspect_err(|error| {
@@ -729,8 +729,8 @@ impl Settings {
     /// The shell to launch, as the PTY adapter takes it; `None` for the
     /// platform default login shell.
     #[must_use]
-    pub fn shell_profile(&self) -> Option<termherd_pty::Shell> {
-        self.shell.as_ref().map(|s| termherd_pty::Shell {
+    pub fn shell_profile(&self) -> Option<termute_pty::Shell> {
+        self.shell.as_ref().map(|s| termute_pty::Shell {
             program: s.program.clone(),
             args: s.args.clone(),
         })
@@ -773,7 +773,7 @@ impl AppearanceChange {
 /// failure is logged, never fatal.
 pub fn save_appearance(file: &Path, change: &AppearanceChange) {
     let (id, value) = change.option();
-    if let Err(e) = termherd_mcp::file::set_option_at(file, id, &value) {
+    if let Err(e) = termute_mcp::file::set_option_at(file, id, &value) {
         warn!(error = %e, path = %file.display(), "could not save the appearance");
     }
 }
@@ -879,7 +879,7 @@ mod tests {
         );
     }
 
-    /// Round-tripping matters here because `termherd-mcp` rewrites
+    /// Round-tripping matters here because `termute-mcp` rewrites
     /// `settings.json` wholesale: a mode that serialised back differently would
     /// silently change the user's exposure on the next settings write.
     #[test]
@@ -955,7 +955,7 @@ mod tests {
     fn terminal_font_size_defaults_overrides_and_clamps() {
         // Absent block → core's built-in default, so nothing changes.
         let d = Settings::default().font_size();
-        assert!((d - termherd_core::DEFAULT_FONT_SIZE).abs() < f32::EPSILON);
+        assert!((d - termute_core::DEFAULT_FONT_SIZE).abs() < f32::EPSILON);
 
         // An explicit value is taken…
         let s: Settings =
@@ -1275,7 +1275,7 @@ mod tests {
         let s: Settings = serde_json::from_str(json).expect("valid json");
         let command = s.open_command().expect("a command");
         match command.resolve(std::path::Path::new(path), line, None) {
-            termherd_core::OpenTarget::Editor { program, args } => (program, args),
+            termute_core::OpenTarget::Editor { program, args } => (program, args),
             other => panic!("expected an editor target, got {other:?}"),
         }
     }
@@ -1371,7 +1371,7 @@ mod tests {
     #[test]
     fn the_mcp_catalogue_offers_exactly_the_panel_choices() {
         let choices = |id: &str| {
-            termherd_mcp::OPTIONS
+            termute_mcp::OPTIONS
                 .iter()
                 .find(|o| o.id == id)
                 .expect("a catalogued option")
@@ -1391,7 +1391,7 @@ mod tests {
     /// What the panel would write, applied by the catalogue's own setter.
     fn saved(change: &AppearanceChange) -> Settings {
         let (id, value) = change.option();
-        let written = termherd_mcp::set_option(&serde_json::json!({}), id, &value)
+        let written = termute_mcp::set_option(&serde_json::json!({}), id, &value)
             .expect("the catalogue accepts every panel choice");
         serde_json::from_value(written).expect("valid settings")
     }
@@ -1451,7 +1451,7 @@ mod tests {
 
     #[test]
     fn keys_override_a_default_binding() {
-        use termherd_core::{Action, KeyChord, keymap::MOD_CTRL};
+        use termute_core::{Action, KeyChord, keymap::MOD_CTRL};
         let s: Settings =
             serde_json::from_str(r#"{ "keys": { "copy": "ctrl+y" } }"#).expect("valid json");
         let map = s.keymap();
@@ -1470,7 +1470,7 @@ mod tests {
     #[test]
     fn keys_can_bind_a_number_row_tab_jump() {
         // A user remaps the third-tab jump to a non-default chord.
-        use termherd_core::{Action, KeyChord};
+        use termute_core::{Action, KeyChord};
         let s: Settings = serde_json::from_str(r#"{ "keys": { "activate-tab-3": "alt+3" } }"#)
             .expect("valid json");
         let map = s.keymap();
@@ -1482,7 +1482,7 @@ mod tests {
 
     #[test]
     fn a_list_binds_several_chords_and_bad_entries_are_skipped() {
-        use termherd_core::{Action, KeyChord, keymap::MOD_CTRL};
+        use termute_core::{Action, KeyChord, keymap::MOD_CTRL};
         let s: Settings =
             serde_json::from_str(r#"{ "keys": { "paste": ["ctrl+y", "not a chord"] } }"#)
                 .expect("valid json");

@@ -1,14 +1,14 @@
-//! Shared filesystem locations — the user's home dir, the `~/.termherd` app
+//! Shared filesystem locations — the user's home dir, the `~/.termute` app
 //! data dir (PRD §7), Claude's `~/.claude`, and Antigravity's
 //! `~/.gemini/antigravity-cli`, read from the process environment here and
 //! nowhere else in the app. The precedence itself (`USERPROFILE`/`HOME`,
-//! `TERMHERD_DATA_DIR`, `CLAUDE_CONFIG_DIR`, `TERMHERD_ANTIGRAVITY_DIR`) is
-//! `termherd_core::locations`, which the stdio MCP server reads too.
+//! `TERMUTE_DATA_DIR`, `CLAUDE_CONFIG_DIR`, `TERMUTE_ANTIGRAVITY_DIR`) is
+//! `termute_core::locations`, which the stdio MCP server reads too.
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
-use termherd_core::locations;
+use termute_core::locations;
 
 fn process_env(name: &str) -> Option<OsString> {
     std::env::var_os(name)
@@ -21,8 +21,8 @@ pub fn home_dir() -> Option<PathBuf> {
     locations::home(&process_env)
 }
 
-/// Per-session live-bridge config path from `$TERMHERD_MCP_CONFIG`, read in
-/// `main()` alone for `termherd mcp-proxy`.
+/// Per-session live-bridge config path from `$TERMUTE_MCP_CONFIG`, read in
+/// `main()` alone for `termute mcp-proxy`.
 #[must_use]
 pub fn mcp_config_path() -> Option<PathBuf> {
     locations::mcp_config_path(&process_env)
@@ -33,7 +33,7 @@ pub fn mcp_config_path() -> Option<PathBuf> {
 pub struct DataDir(PathBuf);
 
 impl DataDir {
-    /// `$TERMHERD_DATA_DIR`, else `~/.termherd`. `None` when neither that
+    /// `$TERMUTE_DATA_DIR`, else `~/.termute`. `None` when neither that
     /// nor a home directory is set, in which case nothing is persisted.
     #[must_use]
     pub fn user() -> Option<Self> {
@@ -91,7 +91,7 @@ impl ClaudeDir {
 pub struct AntigravityDir(PathBuf);
 
 impl AntigravityDir {
-    /// `$TERMHERD_ANTIGRAVITY_DIR`, else `~/.gemini/antigravity-cli`. `None`
+    /// `$TERMUTE_ANTIGRAVITY_DIR`, else `~/.gemini/antigravity-cli`. `None`
     /// when neither that nor a home directory is set.
     #[must_use]
     pub fn user() -> Option<Self> {
@@ -214,11 +214,11 @@ mod tests {
         let tmp = tempfile::tempdir().expect("tempdir");
         let mut live = Vec::new();
         for id in 1..=4 {
-            let shell = tmp.path().join(format!("termherd-shell-{id}"));
+            let shell = tmp.path().join(format!("termute-shell-{id}"));
             std::fs::create_dir(&shell).expect("the app's shell dir");
             live.push(shell.join(".zshrc"));
-            live.push(tmp.path().join(format!("termherd-mcp-{id}.json")));
-            live.push(tmp.path().join(format!("termherd-settings-{id}.json")));
+            live.push(tmp.path().join(format!("termute-mcp-{id}.json")));
+            live.push(tmp.path().join(format!("termute-settings-{id}.json")));
         }
         for path in &live {
             std::fs::write(path, "live").expect("the app's file");
@@ -243,7 +243,7 @@ mod tests {
             .expect("rerun the test binary");
         let stdout = String::from_utf8_lossy(&output.stdout);
 
-        // `.termherd` is ours; `.claude` is Claude Code's, which the docs
+        // `.termute` is ours; `.claude` is Claude Code's, which the docs
         // editor writes into.
         let written: Vec<String> = std::fs::read_dir(home.path())
             .map(|entries| {
@@ -256,7 +256,7 @@ mod tests {
         assert!(
             !written
                 .iter()
-                .any(|name| name == ".termherd" || name == ".claude" || name == ".gemini"),
+                .any(|name| name == ".termute" || name == ".claude" || name == ".gemini"),
             "tests wrote the user's home: {written:?}"
         );
         let touched: Vec<_> = live

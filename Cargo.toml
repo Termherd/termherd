@@ -14,7 +14,7 @@ members = [
 edition = "2024"
 rust-version = "1.95"
 license = "MIT"
-authors = ["TermHerd contributors"]
+authors = ["Termute contributors"]
 repository = "https://github.com/Termute/termute"
 publish = false
 

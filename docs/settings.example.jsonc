@@ -1,8 +1,8 @@
-// TermHerd settings template — every option that exists today, with its
+// Termute settings template — every option that exists today, with its
 // default value and what it does.
 //
-// Location: ~/.termherd/settings.json
-//           (%USERPROFILE%\.termherd\settings.json on Windows)
+// Location: ~/.termute/settings.json
+//           (%USERPROFILE%\.termute\settings.json on Windows)
 //
 // ── IMPORTANT ──────────────────────────────────────────────────────────────
 // The real settings.json is STRICT JSON: no comments, no trailing commas.
@@ -19,9 +19,9 @@
 // warning: the rest of the file still applies.
 //
 // The same options are exposed to a Claude session over MCP: the
-// `termherd-mcp` server's `list_options` reads this file and `set_option`
+// `termute-mcp` server's `list_options` reads this file and `set_option`
 // writes the ids flagged `writable` — `shell.program` / `shell.args` name what
-// termherd executes, so they are read-only there (see "MCP control surface"
+// termute executes, so they are read-only there (see "MCP control surface"
 // in the README).
 {
   // ── Shell ────────────────────────────────────────────────────────────────
@@ -58,7 +58,7 @@
   },
 
   // ── Opening a file (Ctrl/Cmd+click on a path in the terminal) ───────────
-  // The command run for every file termherd opens. Omit the whole block to
+  // The command run for every file termute opens. Omit the whole block to
   // hand the file to the OS default handler instead (`open` / `explorer` /
   // `xdg-open`), which is the default.
   //
@@ -171,7 +171,7 @@
   // ── State capture (Ctrl/Cmd+Shift+S) ─────────────────────────────────────
   // Mask the secrets a capture's terminal text shows (access keys, API
   // tokens, Bearer headers, private keys) before it is written to
-  // ~/.termherd/captures/. A value that is not true/false keeps it on.
+  // ~/.termute/captures/. A value that is not true/false keeps it on.
   // Default: true.
   "capture": {
     "redact": true
@@ -184,12 +184,12 @@
   // `allow_claude_nesting: true`. Default: false.
   //
   // attach: whether a running instance publishes { url, token } to
-  // ~/.termherd/bridge.json (0600) so a client it did NOT spawn — a script,
+  // ~/.termute/bridge.json (0600) so a client it did NOT spawn — a script,
   // an editor, the terminal you launched it from — can attach with
-  // `termherd mcp-config`. Default: false.
+  // `termute mcp-config`. Default: false.
   //
   //   false     nothing is published (the default)
-  //   true      publish; TERMHERD_MCP_ATTACH=0 turns it off for one launch
+  //   true      publish; TERMUTE_MCP_ATTACH=0 turns it off for one launch
   //   "never"   publish nothing, and refuse the environment override entirely
   //
   // Off by default because the bridge can type into a terminal: publishing it

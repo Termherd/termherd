@@ -41,4 +41,4 @@ canvas hands its own bare press / drag / release / move down the same path
 while Shift keeps a local selection possible.
 
 Sibling of [F-mcp-pointer-chrome](#f-mcp-pointer-chrome), which drives
-termherd's own interface rather than a terminal and blocks nothing.
+termute's own interface rather than a terminal and blocks nothing.

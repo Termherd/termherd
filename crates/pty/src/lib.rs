@@ -1,6 +1,6 @@
-//! `termherd-pty` — the PTY host adapter (M2).
+//! `termute-pty` — the PTY host adapter (M2).
 //!
-//! Implements [`termherd_core::ports::PtyHost`]. Each session is owned by its
+//! Implements [`termute_core::ports::PtyHost`]. Each session is owned by its
 //! own OS thread that holds the PTY reader and an `alacritty_terminal` grid;
 //! the rest of the system talks to it only through this manager's control
 //! methods (`write`/`resize`/`kill`) and receives output/exit through a sink
@@ -34,7 +34,7 @@
 //!   the crate's one `unsafe` module).
 //! - `kill` — the OS-cfg kill reconciliation, quarantined in one file.
 //! - `session` — the per-session actor: reader / waiter / terminal threads.
-//! - `manager` — [`PtyManager`], the [`PtyHost`](termherd_core::ports::PtyHost)
+//! - `manager` — [`PtyManager`], the [`PtyHost`](termute_core::ports::PtyHost)
 //!   implementation that owns every session.
 //!
 //! Dependency direction: `manager → session → {grid, status, events, kill}`,

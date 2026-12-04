@@ -1,5 +1,5 @@
 //! Metadata persistence (`F-session-metadata`, `F-favorites`) — load/save the
-//! whole user overlay at `~/.termherd/metadata.json`. A file adapter owned by
+//! whole user overlay at `~/.termute/metadata.json`. A file adapter owned by
 //! the shell, like [`crate::settings`]; `core` holds the domain [`Overlay`]
 //! (sessions + repos) and never does I/O.
 //!
@@ -11,7 +11,7 @@
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
-use termherd_core::{Overlay, RepoMeta, SessionMeta};
+use termute_core::{Overlay, RepoMeta, SessionMeta};
 
 use crate::paths::DataDir;
 
@@ -188,11 +188,11 @@ mod tests {
     fn new_wrapped_file_loads_both_maps() {
         let raw = r#"{
             "sessions": { "abc-123": { "archived": true } },
-            "repos": { "/home/me/dev/termherd": { "starred": true } }
+            "repos": { "/home/me/dev/termute": { "starred": true } }
         }"#;
         let overlay = parse(raw).unwrap();
         assert!(overlay.sessions["abc-123"].archived);
-        assert!(overlay.repos["/home/me/dev/termherd"].starred);
+        assert!(overlay.repos["/home/me/dev/termute"].starred);
     }
 
     #[test]

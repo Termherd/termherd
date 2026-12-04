@@ -8,7 +8,7 @@ target = ["Should"]
 
 Discover, parse and launch Antigravity (`agy`) sessions alongside Claude's.
 
-Support Antigravity (`agy`) sessions in TermHerd (Should). Both issues sit
+Support Antigravity (`agy`) sessions in Termute (Should). Both issues sit
 under the provider design #387 and follow its capability model, mirroring the
 Codex slices #389–#391; none starts before that design settles.
 

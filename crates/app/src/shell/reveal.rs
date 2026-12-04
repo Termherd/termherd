@@ -3,7 +3,7 @@
 //! effect executor's.
 
 use iced::Task;
-use termherd_core::{Effect, OpenTarget};
+use termute_core::{Effect, OpenTarget};
 
 use super::{Message, Shell};
 

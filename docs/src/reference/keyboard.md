@@ -20,7 +20,7 @@ Below, **`mod`** is the platform primary modifier: <kbd>Cmd</kbd> on macOS,
 A bare <kbd>Ctrl</kbd> chord a shell's line editor reads is one —
 <kbd>Ctrl</kbd>+<kbd>D</kbd> is end-of-file, <kbd>Ctrl</kbd>+<kbd>W</kbd>
 deletes a word, and xterm sends <kbd>Ctrl</kbd>+<kbd>2</kbd> … <kbd>8</kbd> as
-control bytes — and a chord TermHerd binds never reaches the program in the
+control bytes — and a chord Termute binds never reaches the program in the
 pane. So where `mod` would land on one, the action takes
 <kbd>Ctrl</kbd>+<kbd>Shift</kbd> instead, as GNOME Terminal, Konsole and kitty
 do; the rows below name that chord *off macOS*. A program reading the legacy
@@ -68,7 +68,7 @@ opens. <kbd>↑</kbd> and <kbd>↓</kbd> move, <kbd>Enter</kbd> picks,
 <kbd>Escape</kbd> leaves. On a Claude tab the pick is typed as `/color` behind
 the usual prompt, and the action does nothing unless that Claude has an empty
 prompt and no dialog open (it may be at work); on a shell tab, or one whose
-Claude has exited, TermHerd keeps the colour itself (see
+Claude has exited, Termute keeps the colour itself (see
 [tabs](../workspace/tabs-and-splits.md#tabs)). Bind it yourself; it has no
 default.
 
@@ -84,7 +84,7 @@ matched on the key pressed *before* Shift applies, so on French AZERTY, where
 `.` is <kbd>Shift</kbd>+<kbd>;</kbd>, a press of
 <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>;</kbd> is the chord `cmd+shift+;`, never
 `cmd+shift+.`. When a chord does nothing, run with
-`RUST_LOG=termherd=debug`: every chord with a modifier other than Shift that
+`RUST_LOG=termute=debug`: every chord with a modifier other than Shift that
 reaches no action is logged with the key and modifiers it arrived as.
 
 `activate-tab-N` is matched by **physical key position**, so it lands on the
@@ -143,7 +143,7 @@ Off macOS, `scroll-top` and `scroll-bottom` take Windows Terminal's
 
 `copy-agent-name` copies the peer name of the Claude in the focused pane:
 the name `/list-agents` shows and another Claude session addresses it by, such
-as `termherd-b0`. It reads Claude's session file at the moment you press it,
+as `termute-b0`. It reads Claude's session file at the moment you press it,
 and does nothing when no Claude runs there or it has not written one yet.
 On Windows it finds a Claude that runs as `claude.exe`, and not one an npm
 install runs under `node.exe`. Bind it yourself; it has no default.
@@ -165,7 +165,7 @@ default.
 
 Off macOS zoom keeps bare <kbd>Ctrl</kbd>, as GNOME Terminal, Konsole and
 Windows Terminal do. <kbd>Ctrl</kbd>+<kbd>-</kbd> shares its key with `_`
-(undo in a shell's line editor) on US layouts, but TermHerd sends that chord
+(undo in a shell's line editor) on US layouts, but Termute sends that chord
 to a program as a plain `-`, so binding it takes no control byte away. Moving
 it to <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>-</kbd> would leave AZERTY, where
 `-` is on the <kbd>6</kbd> key, without a zoom-out chord.
@@ -248,7 +248,7 @@ chords are logged and skipped — they do not invalidate the rest of the file.
 
 The [stdio MCP server](../mcp/stdio.md) publishes the action catalogue — each
 action with its default chords and the override `settings.json` sets for it,
-if any — as a resource at `termherd://keys/schema`. It is generated from the
+if any — as a resource at `termute://keys/schema`. It is generated from the
 same in-code table this page describes, so it cannot drift from the binary you
 are running, and its defaults are the running platform's. One gap: the
 `activate-tab-N` family is not listed.

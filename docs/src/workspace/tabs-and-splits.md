@@ -45,16 +45,16 @@ fresh tab is titled after its project alone. Hovering a tab shows the
 session's fuller description — the card the sidebar shows, for a fresh Claude
 tab as soon as the sidebar lists its session. Should `/clear` or a
 plan-accept give the conversation a new id, the tab picks it up from
-Claude's own session file the next time TermHerd reads it — hovering the
+Claude's own session file the next time Termute reads it — hovering the
 tab, or clicking a row in the sidebar — and keeps it after Claude exits
 (not on Windows, where that file cannot be matched to its pane). Until then
 the sidebar's status dot stays on the old row. Reopening a closed Claude tab
 resumes the conversation it held last, once the sidebar lists it; a fresh
 tab closed before then comes back as a new conversation. When a Claude
-runs in it, the card also names its agent (`Agent: termherd-b0`), the peer
+runs in it, the card also names its agent (`Agent: termute-b0`), the peer
 name other Claude sessions address it by; the `copy-agent-name` action puts
 it on the clipboard. The card also says how long the tab has run, counted from
-the moment termherd started its terminal (`Running for 1h 12m`), and which
+the moment termute started its terminal (`Running for 1h 12m`), and which
 Claude Code version runs in it: the one the running Claude reports, else the
 one its transcript last recorded. Model and effort come from the transcript,
 as in the sidebar card. A plain shell tab, with no Claude running in it,
@@ -69,7 +69,7 @@ notice the transcript changed — and at most about ten seconds later if the
 filesystem watch misses the change. `/color default` takes the colour away
 again. The
 colour is Claude's, read from the session's transcript: there is no setting
-for it, and on a Claude tab no way to override it from TermHerd (a shell tab's
+for it, and on a Claude tab no way to override it from Termute (a shell tab's
 pick, below, does win over a Claude started by hand in that shell). In a split
 tab the focused pane decides, as it does for the kind mark, so a shell focused
 beside a coloured Claude leaves the tab uncoloured.
@@ -79,9 +79,9 @@ them, so the colour is never the only cue: the hover card names it
 (`Colour: green`) — in a split, the colour the outline shows, the focused
 pane's. A shell tab wears the colour picked for it, below.
 
-**TermHerd asks Claude rather than overriding it.** Where a change belongs to
+**Termute asks Claude rather than overriding it.** Where a change belongs to
 Claude — handing a session to the desktop app with `send-to-desktop`, or a
-Claude tab's colour from the colour list below — TermHerd types Claude's own
+Claude tab's colour from the colour list below — Termute types Claude's own
 slash command for you, behind a prompt that shows the exact line first.
 <kbd>Enter</kbd> types it and <kbd>Escape</kbd> drops it.
 `/desktop` is offered only while that Claude is idle with nothing typed in its
@@ -99,9 +99,9 @@ first of these that exists:
 | 3 | Claude's own summary of the conversation, else its first prompt |
 | 4 | the project the tab opened in |
 
-A `/rename` typed in Claude reaches the tab the next time TermHerd rescans
+A `/rename` typed in Claude reaches the tab the next time Termute rescans
 `~/.claude`, which it does when the transcript changes on disk — a fresh tab
-included, since TermHerd starts it under a session id of its own. A
+included, since Termute starts it under a session id of its own. A
 conversation with no prompt yet has nothing to rescan, so a rename typed
 before the first prompt shows once that prompt is sent.
 
@@ -115,7 +115,7 @@ The field opens on the current name; clear
 it and it shows, greyed out, the name <kbd>Enter</kbd> would then leave. For a
 shell tab, the name you type is the tab's own and stays until you clear it,
 which reverts the tab to the name it would have without one. For a Claude
-tab, TermHerd asks Claude instead: <kbd>Enter</kbd> arms `/rename <name>`
+tab, Termute asks Claude instead: <kbd>Enter</kbd> arms `/rename <name>`
 behind the same prompt as any other command, and the tab takes the new name
 once Claude has recorded it, even mid-turn. When Claude cannot take the
 command — waiting on an answer, a draft in its prompt — the rename is not lost
@@ -174,7 +174,7 @@ closes or loses focus, the menu goes with it.
 
 The menu opens in
 the middle of the window rather than beside the tab, and screen readers do not
-see it: it is drawn by termherd, not by the operating system.
+see it: it is drawn by termute, not by the operating system.
 
 **Pick a tab's colour** from the menu's *Tab colour…*, or with the
 `pick-tab-color` action. A list of the eight colours `/color` offers, and
@@ -187,16 +187,16 @@ pane:
 | Focused pane | A pick | Shows |
 | --- | --- | --- |
 | Claude, still running | types `/color <name>` (`/color default` for *None*), behind the prompt below | once Claude records it, usually half a second later (ten seconds at most) |
-| Shell — or a Claude tab whose Claude has exited | is kept on the tab by TermHerd | at once |
+| Shell — or a Claude tab whose Claude has exited | is kept on the tab by Termute | at once |
 
-A Claude tab's colour is Claude's: TermHerd keeps no copy of it, so it never
+A Claude tab's colour is Claude's: Termute keeps no copy of it, so it never
 disagrees with Claude's own prompt bar, and a `/color` typed by hand changes
 it just the same. The list is offered while Claude is at work, but not for a
 Claude waiting on an answer, or with something typed in its prompt — the
 action does nothing then, and the menu greys *Tab colour…* out, saying why —
 and if a dialog or a draft appears while the list is open, the pick is
 refused and the list stays, saying why. Once the Claude in a tab has exited,
-the tab is back at the shell it ran in, and TermHerd colours it as a shell:
+the tab is back at the shell it ran in, and Termute colours it as a shell:
 `/color` is never typed into a shell.
 That needs the operating system to report what runs in front of the shell,
 which Windows does not, so there a Claude tab stays Claude's.
@@ -210,7 +210,7 @@ in that shell, and *None* hides that colour too.
 the carried tab fades, the drop slot is outlined, and the reorder commits on
 release. The drag survives the pointer leaving the strip: releasing anywhere
 drops the tab at the last slot shown. To cancel, drag back onto the carried
-tab before releasing; switching away from termherd mid-drag abandons it too.
+tab before releasing; switching away from termute mid-drag abandons it too.
 A plain click still just activates the tab.
 The order lives in the pure workspace model — the tab strip holds only
 transient pointer state, so there is no second, rival tab tree to drift out
@@ -261,7 +261,7 @@ failing, a branch or a folder, is left for you to remove.
 
 ### Coming back after a restart
 
-Quitting TermHerd writes the tab strip to `~/.termherd/layout.json`, and the
+Quitting Termute writes the tab strip to `~/.termute/layout.json`, and the
 next launch opens it again: every tab in its order, each split with its
 ratios and focused pane, the tab names and colours you set, the parked tabs,
 and the tab you were on. Each pane starts afresh in the directory it was in
@@ -272,26 +272,26 @@ in it, and its scrollback, do not.
 
 The strip is written when you quit, not as you work, so a crash or a forced
 kill brings back the strip of the last clean quit. A link that starts
-TermHerd is followed once the strip is back, so it shows a restored tab
+Termute is followed once the strip is back, so it shows a restored tab
 working in its repo before it opens a shell.
 
 ### Opening a tab from a link
 
-A page can link straight into termherd: a README, a dashboard, a report
+A page can link straight into termute: a README, a dashboard, a report
 listing repos. The link names a repo by its absolute path, percent-encoded:
 
 ```text
-termherd://open?repo=/Users/me/work/my%20repo
-termherd://open?repo=C:%5CUsers%5Cme%5Cwork
+termute://open?repo=/Users/me/work/my%20repo
+termute://open?repo=C:%5CUsers%5Cme%5Cwork
 ```
 
-termherd shows the tab already working in that repo: a pane whose current
+termute shows the tab already working in that repo: a pane whose current
 directory is the repo or a folder inside it. That pane takes the focus, and a
-parked tab is unparked. When no pane works there, termherd opens a shell in the
+parked tab is unparked. When no pane works there, termute opens a shell in the
 repo, in front. A link never types into a session and never starts Claude: it
 only shows a tab or opens a shell. Anything else is refused whole and opens
 nothing: another action, another parameter, a relative path, a network share
-(`//host/share`), a path with a control character. When termherd is not
+(`//host/share`), a path with a control character. When termute is not
 running, the link starts it.
 
 A shell is still a shell: opening one runs your shell's startup files and

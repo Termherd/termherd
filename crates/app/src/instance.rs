@@ -1,4 +1,4 @@
-//! Single-instance guard — one termherd per login session, enforced at
+//! Single-instance guard — one termute per login session, enforced at
 //! startup. Split out of `main` so the per-OS lock-naming rules and their
 //! regression tests live together.
 
@@ -8,7 +8,7 @@ use tracing::{info, warn};
 /// Base name of the single-instance lock. Its *form* is adjusted per OS by
 /// [`lock_name`], because `single-instance` gives this string a different
 /// meaning on each platform.
-const INSTANCE_LOCK: &str = "dev.termherd.lock";
+const INSTANCE_LOCK: &str = "dev.termute.lock";
 
 /// The lock identifier, scoped to the temp dir so a build with its own
 /// `TMPDIR` (`TMP` on Windows) runs beside the installed app.
@@ -89,9 +89,9 @@ pub fn acquire_single_instance(
         Claim::Unavailable => None,
         Claim::TakenByAnother => {
             if handed_over {
-                info!("link handed over to the running termherd instance");
+                info!("link handed over to the running termute instance");
             } else {
-                warn!("another termherd instance is already running; exiting");
+                warn!("another termute instance is already running; exiting");
             }
             std::process::exit(exit_code_beside_another(handed_over));
         }

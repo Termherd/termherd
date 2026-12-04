@@ -42,7 +42,7 @@ pub fn extract_cwd(jsonl: &str) -> Option<String> {
 /// crate is pure. Callers must verify the returned candidate exists and
 /// fall back to the original `cwd` if it does not.
 ///
-/// Upstream is macOS-only and matches `/` separators; TermHerd also accepts
+/// Upstream is macOS-only and matches `/` separators; Termute also accepts
 /// pure-`\` Windows paths (mixed separators are not recognised).
 pub fn collapse_worktree(cwd: &str) -> Option<&str> {
     collapse_with(

@@ -25,7 +25,7 @@ pub struct Sidebar {
     /// Ephemeral — resets to visible each launch.
     pub hidden: bool,
     /// Project paths whose session list is folded shut; persisted to
-    /// `~/.termherd` so the fold survives a restart.
+    /// `~/.termute` so the fold survives a restart.
     pub collapsed: HashSet<String>,
     /// Truncation: sessions shown per project before the tail folds behind an
     /// expander. `0` (the default) shows every session; the user's setting
@@ -725,10 +725,10 @@ mod tests {
     #[test]
     fn a_declared_empty_group_is_filtered_by_the_search_like_any_other() {
         let mut app = App::new();
-        app.apply(Event::DeclareRepo("/dev/termherd".into()));
+        app.apply(Event::DeclareRepo("/dev/termute".into()));
 
-        app.apply(Event::SearchChanged("termherd".into()));
-        assert_eq!(shown(&app), vec!["/dev/termherd"], "its path matches");
+        app.apply(Event::SearchChanged("termute".into()));
+        assert_eq!(shown(&app), vec!["/dev/termute"], "its path matches");
 
         app.apply(Event::SearchChanged("nothing-here".into()));
         assert!(

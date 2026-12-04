@@ -95,7 +95,7 @@ fn main_of(root: &Path) -> Result<PathBuf, Error> {
         return Ok(root.to_owned());
     }
     // A linked worktree in a folder the scan collapses: the scan's own key.
-    let key = PathBuf::from(termherd_scan::sidebar_key(&root.to_string_lossy()));
+    let key = PathBuf::from(termute_scan::sidebar_key(&root.to_string_lossy()));
     if key != root {
         return Ok(key);
     }
@@ -110,7 +110,7 @@ fn main_of(root: &Path) -> Result<PathBuf, Error> {
 }
 
 /// The variables that point git at a repository other than `-C`'s, which
-/// termherd inherits when started from inside a git hook.
+/// termute inherits when started from inside a git hook.
 const REPO_OVERRIDES: [&str; 4] = [
     "GIT_DIR",
     "GIT_WORK_TREE",
@@ -289,7 +289,7 @@ mod tests {
             let planned = worktree_path(Path::new(&main), &name_for(&id));
             let path = planned.to_string_lossy();
             prop_assert_eq!(
-                termherd_claude::derive::collapse_worktree(&path),
+                termute_claude::derive::collapse_worktree(&path),
                 Some(main.as_str())
             );
         }
@@ -352,7 +352,7 @@ mod tests {
         let (_tmp, repo) = test_repo();
         let path = create(&repo, "claude-3f2a9c1b").expect("created");
         assert_eq!(
-            termherd_scan::sidebar_key(&path.to_string_lossy()),
+            termute_scan::sidebar_key(&path.to_string_lossy()),
             repo.to_string_lossy()
         );
     }

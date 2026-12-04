@@ -12,7 +12,7 @@ use crate::claude_command::{ClaudeColor, ClaudeCommand, PromptInput};
 use crate::metadata::Overlay;
 use crate::snapshot::SnapshotInputs;
 use crate::workspace::{Branch, Direction, SessionId, SplitDir};
-use termherd_claude::session_file::SessionFile;
+use termute_claude::session_file::SessionFile;
 
 use super::{
     ForegroundJob, LaunchSpec, PathRequest, PointerEvent, ResolvedPath, ScrollTarget, SelectOp,
@@ -176,7 +176,7 @@ pub enum Event {
         index: usize,
         title: String,
     },
-    /// Give the tab at `index` a colour of termherd's own — only when its
+    /// Give the tab at `index` a colour of termute's own — only when its
     /// focused pane is one Claude does not colour (see
     /// [`App::color_keeper`](crate::App::color_keeper)); a Claude pane is
     /// recoloured by typing `/color` into it instead. `Default` clears it.
@@ -223,7 +223,7 @@ pub enum Event {
     /// still reports sessions for it; it disappears only when nothing else
     /// justified its presence.
     ForgetRepo(String),
-    /// A `termherd://open` link: show the tab working in this repo, or open
+    /// A `termute://open` link: show the tab working in this repo, or open
     /// a shell there. Never types into a session nor launches Claude.
     OpenRepo {
         /// The repo as the link wrote it, where a new shell opens.

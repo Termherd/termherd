@@ -6,9 +6,9 @@ status = "todo"
 target = ["Could"]
 +++
 
-The pointer rung, chrome half: click and drag termherd's own interface.
+The pointer rung, chrome half: click and drag termute's own interface.
 
-The pointer rung, chrome half: click and drag termherd's **own** interface —
+The pointer rung, chrome half: click and drag termute's **own** interface —
 sidebar rows, the tab strip, split gutters — the way `press_keys` presses its
 own keyboard. Filed as #301, `needs-design`.
 
@@ -38,7 +38,7 @@ gutter drag is exactly such a state.
 Landing it falsifies several claims written while no MCP caller had a pointer:
 the "which is every MCP caller" premise on `escape` in `shell/routing.rs` and
 its sweep in `shell.rs`, "Mouse-only, which is no one, over MCP" in
-[F-mcp-keys](#f-mcp-keys), and "Two tools reach TermHerd's own interface" in
+[F-mcp-keys](#f-mcp-keys), and "Two tools reach Termute's own interface" in
 the manual's keyboard page.
 
 Sibling of [F-mcp-pointer-terminal](#f-mcp-pointer-terminal), the half that

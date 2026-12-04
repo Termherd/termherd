@@ -1,12 +1,12 @@
 //! Tab-strip persistence — the layout a restart replays, at
-//! `~/.termherd/layout.json`. A file adapter owned by the shell, like
+//! `~/.termute/layout.json`. A file adapter owned by the shell, like
 //! [`crate::window_config`]: `core` captures and restores a
-//! [`termherd_core::Layout`] and never does I/O. The file plumbing lives in
+//! [`termute_core::Layout`] and never does I/O. The file plumbing lives in
 //! [`crate::json_store`].
 
 use serde::{Deserialize, Serialize};
-use termherd_core::workspace::{Branch, SplitDir};
-use termherd_core::{
+use termute_core::workspace::{Branch, SplitDir};
+use termute_core::{
     AgentLaunch, ClaudeColor, Launch, Layout, PaneLaunch, PaneLayout, Provider, TabLayout,
 };
 

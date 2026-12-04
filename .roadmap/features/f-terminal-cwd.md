@@ -32,7 +32,7 @@ writes it, so only the wire scan (`osc_sequences`) is shared, exactly the
 sharing that scan's doc-comment already described. One field, replaced in
 place, because all four readers mean *where the session is* — a second
 `launch_cwd` beside it would have been a second thing to keep true with no one
-asking for the first. A shell termherd has no recipe for (nu, pwsh) announces
+asking for the first. A shell termute has no recipe for (nu, pwsh) announces
 nothing and keeps its launch directory: the same degradation its status
 already takes, not a regression.
 

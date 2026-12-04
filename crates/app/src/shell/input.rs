@@ -4,8 +4,8 @@
 //! link-open gesture. Pure functions, no `Shell` coupling.
 
 use iced::keyboard;
-use termherd_core::{KeyChord, keymap};
-use termherd_pty::{KeyMods, TermKey};
+use termute_core::{KeyChord, keymap};
+use termute_pty::{KeyMods, TermKey};
 
 use crate::settings::OptionAsMeta;
 
@@ -251,7 +251,7 @@ pub(super) fn numpad_char(location: keyboard::Location, text: Option<&str>) -> O
 }
 
 /// Map an iced key to the framework-neutral [`TermKey`] the PTY codec speaks
-/// (`termherd_pty::key_bytes`). `None` for keys with no terminal sequence, so
+/// (`termute_pty::key_bytes`). `None` for keys with no terminal sequence, so
 /// they reach no PTY. The byte protocol itself lives in the terminal adapter.
 pub(super) fn to_term_key(key: &keyboard::Key) -> Option<TermKey> {
     match key {
@@ -374,7 +374,7 @@ mod tests {
     use super::*;
     use iced::keyboard::key::{Code, Named, Physical};
     use iced::keyboard::{Key, Location, Modifiers};
-    use termherd_core::keymap::{Platform, default_bindings};
+    use termute_core::keymap::{Platform, default_bindings};
 
     /// The chord a synthesised event reads back as, or `None` when the chord
     /// could not be synthesised at all — the whole round trip in one call.
@@ -821,7 +821,7 @@ mod tests {
         key: &str,
         physical: Code,
         modifiers: Modifiers,
-    ) -> Option<termherd_core::Action> {
+    ) -> Option<termute_core::Action> {
         let chord = chord_of(
             &Key::Character(key.into()),
             &Physical::Code(physical),
@@ -835,7 +835,7 @@ mod tests {
     #[test]
     fn the_tab_menu_chord_is_reachable_from_a_real_press_on_qwerty_and_azerty() {
         use keymap::Platform;
-        use termherd_core::Action;
+        use termute_core::Action;
         let cmd_shift = Modifiers::LOGO | Modifiers::SHIFT;
         let ctrl_shift = Modifiers::CTRL | Modifiers::SHIFT;
         // QWERTY: M sits on KeyM. AZERTY: the M key is where QWERTY has `;`.
@@ -1104,7 +1104,7 @@ mod tests {
 
     #[test]
     fn zoom_in_is_reachable_from_the_plus_key_with_or_without_shift() {
-        use termherd_core::Action;
+        use termute_core::Action;
         // The `+` face of this key needs Shift on all three layouts, so the
         // press reports `=` either way.
         for (layout, physical) in [

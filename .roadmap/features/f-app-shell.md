@@ -12,5 +12,5 @@ Window, lifecycle, bounds (menu: deferred to M3 with the keymap — no native
 menu API in iced; menu items mirror keymap actions). The deferral left one
 visible gap on macOS: winit builds only the *application* menu, so there was no
 Window menu and ⌘M did not minimize (#114) — a system gesture users expect
-of any window, not a keymap preference. **Closed by #399**: termherd adds a
+of any window, not a keymap preference. **Closed by #399**: termute adds a
 Window menu (Minimize ⌘M, Zoom) beside winit's

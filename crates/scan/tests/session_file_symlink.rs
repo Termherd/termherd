@@ -10,7 +10,7 @@
 use std::fs;
 use std::os::unix::fs::symlink;
 
-use termherd_scan::read_session_file;
+use termute_scan::read_session_file;
 
 #[test]
 fn a_symlink_in_place_of_the_file_is_not_followed() {

@@ -8,8 +8,8 @@
 
 use std::fs;
 
-use termherd_core::ports::ProjectScanner;
-use termherd_scan::FsScanner;
+use termute_core::ports::ProjectScanner;
+use termute_scan::FsScanner;
 
 #[test]
 fn a_projects_root_created_after_launch_is_scanned() {

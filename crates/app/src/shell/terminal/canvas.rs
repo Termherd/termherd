@@ -1,19 +1,19 @@
 //! The embedded terminal widget: a `canvas::Program` that draws the visible
 //! grid + cursor (FR4), handles wheel scrollback and drag-to-select, and
 //! resolves Ctrl/Cmd link hover/click. The byte protocol and the grid model
-//! live in `termherd_pty`; the pure pointer/selection geometry lives in
+//! live in `termute_pty`; the pure pointer/selection geometry lives in
 //! [`super::selection`]; this is the rendering and pointer-event wiring.
 
 use iced::advanced::mouse::{Click, click};
 use iced::advanced::text::Shaping;
 use iced::widget::canvas::{self, Frame, Geometry, Text};
 use iced::{Color, Font, Pixels, Point, Rectangle, Renderer, Size, Theme, mouse};
-use termherd_core::workspace::SessionId;
-use termherd_core::{
+use termute_core::workspace::SessionId;
+use termute_core::{
     ClickCount, HoverTarget, PointerButton, PointerEvent, PointerKind, PointerRoute, ProbeKind,
     SelectOp, SelectSide, TargetProbe, TermHover, grid_line,
 };
-use termherd_pty::Screen;
+use termute_pty::Screen;
 
 use crate::settings::ClipboardGestures;
 use crate::shell::Message;
@@ -54,7 +54,7 @@ pub(in crate::shell) struct TerminalView<'a> {
 }
 
 /// Per-canvas pointer state for the drag in progress and link hover. The
-/// selection itself lives in the terminal (`termherd_pty` owns it and rotates it
+/// selection itself lives in the terminal (`termute_pty` owns it and rotates it
 /// on scroll) and rides back on each [`Screen`]; this only tracks the live drag.
 /// The canvas widget is shared across tabs (iced keys program state by tree
 /// position), so `owner` scopes the drag state to one session.
@@ -725,7 +725,7 @@ mod tests {
 
     // --- the child reads the mouse ------------------------------------------
 
-    use termherd_core::{MouseReporting, PointerButton, PointerKind};
+    use termute_core::{MouseReporting, PointerButton, PointerKind};
 
     /// The test screen with the child's mouse reporting at `rung`.
     fn reporting(rung: MouseReporting) -> Screen {
@@ -1178,7 +1178,7 @@ mod tests {
 
     /// A single-row screen holding `line`, one char per cell (link tests).
     fn screen_from(line: &str) -> Screen {
-        use termherd_pty::ScreenCell;
+        use termute_pty::ScreenCell;
         let cells: Vec<ScreenCell> = line
             .chars()
             .map(|c| ScreenCell {
@@ -1225,7 +1225,7 @@ mod tests {
         // `#76` is not URL-shaped; only the OSC 8 span makes it a link. Without
         // the span the same click would start a drag-selection.
         use canvas::Program;
-        use termherd_pty::HyperlinkSpan;
+        use termute_pty::HyperlinkSpan;
         let mut screen = screen_from("see #76 now");
         screen.hyperlinks.push(HyperlinkSpan {
             row: 0,

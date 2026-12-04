@@ -1,8 +1,8 @@
 //! The command line in front of the window.
 //!
-//! `termherd` is a GUI binary and stays one: every invocation opens the
+//! `termute` is a GUI binary and stays one: every invocation opens the
 //! workspace, except the handful that ask it a question instead. Today there is
-//! one such question — `termherd mcp-config`, which prints the `mcpServers`
+//! one such question — `termute mcp-config`, which prints the `mcpServers`
 //! snippet for the *running* instance's live bridge.
 //!
 //! That subcommand must be recognised **before** the single-instance lock is
@@ -47,7 +47,7 @@ pub(crate) fn parse<I: IntoIterator<Item = String>>(args: I) -> Command {
     }
 }
 
-/// Answer `termherd mcp-config` for the instance publishing into `path`: read
+/// Answer `termute mcp-config` for the instance publishing into `path`: read
 /// what it published, prove it is live, and render the snippet.
 ///
 /// Order matters: read, *then* prove, then render. Rendering a config from a
@@ -65,7 +65,7 @@ pub(crate) fn mcp_config(path: &Path) -> Result<String, AttachError> {
 pub(crate) fn explain(error: &AttachError, path: &Path) -> String {
     match error {
         AttachError::NotPublished => format!(
-            "no running termherd is publishing its live bridge. \
+            "no running termute is publishing its live bridge. \
              Set mcp.attach to true in settings.json (or launch with {}=1) and restart it.",
             attach::ATTACH_ENV
         ),
@@ -74,16 +74,16 @@ pub(crate) fn explain(error: &AttachError, path: &Path) -> String {
         // read is one the next launch may not be able to replace either.
         AttachError::Unreadable => format!(
             "the published bridge file could not be read — wrong permissions, or not the \
-             expected JSON. Delete {} and restart termherd.",
+             expected JSON. Delete {} and restart termute.",
             path.display()
         ),
         AttachError::Stale => {
             "the published bridge is no longer answering: the instance that wrote it has exited. \
-             Restart termherd."
+             Restart termute."
                 .to_owned()
         }
         AttachError::Unauthorized => {
-            "the published bridge refused its own token. Restart termherd to publish a fresh one."
+            "the published bridge refused its own token. Restart termute to publish a fresh one."
                 .to_owned()
         }
     }
@@ -94,7 +94,7 @@ mod tests {
     use super::*;
 
     fn argv(args: &[&str]) -> Vec<String> {
-        std::iter::once("termherd")
+        std::iter::once("termute")
             .chain(args.iter().copied())
             .map(str::to_owned)
             .collect()
@@ -177,7 +177,7 @@ mod tests {
             AttachError::Unauthorized,
         ]
         .iter()
-        .map(|error| explain(error, Path::new("/home/u/.termherd/bridge.json")))
+        .map(|error| explain(error, Path::new("/home/u/.termute/bridge.json")))
         .collect();
 
         for message in &messages {
@@ -195,7 +195,7 @@ mod tests {
             messages[0]
         );
         assert!(
-            messages[1].contains("Delete /home/u/.termherd/bridge.json"),
+            messages[1].contains("Delete /home/u/.termute/bridge.json"),
             "an unreadable file may survive a restart, so the advice must be to remove it, got: {}",
             messages[1]
         );

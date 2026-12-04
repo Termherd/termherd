@@ -14,15 +14,15 @@ use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use rusqlite::{Connection, OpenFlags};
-use termherd_claude::digest::SessionDigest;
-use termherd_core::{Provider, SessionRecord};
+use termute_claude::digest::SessionDigest;
+use termute_core::{Provider, SessionRecord};
 use tracing::{debug, warn};
 
 use crate::cache::{CachedDigest, ScanCache, file_sig};
 use crate::entry::read_transcript;
 use crate::repo::sidebar_key;
 
-/// Maximum UTF-16 length of the summary, matching `termherd_claude::digest`.
+/// Maximum UTF-16 length of the summary, matching `termute_claude::digest`.
 const SUMMARY_MAX_UNITS: usize = 120;
 /// Per-step contribution to `text_content`.
 const TEXT_SLICE_UNITS: usize = 500;

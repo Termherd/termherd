@@ -9,7 +9,7 @@
 
 use std::path::{Path, PathBuf};
 
-use termherd_claude::derive::collapse_worktree;
+use termute_claude::derive::collapse_worktree;
 
 /// The repository root for `start`: the nearest ancestor (including `start`
 /// itself) that holds a `.git` entry, or `None` if none does. The entry may be
@@ -173,7 +173,7 @@ mod tests {
             format!("{{\"type\":\"user\",\"cwd\":\"{cwd}\",\"message\":\"hi\"}}\n"),
         )
         .unwrap();
-        let records = <crate::FsScanner as termherd_core::ports::ProjectScanner>::scan(
+        let records = <crate::FsScanner as termute_core::ports::ProjectScanner>::scan(
             &crate::FsScanner::new(tmp.join("projects")),
         )
         .unwrap();

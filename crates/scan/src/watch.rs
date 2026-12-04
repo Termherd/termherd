@@ -7,7 +7,7 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
 use notify::{RecursiveMode, Watcher};
-use termherd_core::ports::ScanError;
+use termute_core::ports::ScanError;
 use tracing::{debug, warn};
 
 /// The longest a burst of events can hold back its change signal. Past it the
@@ -90,7 +90,7 @@ fn watch(
         .map_err(|e| ScanError::Unreadable(format!("{}: {e}", root.display())))?;
 
     std::thread::Builder::new()
-        .name("termherd-fs-watch".into())
+        .name("termute-fs-watch".into())
         .spawn(move || coalesce(&rx, debounce, on_change))
         .map_err(|e| ScanError::Unreadable(format!("watch thread: {e}")))?;
 

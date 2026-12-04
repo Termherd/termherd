@@ -3,7 +3,7 @@
 //! it deliberately keeps out: the clock, the JSON encoding, the PNG encoding,
 //! and the on-disk layout.
 //!
-//! Artefacts land in `~/.termherd/captures/` as `capture-<ts>.json` and
+//! Artefacts land in `~/.termute/captures/` as `capture-<ts>.json` and
 //! `capture-<ts>.png`, where `<ts>` is a UTC `YYYYMMDD-HHMMSS-mmm` stamp. An AI
 //! assistant reads the latest by picking the highest-stamped pair — the names
 //! sort chronologically. The dir keeps the newest [`KEPT_CAPTURES`] stamps.
@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use iced::window::Screenshot;
-use termherd_core::WorkspaceSnapshot;
+use termute_core::WorkspaceSnapshot;
 
 use crate::snapshot_dto::SnapshotDto;
 
@@ -65,12 +65,12 @@ pub fn to_json(dump: &WorkspaceSnapshot) -> Result<String, serde_json::Error> {
 }
 
 /// `dump` with the secrets its terminal text shows masked
-/// ([`termherd_core::redact`]). Only the terminals: the rest of the dump is
-/// termherd's own state, not what a program printed.
+/// ([`termute_core::redact`]). Only the terminals: the rest of the dump is
+/// termute's own state, not what a program printed.
 #[must_use]
 pub fn redacted(mut dump: WorkspaceSnapshot) -> WorkspaceSnapshot {
     for text in dump.terminals.values_mut() {
-        *text = termherd_core::redact::redact(text);
+        *text = termute_core::redact::redact(text);
     }
     dump
 }
@@ -135,7 +135,7 @@ fn is_stamp(text: &str) -> bool {
 }
 
 /// Delete from `dir` every capture but the newest `keep`, and only files
-/// termherd named. Returns how many files were removed.
+/// termute named. Returns how many files were removed.
 pub fn prune(dir: &Path, keep: usize) -> io::Result<usize> {
     let mut captures: Vec<(String, PathBuf)> = Vec::new();
     for entry in std::fs::read_dir(dir)? {
@@ -178,7 +178,7 @@ pub fn enforce_retention(dir: &Path) {
 pub fn write_dump(dir: &Path, stamp: &str, dump: &WorkspaceSnapshot) -> io::Result<PathBuf> {
     let path = artefact_path(dir, stamp, Artefact::Dump);
     let json = to_json(dump).map_err(io::Error::other)?;
-    termherd_private_fs::write_file(&path, json)?;
+    termute_private_fs::write_file(&path, json)?;
     Ok(path)
 }
 
@@ -192,14 +192,14 @@ pub fn write_png(path: &Path, screenshot: &Screenshot) -> io::Result<()> {
         screenshot.size.width,
         screenshot.size.height,
     )?;
-    termherd_private_fs::write_file(path, bytes)
+    termute_private_fs::write_file(path, bytes)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::collections::BTreeMap;
-    use termherd_core::{
+    use termute_core::{
         ClaudeIdentity, ConfigSummary, FocusRef, PaneSnapshot, ProjectSnapshot, SessionKind,
         SessionStatus, SidebarSnapshot, TabSnapshot,
     };
@@ -331,7 +331,7 @@ mod tests {
 
         for path in [dump, png] {
             assert!(
-                termherd_private_fs::is_private(&path).expect("stat"),
+                termute_private_fs::is_private(&path).expect("stat"),
                 "{} is readable by others",
                 path.display()
             );
@@ -357,7 +357,7 @@ mod tests {
     // --- retention ---------------------------------------------------------
 
     #[test]
-    fn only_the_names_termherd_writes_carry_a_stamp() {
+    fn only_the_names_termute_writes_carry_a_stamp() {
         for kind in Artefact::ALL {
             let path = artefact_path(Path::new("/c"), "20010909-014640-000", kind);
             let name = path.file_name().and_then(|n| n.to_str()).expect("a name");
@@ -417,7 +417,7 @@ mod tests {
     }
 
     #[test]
-    fn pruning_never_touches_what_termherd_did_not_name() {
+    fn pruning_never_touches_what_termute_did_not_name() {
         let dir = tempfile::tempdir().expect("tempdir");
         let notes = dir.path().join("notes.md");
         std::fs::write(&notes, "mine").expect("write");

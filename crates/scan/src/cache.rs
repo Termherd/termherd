@@ -8,7 +8,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use termherd_claude::digest::SessionDigest;
+use termute_claude::digest::SessionDigest;
 
 /// A file's cache-invalidation signature: mtime + size. Either
 /// changing marks the cached derivation stale; requiring both to match

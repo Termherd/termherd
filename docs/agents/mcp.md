@@ -1,11 +1,11 @@
-# Driving termherd over MCP
+# Driving termute over MCP
 
 The design of the live MCP bridge and how it got there. `AGENTS.md` keeps
 the rules an agent needs; the tool descriptions and the server's
 instructions carry the calling rules. The `drive-termute` skill points
 here.
 
-A Claude session **launched from termherd** gets an in-process MCP server wired
+A Claude session **launched from termute** gets an in-process MCP server wired
 into its `mcpServers` at spawn (loopback, per-session token) — so it can read
 and drive the workspace it runs in. This is the richer sibling of the capture
 dump above: same `WorkspaceSnapshot` model, live instead of a file.
@@ -43,7 +43,7 @@ where the snippet cannot apply, and nothing at all under ConPTY; and a
 `CLAUDE_CODE_DISABLE_TERMINAL_TITLE` in the user's own `~/.claude/settings.json`
 silenced the Claude channel outright, which a private `--settings` overlay on
 the launch line now outranks. That overlay needs Claude Code 1.0.61; the
-floor termherd states is higher, **2.0.73**, for the `--session-id` a fresh
+floor termute states is higher, **2.0.73**, for the `--session-id` a fresh
 launch carries — an older CLI rejects either flag and the launch fails.
 
 The same stuck status also kept a close confirmation from arming for a *shell*
@@ -62,12 +62,12 @@ legible at the ~0.4× a retina window gets reduced by; that legibility is what
 the bytes buy. Lower `max_width` when a coarse view will do. A headless run
 has no window and says so as a tool-level error; the text reads keep working.
 
-`press_keys` and `run_action` drive termherd's **own interface**, not a terminal
+`press_keys` and `run_action` drive termute's **own interface**, not a terminal
 — raw keys *into* a session stay `run_in_session`'s job. They are the same
 dispatch asked two ways: `press_keys` takes chords in `settings.json` syntax and
 resolves them through the **live** keymap, so it tests the *binding* (including
 the user's overrides); `run_action` takes the kebab-case action names (the
-catalogue the stdio server publishes at `termherd://keys/schema`) and skips the
+catalogue the stdio server publishes at `termute://keys/schema`) and skips the
 keymap, so it tests the *behaviour* and survives a rebind.
 
 A chord is dispatched as a **synthesised key event** fed to `Shell::on_key` —
@@ -191,20 +191,20 @@ carry is modifiers: the event lost its `modifiers` field in #311 as dead
 weight, and it comes back as one type shared with `KeyMods` when a caller
 needs it, not before.
 
-**A client termherd did not spawn can attach** (#267). The bridge used to be
-reachable only from a session termherd launched — which is how it holds an
+**A client termute did not spawn can attach** (#267). The bridge used to be
+reachable only from a session termute launched — which is how it holds an
 endpoint and a token at all — so the launcher itself could not drive the app it
 had started. Nothing was missing from the *capability*: the server accepts any
 token it minted, whoever presents it. What was missing was the address.
 
 A running instance publishes `{ url, token }` to a `0o600`
-`~/.termherd/bridge.json` when `mcp.attach` is on, and `termherd mcp-config`
+`~/.termute/bridge.json` when `mcp.attach` is on, and `termute mcp-config`
 renders the `mcpServers` snippet from it — the same tool set, no new one
 (`crates/app/src/attach.rs`, `crates/app/src/cli.rs`). Three things to know
 before touching it:
 
 - **The setting is tri-state on purpose.** `mcp.attach` takes `false`
-  (default), `true`, or `"never"`; `TERMHERD_MCP_ATTACH` flips the first two
+  (default), `true`, or `"never"`; `TERMUTE_MCP_ATTACH` flips the first two
   for one launch and is inert against the third, logging that it was ignored.
   A boolean would have made a machine-level refusal undoable by an ambient
   variable. It stays file-only: a surface that can widen its own reach is not
@@ -226,7 +226,7 @@ To drive an isolated dev build from outside with plain `curl`, see
 issues — a hand-kept list here went stale the day the next one was filed. The
 bridge's hardening is done: first #284,
 then #293, which moved the Host/Origin check from rmcp's defaults into
-termherd's own gate (403 before the token's 401). Four other defects are
+termute's own gate (403 before the token's 401). Four other defects are
 fixed. A `read_terminal` that returned the screen from before the status it waited
 for (#436): the terminal thread paces screens (one per 8 ms) but sent a
 status the moment it decoded it, so the screen of the same bytes could
@@ -239,7 +239,7 @@ A status reading `idle` while Claude still works (#427): `prompt_in_session` no
 longer settles on the status from before its prompt (#435; a bare
 `wait_for_status` still needs `busy` first), and Claude's idle title must stand
 150 ms (`pty::status::IDLE_HOLD`) before a busy session reads idle. And the copy
-chord overwriting a mouse-mode program's own clipboard write with termherd's
+chord overwriting a mouse-mode program's own clipboard write with termute's
 last copy (#316): the shell keeps no copy cache any more, and asks the terminal
 whether it holds a selection at all.
 
@@ -293,8 +293,8 @@ Both rename overlays now route `enter` to their existing commit messages,
 alongside the widget's `on_submit` path for human input (#246).
 
 **Two things named `mcp`.** `crates/mcp` is built: the stdio server
-`termherd-mcp` and the pure option catalogue both servers share. The live
+`termute-mcp` and the pure option catalogue both servers share. The live
 bridge is the other server, and lives in `app` (`app::mcp`). What runs the
-other way round is `F-mcp-ide-bridge` — termherd as an MCP *client* of
+other way round is `F-mcp-ide-bridge` — termute as an MCP *client* of
 Claude's IDE bridge — which `docs/ARCHITECTURE.md` §7 sketches and §15 lists
 on a row of its own: unbuilt, with no crate and no port.

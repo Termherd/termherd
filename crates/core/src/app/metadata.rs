@@ -3,7 +3,7 @@
 
 use crate::browser::SessionRecord;
 use crate::metadata::Overlay;
-use termherd_claude::digest::SessionDigest;
+use termute_claude::digest::SessionDigest;
 
 use crate::title::{TitleSources, first_present};
 
@@ -34,7 +34,7 @@ impl App {
         recorded_title(named, described)
     }
 
-    /// The title a session would show without termherd's own name for it —
+    /// The title a session would show without termute's own name for it —
     /// what clearing that name leaves.
     #[must_use]
     pub fn session_title_unnamed_here(&self, record: &SessionRecord) -> String {
@@ -49,8 +49,8 @@ impl App {
     /// and what its transcript says it is about (Claude's AI title, else its
     /// first prompt).
     ///
-    /// Of the two names — Claude's `/rename` and termherd's own title — the
-    /// one given later wins. termherd's title stands while Claude's name is
+    /// Of the two names — Claude's `/rename` and termute's own title — the
+    /// one given later wins. termute's title stands while Claude's name is
     /// still the one it was given over (see [`SessionMeta::title_over`]),
     /// and fills in while Claude has none.
     pub(super) fn recorded_titles<'a>(

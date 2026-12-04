@@ -6,8 +6,8 @@
 //! geometry — lives in one place.
 
 use iced::{Rectangle, Task};
-use termherd_core::ScrollTarget;
-use termherd_core::workspace::{Branch, Pane, SessionId, SplitDir};
+use termute_core::ScrollTarget;
+use termute_core::workspace::{Branch, Pane, SessionId, SplitDir};
 
 use super::terminal::cell_size;
 use super::{Message, Shell};
@@ -76,7 +76,7 @@ impl Shell {
     ) -> Task<Message> {
         let effects = self
             .core
-            .apply(termherd_core::Event::ScrollViewport { session, target });
+            .apply(termute_core::Event::ScrollViewport { session, target });
         self.perform(effects)
     }
 
@@ -116,7 +116,7 @@ impl Shell {
             .into_iter()
             .map(|(session, rect)| {
                 let (cols, rows) = grid_of(rect.width - inset, rect.height - inset, font_size);
-                let effects = self.core.apply(termherd_core::Event::TerminalResized {
+                let effects = self.core.apply(termute_core::Event::TerminalResized {
                     session,
                     cols,
                     rows,
@@ -130,14 +130,14 @@ impl Shell {
     /// Toggle the sidebar, then resize: the reclaimed width must re-derive as
     /// columns, not stretch the existing cells.
     pub(super) fn toggle_sidebar(&mut self) -> Task<Message> {
-        let effects = self.core.apply(termherd_core::Event::ToggleSidebar);
+        let effects = self.core.apply(termute_core::Event::ToggleSidebar);
         Task::batch([self.perform(effects), self.resize_panes()])
     }
 
     /// Zoom the terminal font, then resize so the grid re-derives cols/rows for
     /// the new cell box.
-    pub(super) fn zoom(&mut self, zoom: termherd_core::Zoom) -> Task<Message> {
-        let effects = self.core.apply(termherd_core::Event::Zoom(zoom));
+    pub(super) fn zoom(&mut self, zoom: termute_core::Zoom) -> Task<Message> {
+        let effects = self.core.apply(termute_core::Event::Zoom(zoom));
         Task::batch([self.perform(effects), self.resize_panes()])
     }
 
@@ -247,7 +247,7 @@ fn split_area(area: Rectangle, dir: SplitDir, ratio: f32) -> (Rectangle, Rectang
 mod tests {
     use super::*;
     use std::num::NonZeroU64;
-    use termherd_core::workspace::{Pane, SplitDir};
+    use termute_core::workspace::{Pane, SplitDir};
 
     fn sid(n: u64) -> SessionId {
         SessionId(NonZeroU64::new(n).unwrap_or(NonZeroU64::MIN))
@@ -412,7 +412,7 @@ mod tests {
         );
 
         assert_eq!(
-            split_extent(&tree, &[termherd_core::workspace::Branch::B], area()),
+            split_extent(&tree, &[termute_core::workspace::Branch::B], area()),
             Some(592.0)
         );
     }

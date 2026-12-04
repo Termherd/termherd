@@ -10,7 +10,7 @@ Scan, group and list `~/.claude` sessions, live as the filesystem changes.
 
 Scan + derive + group + list + live fs-watch updates (debounced `notify`, FR2);
 a per-project disclosure triangle folds its session list, persisted to
-`~/.termherd/collapsed.json` (#22); long groups list only the N most recent
+`~/.termute/collapsed.json` (#22); long groups list only the N most recent
 sessions with a "… N more" expander (`sidebar.session_limit` in
 `settings.json`, default 5, 0 = all; #131). Section headers fold on a title
 click, not only the disclosure triangle — the Favorites and Plans & mémoire

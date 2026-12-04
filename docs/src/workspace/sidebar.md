@@ -1,6 +1,6 @@
 # The sidebar: browse, search, star
 
-The sidebar is the session browser. It lists every Claude session TermHerd
+The sidebar is the session browser. It lists every Claude session Termute
 found by walking `~/.claude/projects`, grouped by project — together with the
 repositories you added by hand, which need no session to appear. It refreshes
 live as the filesystem changes, so a session started elsewhere shows up without
@@ -58,7 +58,7 @@ matching project with a `✦` mark beside the title; clicking one resumes it via
 
 Beside each project row are two launch buttons: **`❯`** opens a plain shell in
 that project's directory, **`✳`** starts a fresh Claude session there — under a
-session id TermHerd picks (`claude --session-id <uuid>`), so once the session
+session id Termute picks (`claude --session-id <uuid>`), so once the session
 shows up in the list, clicking it brings its tab forward instead of resuming
 a second copy. When another supported agent CLI is detected on the machine
 (such as Antigravity, `agy`), a compact **`▾`** button appears beside `✳` to
@@ -101,7 +101,7 @@ One consequence is worth knowing: a **subdirectory is not climbed**. Add
 `~/dev/app` — because a Claude session started there is filed the same way.
 Add the directory you actually want the row for.
 
-Additions live in `~/.termherd/metadata.json`, beside stars and renames.
+Additions live in `~/.termute/metadata.json`, beside stars and renames.
 Nothing is written under `~/.claude`.
 
 Hovering a session shows a card with its fuller description — relative last
@@ -158,7 +158,7 @@ whole.
 | ✎ | rename — an inline field, committed with ✓ or <kbd>Enter</kbd>; <kbd>Escape</kbd> abandons the edit |
 
 The star, archive and rename are an **overlay**: they are written to
-`~/.termherd/metadata.json`, never under `~/.claude`. Nothing you do in the
+`~/.termute/metadata.json`, never under `~/.claude`. Nothing you do in the
 sidebar changes what the Claude CLI sees, with one exception: renaming a
 session that is **open in a Claude tab** asks Claude to rename it, with
 `/rename`, exactly as renaming its tab does (see
@@ -190,7 +190,7 @@ both ask first — *Discard unsaved changes to “CLAUDE.md”?* — and clickin
 another doc in the sidebar asks too, naming both docs. <kbd>Enter</kbd> or
 `Discard` throws the edits away; <kbd>Escape</kbd> or `Cancel` goes back to the
 editor with them intact. Saving first closes without a question. Quitting
-TermHerd with unsaved changes asks too, naming the doc — whatever the
+Termute with unsaved changes asks too, naming the doc — whatever the
 `close.app` policy says, since that policy is about the sessions a quit stops.
 
 ## When nothing is open

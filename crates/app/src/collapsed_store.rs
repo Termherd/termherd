@@ -1,5 +1,5 @@
 //! Sidebar fold-state persistence — load/save the set of folded project
-//! paths at `~/.termherd/collapsed.json`. A file adapter owned by the shell,
+//! paths at `~/.termute/collapsed.json`. A file adapter owned by the shell,
 //! like [`crate::metadata_store`]; `core` holds the domain set and never does
 //! I/O. The file plumbing lives in [`crate::json_store`].
 

@@ -2,7 +2,7 @@
 //!
 //! Two dialects feed one status, because two kinds of session are hosted. A
 //! Claude session announces itself in its own OSC stream (glyph titles, OSC 9
-//! notifications — `termherd_claude::osc`). A plain shell says nothing of the
+//! notifications — `termute_claude::osc`). A plain shell says nothing of the
 //! sort; it reports prompt and command boundaries in OSC 133, and only if its
 //! integration snippet took (`crate::integration`). Both fold into the same
 //! [`SessionStatus`] here, so the rest of the system has one notion of activity
@@ -15,8 +15,8 @@
 use std::time::{Duration, Instant};
 
 use portable_pty::MasterPty;
-use termherd_claude::osc::OscSignal;
-use termherd_core::SessionStatus;
+use termute_claude::osc::OscSignal;
+use termute_core::SessionStatus;
 
 use crate::prompt::PromptMark;
 
@@ -33,7 +33,7 @@ pub(crate) const IDLE_HOLD: Duration = Duration::from_millis(150);
 /// A session's activity and which source it is entitled to come from.
 ///
 /// The sources are not equals. Signals and marks are the terminal's own account
-/// of what it is doing; the foreground process group is an inference termherd
+/// of what it is doing; the foreground process group is an inference termute
 /// makes *about* it, and a coarse one. It would describe a Claude session as
 /// permanently busy — the CLI never leaves the foreground — and a shell that
 /// backgrounds its job as idle when it is not. So the poll is a stand-in only

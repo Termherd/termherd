@@ -6,12 +6,12 @@ status = "todo"
 target = ["Could"]
 +++
 
-Capture termherd along a fidelity ladder: debug dumps, promo, bug repros.
+Capture termute along a fidelity ladder: debug dumps, promo, bug repros.
 
-Capture termherd (screenshots / screencasts) along a fidelity ladder, for three
+Capture termute (screenshots / screencasts) along a fidelity ladder, for three
 goals: **G1** dev/AI debug loop, **G2** promo & tutorial visuals, **G3**
 bug-repro recordings (devs now, maybe end users later). Brainstorm:
-`brainstorm/20260627-auto-capture-screenshots.md`. Grounding: termherd is an
+`brainstorm/20260627-auto-capture-screenshots.md`. Grounding: termute is an
 iced 0.14 GUI, so it ships `window::screenshot()` (cross-platform, `png`
 already a dep) and `iced_test::screenshot()` for headless CI; TTY recorders
 (asciinema/VHS) only capture the inner terminal, not the GUI shell. Capture is
@@ -20,7 +20,7 @@ tightening. Ladder:
 
 - **Rung 0+1 (G1) — shipped (#108)** (intrinsic quality): ⌘⇧S → `Event::Capture`
   → `Effect::Capture` → a JSON state+PTY-text dump *and* an iced PNG to
-  `~/.termherd/captures/capture-<ts>.{json,png}` an AI reads by newest stamp.
+  `~/.termute/captures/capture-<ts>.{json,png}` an AI reads by newest stamp.
   The cheap, on-thesis first slice.
 - **Rung 2 (G3) — shipped (#124, #126)** (intrinsic quality): reshaped ✂️ by
   feature-torture (`.personal/feature-torture/reports/F-capture-rung2.md`)

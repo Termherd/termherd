@@ -1,4 +1,4 @@
-# TermHerd
+# Termute
 
 > A Rust replatform experiment for a Claude Code session
 > workspace. Native, terminal-multiplexer-style (tabs + splits + keyboard
@@ -36,24 +36,24 @@ This is an early scaffold. Status, scope, and design live in:
 A shell, and — to launch Claude sessions — the **Claude Code CLI, 2.0.73 or
 newer**, on your `PATH`.
 
-That floor is the `--session-id` flag: termherd starts every fresh Claude
+That floor is the `--session-id` flag: termute starts every fresh Claude
 session under an id it mints, so a new tab knows its conversation from the
 first keystroke. Claude Code's changelog never records when the flag arrived,
 so the floor is an estimate: 2.0.73 is the oldest release whose notes show it
 in use, and an older CLI without it fails the launch. Below it sits
-`--settings` (1.0.61), which termherd also puts on every Claude launch. It
+`--settings` (1.0.61), which termute also puts on every Claude launch. It
 re-enables the CLI's terminal title for that session only, and the title is
 where a Claude session's activity comes from — without it, a
 `CLAUDE_CODE_DISABLE_TERMINAL_TITLE` anywhere in your own settings would leave
 every session reading `starting` forever. An older CLI would reject
-either flag and fail to start; termherd's other flag, `--mcp-config` (the live
+either flag and fail to start; termute's other flag, `--mcp-config` (the live
 bridge), has been available since 0.2.75.
 
 A plain shell needs nothing: its activity comes from an OSC 133
-shell-integration snippet termherd injects itself (zsh, bash, fish), falling
+shell-integration snippet termute injects itself (zsh, bash, fish), falling
 back on the PTY's foreground process group otherwise. Two cases take that
 fallback. Bash and fish need the snippet passed as a command-line argument,
-which termherd will not add to the platform's *default* program — it would
+which termute will not add to the platform's *default* program — it would
 demote your login shell to an ordinary one and change which startup files run —
 so they get the finer marks only when you name your shell in the settings; zsh
 needs no argument and is integrated by default, unless your `~/.zshenv` itself
@@ -64,19 +64,19 @@ Each tagged release publishes desktop installers on the
 [Releases](https://github.com/Termute/termute/releases) page. Pick the
 one for your platform:
 
-- **macOS** — download `TermHerd_<version>_<arch>.dmg`, open it, and drag
-  **TermHerd** into Applications. The build is not yet notarized (signing is
+- **macOS** — download `Termute_<version>_<arch>.dmg`, open it, and drag
+  **Termute** into Applications. The build is not yet notarized (signing is
   pending, see the roadmap), so on first launch right-click the app and choose
   **Open**, or clear the quarantine flag:
-  `xattr -dr com.apple.quarantine /Applications/TermHerd.app`.
+  `xattr -dr com.apple.quarantine /Applications/Termute.app`.
 - **Windows** — run the `*-setup.exe` (NSIS installer). Because it is unsigned
   for now, SmartScreen may warn — choose **More info → Run anyway**.
 - **Linux** — install the `.deb`
-  (`sudo apt install ./termherd_<version>_amd64.deb`), or download the
+  (`sudo apt install ./termute_<version>_amd64.deb`), or download the
   `.AppImage`, `chmod +x` it, and run it directly.
 
 Prefer a bare command-line binary? The same releases carry one-line installers
-that drop `termherd` into your Cargo bin directory. Every release so far is a
+that drop `termute` into your Cargo bin directory. Every release so far is a
 **pre-release**, which GitHub's `/releases/latest/` shortcut skips, so name the
 tag — the newest one is at the top of the
 [Releases](https://github.com/Termute/termute/releases) page:
@@ -85,13 +85,13 @@ tag — the newest one is at the top of the
 # macOS / Linux
 TAG=v0.1.0-prerelease.4
 curl --proto '=https' --tlsv1.2 -LsSf \
-  "https://github.com/Termute/termute/releases/download/$TAG/termherd-app-installer.sh" | sh
+  "https://github.com/Termute/termute/releases/download/$TAG/termute-app-installer.sh" | sh
 ```
 
 ```powershell
 # Windows
 $Tag = "v0.1.0-prerelease.4"
-irm "https://github.com/Termute/termute/releases/download/$Tag/termherd-app-installer.ps1" | iex
+irm "https://github.com/Termute/termute/releases/download/$Tag/termute-app-installer.ps1" | iex
 ```
 
 ### Verify a Linux download
@@ -101,7 +101,7 @@ Linux release binaries carry a sigstore *keyless* build-provenance attestation
 in the public Rekor transparency log). Verify a download with the `gh` CLI:
 
 ```bash
-gh attestation verify termherd-app-x86_64-unknown-linux-gnu.tar.xz \
+gh attestation verify termute-app-x86_64-unknown-linux-gnu.tar.xz \
   --repo Termute/termute
 ```
 
@@ -114,15 +114,15 @@ every release carries.
 ## Run from source
 
 ```bash
-cargo run -p termherd-app
+cargo run -p termute-app
 ```
 
 ## Configuration
 
-Optional user settings live in `~/.termherd/settings.json` (on Windows,
-`%USERPROFILE%\.termherd\settings.json`). A change **applies as soon as
+Optional user settings live in `~/.termute/settings.json` (on Windows,
+`%USERPROFILE%\.termute\settings.json`). A change **applies as soon as
 the file is saved** — no restart; a save that does not parse changes
-nothing. If the file is invalid at startup, TermHerd falls back to defaults
+nothing. If the file is invalid at startup, Termute falls back to defaults
 rather than refusing to start (the file is first set aside as
 `settings.json.corrupt-1`, and the sidebar says so). Out-of-range values
 clamp, and a single bad value (a typo'd colour, an unknown key action)
@@ -158,7 +158,7 @@ you want and strip the comments (the real file is strict JSON). In short:
   another *Claude* session over the live bridge (default `false`; a shell is
   never gated); `attach`: whether a running instance publishes its live bridge
   for a client it did not spawn — `false` (default), `true`, or `"never"`,
-  which also refuses the `TERMHERD_MCP_ATTACH` override.
+  which also refuses the `TERMUTE_MCP_ATTACH` override.
 - `keys` — keyboard overrides, one chord or a list per action; the full
   action vocabulary and its default chords are listed in the template.
 
@@ -167,11 +167,11 @@ control surface (below), and a narrower set is writable there — `shell.program
 / `shell.args` are read-only over MCP, since they name what the next launch
 runs. Widening the catalogue is tracked separately.
 
-Window size and position persist separately to `~/.termherd/window.json` (a
+Window size and position persist separately to `~/.termute/window.json` (a
 position left off every connected monitor — e.g. on a screen since unplugged —
 is dropped so the window re-centers instead of opening out of reach), and
 session stars / archives / custom titles — and the repositories you added by
-hand — to `~/.termherd/metadata.json` (an overlay — TermHerd never writes under
+hand — to `~/.termute/metadata.json` (an overlay — Termute never writes under
 `~/.claude`). Star (★), archive (⊟) and rename (✎) are buttons on each sidebar
 row; a hand-added repository also carries a ✕ that takes it back out.
 Renaming a session open in a Claude tab asks Claude itself, with `/rename`.
@@ -246,14 +246,14 @@ an explicit editor command consults no association, so it lifts that refusal.
 
 ## MCP control surface (experimental)
 
-termherd exposes itself to the Claude sessions it hosts over
+termute exposes itself to the Claude sessions it hosts over
 [MCP](https://modelcontextprotocol.io), so a session can read and drive the
 workspace it is running in (`F-mcp-control-surface`, [#90]). There are **two
 surfaces**, and which one you get depends on how the session was started.
 
 ### The live bridge (automatic)
 
-A Claude session **launched from termherd** is wired to an in-process server on
+A Claude session **launched from termute** is wired to an in-process server on
 loopback, with a per-session token, injected into its `mcpServers` at spawn —
 nothing to configure. It exposes the running workspace:
 
@@ -266,12 +266,12 @@ nothing to configure. It exposes the running workspace:
 | `wait_for_status` | block until a session goes idle / wants attention |
 | `read_terminal` | one pane's visible text |
 | `screenshot` | the window as a PNG — for what only pixels show |
-| `press_keys` · `run_action` | drive termherd's own interface — chords through the live keymap, or actions by name |
+| `press_keys` · `run_action` | drive termute's own interface — chords through the live keymap, or actions by name |
 | `mouse_in_session` | a mouse event at a cell of a terminal, single, double or triple — forwarded to a program reading the mouse, else the terminal's own selection |
 | `add_repo` · `forget_repo` | put a repository in the sidebar before it has any session, and drop that addition |
 | `claude_command` | ask to type `/rename`, `/color` (idle or busy) or `/desktop` (idle) into a Claude session — behind a confirmation the caller or the user answers |
 | `prompt_in_session` | type, wait and read in one round trip — prompting another Claude session is opt-in |
-| `list_options` · `set_option` | read and change `settings.json` — the same catalogue as the stdio server; a running TermHerd applies a change at once |
+| `list_options` · `set_option` | read and change `settings.json` — the same catalogue as the stdio server; a running Termute applies a change at once |
 
 The loop that makes it useful is **act → wait → observe**: `run_in_session`,
 then `wait_for_status` (for `busy`, then for `idle`: just after typing, the
@@ -292,7 +292,7 @@ app on one it cannot answer; a sidebar rename used to be the exception
 renames. The rename fields use the same commit path for MCP and widget submit
 ([#246]).
 
-A client TermHerd did *not* spawn can reach the bridge too, once `mcp.attach`
+A client Termute did *not* spawn can reach the bridge too, once `mcp.attach`
 is turned on ([#267]). One session driving others through it — briefs, the
 wait loop, what not to submit — is the manual's
 [Orchestrating sessions](https://termute.github.io/termute/mcp/orchestrating.html)
@@ -302,13 +302,13 @@ label.
 
 ### The stdio server (manual)
 
-`termherd-mcp` is a separate small binary that exposes termherd's own
+`termute-mcp` is a separate small binary that exposes termute's own
 **configuration** — so you can ask "what can I configure here?", or "switch me
-to a light theme", from a Claude session termherd did **not** launch (one it
+to a light theme", from a Claude session termute did **not** launch (one it
 launched already has the same tools on the live bridge). Two tools,
 `list_options` (read) and `set_option` (write), plus the option **schema** as
-a resource, all reflecting `~/.termherd/settings.json`. The two options that
-name what termherd executes — `shell.program`, `shell.args` — are readable but
+a resource, all reflecting `~/.termute/settings.json`. The two options that
+name what termute executes — `shell.program`, `shell.args` — are readable but
 never writable over MCP.
 
 It speaks JSON-RPC over stdio. Register it with Claude Code by adding it to your
@@ -317,12 +317,12 @@ It speaks JSON-RPC over stdio. Register it with Claude Code by adding it to your
 ```json
 {
   "mcpServers": {
-    "termherd": { "command": "/path/to/termherd-mcp" }
+    "termute": { "command": "/path/to/termute-mcp" }
   }
 }
 ```
 
-Build the binary with `cargo build -p termherd-mcp` (it lands in `target/`).
+Build the binary with `cargo build -p termute-mcp` (it lands in `target/`).
 
 [#90]: https://github.com/Termute/termute/issues/90
 [#237]: https://github.com/Termute/termute/issues/237

@@ -1,13 +1,13 @@
 //! cwd derivation: a folder's real project path from its transcripts. The
 //! order is a faithful port of upstream's `deriveProjectPath` — direct
 //! `*.jsonl` files first, then session subdirectories and their `subagents/` —
-//! plus the worktree collapse. Plugs into the pure `termherd_claude` codec, the
+//! plus the worktree collapse. Plugs into the pure `termute_claude` codec, the
 //! seam where an alternate transcript parser (e.g. antigravity) would attach.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use termherd_claude::derive::extract_cwd;
+use termute_claude::derive::extract_cwd;
 
 use crate::cache::{ScanCache, file_sig};
 use crate::entry::{is_dir, is_file, read_transcript};
