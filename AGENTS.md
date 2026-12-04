@@ -319,7 +319,7 @@ Three layers, each owning one thing — no item lives fully in two places:
 - **GitHub issues** — the *unit of work*. Each carries a native **issue type**
   (`Feature` / `Bug` / `Task`) and one or more **`area:*`** labels; `os:*` and
   `needs-design` are modifiers on top.
-- **[Project board](https://github.com/orgs/Termherd/projects/1)** — canonical
+- **[Project board](https://github.com/orgs/Termute/projects/1)** — canonical
   for **priority and order**: `Horizon` (Now / Next / Later / Parked /
   Shipped), `Class`, `Effort`, `Severity`. Edit these there, not in a file;
   `.roadmap/config.toml` declares none of them on purpose. Its own `area` axis

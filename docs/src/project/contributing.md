@@ -2,13 +2,13 @@
 
 The full conventions live in the repository, and they are the authority:
 
-- [`CONTRIBUTING.md`](https://github.com/Termherd/termherd/blob/main/CONTRIBUTING.md)
+- [`CONTRIBUTING.md`](https://github.com/Termute/termute/blob/main/CONTRIBUTING.md)
   — contribution conventions
-- [`AGENTS.md`](https://github.com/Termherd/termherd/blob/main/AGENTS.md) — the
+- [`AGENTS.md`](https://github.com/Termute/termute/blob/main/AGENTS.md) — the
   engineering rules: dependency rule, quality bar, how work is tracked
-- [`CODING_STANDARDS.md`](https://github.com/Termherd/termherd/blob/main/CODING_STANDARDS.md)
+- [`CODING_STANDARDS.md`](https://github.com/Termute/termute/blob/main/CODING_STANDARDS.md)
   — Tidy First, CUPID, YAGNI, test first
-- [`docs/CI.md`](https://github.com/Termherd/termherd/blob/main/docs/CI.md) —
+- [`docs/CI.md`](https://github.com/Termute/termute/blob/main/docs/CI.md) —
   every gate, why it exists, and how to mirror it
 
 ## Before you push
@@ -76,7 +76,7 @@ Three layers, each owning exactly one thing:
 | The project board | *priority and order* — Horizon, Class, Effort, Severity |
 
 The published view of the first layer is
-[`ROADMAP.md`](https://github.com/Termherd/termherd/blob/main/ROADMAP.md):
+[`ROADMAP.md`](https://github.com/Termute/termute/blob/main/ROADMAP.md):
 every feature, its MoSCoW bucket, whether it has shipped, and the reasoning
 behind it. It is compiled from `.roadmap/` — read it, never edit it. The board
 that orders the work is internal, so `ROADMAP.md` is the answer to "does this

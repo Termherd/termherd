@@ -15,9 +15,9 @@ create-missing = false
 [output.html]
 default-theme = "navy"
 preferred-dark-theme = "navy"
-git-repository-url = "https://github.com/Termherd/termherd"
-edit-url-template = "https://github.com/Termherd/termherd/edit/main/docs/{path}"
-site-url = "/termherd/"
+git-repository-url = "https://github.com/Termute/termute"
+edit-url-template = "https://github.com/Termute/termute/edit/main/docs/{path}"
+site-url = "/termute/"
 additional-css = ["theme/css/termherd.css"]
 
 [output.html.fold]

@@ -24,6 +24,6 @@ is the sole fluent macOS path, deferred to GitHub traction / a sponsor
 ($99/yr). Linux ships **signed checksums** (#52, done) — a `sign-release.yml`
 workflow attaches a `SHA256SUMS` over the Linux tarballs and a sigstore
 *keyless* (GitHub OIDC, no stored key) build-provenance attestation; verify
-with `gh attestation verify <artifact> --repo Termherd/termherd`. **Windows**
+with `gh attestation verify <artifact> --repo Termute/termute`. **Windows**
 Authenticode via free **SignPath Foundation** (#62, now **Parked** — viable,
 but not release-blocking)*

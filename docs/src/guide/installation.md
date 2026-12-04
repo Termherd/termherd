@@ -28,7 +28,7 @@ accurate status.
 ## Desktop installers
 
 Each tagged release publishes installers on the
-[Releases](https://github.com/Termherd/termherd/releases) page.
+[Releases](https://github.com/Termute/termute/releases) page.
 
 | Platform | File | Notes |
 | --- | --- | --- |
@@ -50,19 +50,19 @@ On Windows, SmartScreen may warn — choose **More info → Run anyway**.
 The same releases carry one-line installers that drop `termherd` into your
 Cargo bin directory. Every release so far is a **pre-release**, which GitHub's
 `/releases/latest/` shortcut skips, so name the tag — the newest one is at the
-top of the [Releases](https://github.com/Termherd/termherd/releases) page:
+top of the [Releases](https://github.com/Termute/termute/releases) page:
 
 ```bash
 # macOS / Linux
 TAG=v0.1.0-prerelease.4
 curl --proto '=https' --tlsv1.2 -LsSf \
-  "https://github.com/Termherd/termherd/releases/download/$TAG/termherd-app-installer.sh" | sh
+  "https://github.com/Termute/termute/releases/download/$TAG/termherd-app-installer.sh" | sh
 ```
 
 ```powershell
 # Windows
 $Tag = "v0.1.0-prerelease.4"
-irm "https://github.com/Termherd/termherd/releases/download/$Tag/termherd-app-installer.ps1" | iex
+irm "https://github.com/Termute/termute/releases/download/$Tag/termherd-app-installer.ps1" | iex
 ```
 
 ## Verifying a Linux download
@@ -73,7 +73,7 @@ GitHub OIDC, logged in the public Rekor transparency log.
 
 ```bash
 gh attestation verify termherd-app-x86_64-unknown-linux-gnu.tar.xz \
-  --repo Termherd/termherd
+  --repo Termute/termute
 ```
 
 A passing check proves both integrity and that the artifact was built by this
@@ -88,7 +88,7 @@ The toolchain is pinned in `rust-toolchain.toml` (Rust 1.95.0, edition 2024);
 `rustup` picks it up automatically.
 
 ```bash
-git clone https://github.com/Termherd/termherd
+git clone https://github.com/Termute/termute
 cd termherd
 cargo run -p termherd-app
 ```

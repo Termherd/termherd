@@ -430,9 +430,9 @@ A worked example, from inside a session TermHerd launched:
 ## What has shipped, and what is open
 
 This page describes the bridge as it is built. What each release added is in
-the [release notes](https://github.com/Termherd/termherd/releases) and the
+the [release notes](https://github.com/Termute/termute/releases) and the
 project's
-[`CHANGELOG.md`](https://github.com/Termherd/termherd/blob/main/CHANGELOG.md);
+[`CHANGELOG.md`](https://github.com/Termute/termute/blob/main/CHANGELOG.md);
 what is still open is the issue list filtered on the
-[`area:mcp`](https://github.com/Termherd/termherd/issues?q=is%3Aissue%20is%3Aopen%20label%3Aarea%3Amcp)
+[`area:mcp`](https://github.com/Termute/termute/issues?q=is%3Aissue%20is%3Aopen%20label%3Aarea%3Amcp)
 label.
