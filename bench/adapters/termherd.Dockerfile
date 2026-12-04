@@ -1,6 +1,6 @@
 # termherd from a git ref (REPO for a fork); Rust from that ref's toolchain file.
 FROM debian:bookworm@sha256:d74df7598108a173a621eda4d58a2adbf850b2d9a9d81bc2cca1a6c21174a880
-ARG REPO=https://github.com/Termherd/termherd
+ARG REPO=https://github.com/Termute/termute
 ARG REF=7791bf5b9848791c45c7199e5ad863d6701361b7
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates curl git build-essential pkg-config \

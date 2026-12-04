@@ -315,7 +315,7 @@ Trigger: `release: [published]`, `workflow_dispatch`. After `release.yml`
 publishes the Release, `sign` downloads the Linux release tarballs, writes
 `SHA256SUMS`, records a keyless Sigstore build-provenance attestation
 (`actions/attest-build-provenance`, verifiable via
-`gh attestation verify <file> --repo Termherd/termherd`), and uploads
+`gh attestation verify <file> --repo Termute/termute`), and uploads
 `SHA256SUMS` to the Release.
 
 ### `docs-deploy.yml` — the book on GitHub Pages

@@ -4,7 +4,7 @@ short, scannable view; commits land features here when they ship.
 ## Working order (next up)
 
 **On the board, not in this file.** Execution order lives in
-[Project #1](https://github.com/orgs/Termherd/projects/1) as sortable fields —
+[Project #1](https://github.com/orgs/Termute/projects/1) as sortable fields —
 `Horizon` (Now / Next / Later / Parked / Shipped) crossed with `Class` and
 `Effort`. Read the **By horizon** view; within a horizon, take small
 Differentiators and Enablers first, and give a Bet a timeboxed probe rather

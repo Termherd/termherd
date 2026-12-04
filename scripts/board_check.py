@@ -63,8 +63,8 @@ import json
 import subprocess
 import sys
 
-OWNER = "Termherd"
-REPO = "Termherd/termherd"
+OWNER = "Termute"
+REPO = "Termute/termute"
 PROJECT = "1"
 
 # Page sizes. Both are checked for truncation rather than trusted: a partial

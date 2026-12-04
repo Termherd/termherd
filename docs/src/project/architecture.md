@@ -6,8 +6,8 @@ silent catches, and an untestable design. Everything below is downstream of
 that.
 
 The authoritative documents are
-[`docs/PRD.md`](https://github.com/Termherd/termherd/blob/main/docs/PRD.md) and
-[`docs/ARCHITECTURE.md`](https://github.com/Termherd/termherd/blob/main/docs/ARCHITECTURE.md).
+[`docs/PRD.md`](https://github.com/Termute/termute/blob/main/docs/PRD.md) and
+[`docs/ARCHITECTURE.md`](https://github.com/Termute/termute/blob/main/docs/ARCHITECTURE.md).
 
 ## The dependency rule
 
@@ -92,7 +92,7 @@ Non-negotiable, and CI-enforced:
   as a pass.
 
 The full CI reference is
-[`docs/CI.md`](https://github.com/Termherd/termherd/blob/main/docs/CI.md).
+[`docs/CI.md`](https://github.com/Termute/termute/blob/main/docs/CI.md).
 
 ## Toolchain
 

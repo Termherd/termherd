@@ -10,7 +10,7 @@ lost. The [settings panel](../workspace/settings-panel.md) changes the
 appearance from inside the app and saves it here.
 
 The annotated template with every option, its default and its meaning is
-[`docs/settings.example.jsonc`](https://github.com/Termherd/termherd/blob/main/docs/settings.example.jsonc)
+[`docs/settings.example.jsonc`](https://github.com/Termute/termute/blob/main/docs/settings.example.jsonc)
 — copy the blocks you want and strip the comments. **The real file is strict
 JSON**: no comments, no trailing commas.
 

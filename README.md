@@ -10,7 +10,7 @@ the full reasoning archive.
 
 ## Documentation
 
-**📖 [termherd.github.io/termherd](https://termherd.github.io/termherd/)** —
+**📖 [termute.github.io/termute](https://termute.github.io/termute/)** —
 the user manual: philosophy, install, quick start, the workspace surfaces
 (sidebar, tabs and splits, terminal, status, capture), the MCP control surface
 and orchestrating sessions over it, the shortcut reference, the
@@ -61,7 +61,7 @@ sets `ZDOTDIR` ([#569]). And on Windows ConPTY exposes no
 foreground process group, so a shell with neither route stays on `starting`.
 
 Each tagged release publishes desktop installers on the
-[Releases](https://github.com/Termherd/termherd/releases) page. Pick the
+[Releases](https://github.com/Termute/termute/releases) page. Pick the
 one for your platform:
 
 - **macOS** — download `TermHerd_<version>_<arch>.dmg`, open it, and drag
@@ -79,19 +79,19 @@ Prefer a bare command-line binary? The same releases carry one-line installers
 that drop `termherd` into your Cargo bin directory. Every release so far is a
 **pre-release**, which GitHub's `/releases/latest/` shortcut skips, so name the
 tag — the newest one is at the top of the
-[Releases](https://github.com/Termherd/termherd/releases) page:
+[Releases](https://github.com/Termute/termute/releases) page:
 
 ```bash
 # macOS / Linux
 TAG=v0.1.0-prerelease.4
 curl --proto '=https' --tlsv1.2 -LsSf \
-  "https://github.com/Termherd/termherd/releases/download/$TAG/termherd-app-installer.sh" | sh
+  "https://github.com/Termute/termute/releases/download/$TAG/termherd-app-installer.sh" | sh
 ```
 
 ```powershell
 # Windows
 $Tag = "v0.1.0-prerelease.4"
-irm "https://github.com/Termherd/termherd/releases/download/$Tag/termherd-app-installer.ps1" | iex
+irm "https://github.com/Termute/termute/releases/download/$Tag/termherd-app-installer.ps1" | iex
 ```
 
 ### Verify a Linux download
@@ -102,7 +102,7 @@ in the public Rekor transparency log). Verify a download with the `gh` CLI:
 
 ```bash
 gh attestation verify termherd-app-x86_64-unknown-linux-gnu.tar.xz \
-  --repo Termherd/termherd
+  --repo Termute/termute
 ```
 
 A successful check proves both integrity and that the artifact was built by
@@ -295,9 +295,9 @@ renames. The rename fields use the same commit path for MCP and widget submit
 A client TermHerd did *not* spawn can reach the bridge too, once `mcp.attach`
 is turned on ([#267]). One session driving others through it — briefs, the
 wait loop, what not to submit — is the manual's
-[Orchestrating sessions](https://termherd.github.io/termherd/mcp/orchestrating.html)
+[Orchestrating sessions](https://termute.github.io/termute/mcp/orchestrating.html)
 page. What is still open on the MCP surface is the issue list filtered on the
-[`area:mcp`](https://github.com/Termherd/termherd/issues?q=is%3Aissue%20is%3Aopen%20label%3Aarea%3Amcp)
+[`area:mcp`](https://github.com/Termute/termute/issues?q=is%3Aissue%20is%3Aopen%20label%3Aarea%3Amcp)
 label.
 
 ### The stdio server (manual)
@@ -324,11 +324,11 @@ It speaks JSON-RPC over stdio. Register it with Claude Code by adding it to your
 
 Build the binary with `cargo build -p termherd-mcp` (it lands in `target/`).
 
-[#90]: https://github.com/Termherd/termherd/issues/90
-[#237]: https://github.com/Termherd/termherd/issues/237
-[#246]: https://github.com/Termherd/termherd/issues/246
-[#267]: https://github.com/Termherd/termherd/issues/267
-[#569]: https://github.com/Termherd/termherd/issues/569
+[#90]: https://github.com/Termute/termute/issues/90
+[#237]: https://github.com/Termute/termute/issues/237
+[#246]: https://github.com/Termute/termute/issues/246
+[#267]: https://github.com/Termute/termute/issues/267
+[#569]: https://github.com/Termute/termute/issues/569
 
 ## Test
 

@@ -71,4 +71,4 @@ stack, and CI gates that block a merge. See
 > This book documents shipped behaviour. Where a feature is partial, the page
 > says so rather than describing an interface that does not exist yet. The
 > authoritative status of every feature is
-> [`ROADMAP.md`](https://github.com/Termherd/termherd/blob/main/ROADMAP.md).
+> [`ROADMAP.md`](https://github.com/Termute/termute/blob/main/ROADMAP.md).

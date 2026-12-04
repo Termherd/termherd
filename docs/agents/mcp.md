@@ -222,7 +222,7 @@ To drive an isolated dev build from outside with plain `curl`, see
 [running.md](running.md#driving-an-isolated-build-from-outside).
 
 **Still open on the driving surface**: the open
-[`area:mcp`](https://github.com/Termherd/termherd/issues?q=is%3Aissue%20is%3Aopen%20label%3Aarea%3Amcp)
+[`area:mcp`](https://github.com/Termute/termute/issues?q=is%3Aissue%20is%3Aopen%20label%3Aarea%3Amcp)
 issues — a hand-kept list here went stale the day the next one was filed. The
 bridge's hardening is done: first #284,
 then #293, which moved the Host/Origin check from rmcp's defaults into

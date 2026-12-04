@@ -34,7 +34,7 @@ long-description = """
 TermHerd is a native, keyboard-driven terminal workspace for managing Claude \
 Code sessions — browse, launch, arrange in tabs and splits, monitor status, \
 and search, on macOS, Windows and Linux."""
-homepage = "https://github.com/Termherd/termherd"
+homepage = "https://github.com/Termute/termute"
 authors = ["TermHerd contributors"]
 license-file = "../../LICENSE"
 # The licences of the embedded colour schemes travel with the bundle.

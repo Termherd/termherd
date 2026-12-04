@@ -15,7 +15,7 @@ edition = "2024"
 rust-version = "1.95"
 license = "MIT"
 authors = ["TermHerd contributors"]
-repository = "https://github.com/Termherd/termherd"
+repository = "https://github.com/Termute/termute"
 publish = false
 
 # Workspace-level defaults. `core` and `claude` tighten clippy to `deny`
