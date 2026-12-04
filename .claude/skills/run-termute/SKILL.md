@@ -1,5 +1,5 @@
 ---
-name: run-termherd
+name: run-termute
 description: Launch a termherd build to see a change working, beside the user's own running termherd, and observe it through tracing, a capture or the MCP bridge. Use when asked to run, start or screenshot termherd, to check a GUI or OS-level behaviour no headless test reaches (quit flow, window, canvas), or to test a worktree build.
 ---
 
@@ -33,4 +33,4 @@ launch in a session. The steps that matter:
    `git merge --abort`).
 5. To observe: `⌘⇧S` / `Ctrl+Shift+S` writes a JSON + PNG capture to
    `captures/` in the data dir (the latest is the highest name); the MCP bridge
-   reads a live app — see the `drive-termherd` skill.
+   reads a live app — see the `drive-termute` skill.

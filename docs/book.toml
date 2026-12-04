@@ -18,7 +18,7 @@ preferred-dark-theme = "navy"
 git-repository-url = "https://github.com/Termute/termute"
 edit-url-template = "https://github.com/Termute/termute/edit/main/docs/{path}"
 site-url = "/termute/"
-additional-css = ["theme/css/termherd.css"]
+additional-css = ["theme/css/termute.css"]
 
 [output.html.fold]
 enable = true

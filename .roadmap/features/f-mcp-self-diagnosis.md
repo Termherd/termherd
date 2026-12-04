@@ -14,7 +14,7 @@ left four things an agent outside this repo still cannot learn or do from the
 bridge alone; a fifth, the app's own log, was filed since:
 
 - **Guidance as MCP resources or prompts.** The diagnosis recipes live only
-  in a project skill (`drive-termherd`), so a client
+  in a project skill (`drive-termute`), so a client
   launched from another repo never reads them. The stdio server already
   publishes `termherd://keys/schema`; a guide resource, or MCP prompts per
   recipe, would travel the same way.

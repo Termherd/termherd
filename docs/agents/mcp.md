@@ -2,7 +2,7 @@
 
 The design of the live MCP bridge and how it got there. `AGENTS.md` keeps
 the rules an agent needs; the tool descriptions and the server's
-instructions carry the calling rules. The `drive-termherd` skill points
+instructions carry the calling rules. The `drive-termute` skill points
 here.
 
 A Claude session **launched from termherd** gets an in-process MCP server wired

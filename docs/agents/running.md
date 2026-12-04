@@ -1,7 +1,7 @@
 # Running and observing a build
 
 How to run a build, observe it, and run one beside the user's own
-termherd. Moved out of `AGENTS.md`; the `run-termherd` skill points here.
+termherd. Moved out of `AGENTS.md`; the `run-termute` skill points here.
 
 Some behaviour is GUI/OS-level and **cannot be exercised by a headless test**
 — the macOS Cmd+Q quit-confirm flow, window placement, the PTY canvas. Verify

@@ -1,5 +1,5 @@
 ---
-name: drive-termherd
+name: drive-termute
 description: Drive or diagnose a running termherd through its MCP tools (mcp__termherd__*) — type into a session, wait for it, read its screen, press termherd's own keys, click a cell, check what reached the PTY or the clipboard. Use when reproducing a keyboard, mouse, clipboard or status bug in the live app, or when composing the act-wait-observe loop.
 ---
 

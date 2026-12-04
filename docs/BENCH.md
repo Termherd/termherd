@@ -16,7 +16,7 @@ just bench termherd 3         # ./bench/run-all.sh 3 termherd
 ```
 
 The image builds termherd at the `REF` pinned in
-`bench/adapters/termherd.Dockerfile`. Another pushed ref:
+`bench/adapters/termute.Dockerfile`. Another pushed ref:
 
 ```bash
 BENCH_BUILD_ARGS="--build-arg REF=<commit>" ./bench/build-all.sh termherd
@@ -85,7 +85,7 @@ then `ps` or `vmmap`).
 Two files in one folder, named after the tool: `<tool>.Dockerfile` (image
 `thbench-<tool>`, everything pinned, writes `/bench-ref`) and `tool-<tool>.sh`
 (the hooks listed at the top of `bench/lib.sh`). See
-`bench/adapters/tool-termherd.sh`. Keep adapters for other tools outside this
+`bench/adapters/tool-termute.sh`. Keep adapters for other tools outside this
 repository and list their folder in `BENCH_ADAPTERS`.
 
 GUI adapters click at fixed coordinates: if the window or sidebar layout
