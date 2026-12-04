@@ -7,7 +7,7 @@ product
 ## Users
 
 A power Claude Code user who runs many sessions across many projects at once.
-They live in the keyboard, keep termherd open all day beside their editor, and
+They live in the keyboard, keep termute open all day beside their editor, and
 switch between sessions dozens of times an hour. The job on every screen is
 the same: see which session needs them, get to it, and get back out
 (`docs/PRD.md` §3).
@@ -30,7 +30,7 @@ a well-made desktop tool on each OS, never a web page in a window.
 ## Anti-references
 
 - An Electron dashboard: SaaS cards, generous padding, a web app in a frame,
-  like the Electron app termherd replaces.
+  like the Electron app termute replaces.
 - IDE clutter: VS Code-style panel stacks, toolbars and badges everywhere.
 - The neon hacker terminal: green on black, glows, a costume of a terminal.
 - Pure tmux, or too much TUI, as in herdr and Zellij: everything a memorised
@@ -45,7 +45,7 @@ a well-made desktop tool on each OS, never a web page in a window.
 3. **Keyboard first, never keyboard only.** Every action has a key, and every
    key has a visible place to discover it.
 4. **The user's theme, faithfully.** Colour comes from the theme the user
-   chose; termherd adds only the marks it needs and proves they read.
+   chose; termute adds only the marks it needs and proves they read.
 5. **Native on every OS.** One product on three platforms, each feeling at
    home, with no platform a second-class port.
 
@@ -63,7 +63,7 @@ Codes to adopt:
 | A3 | A second context line per session: branch, Claude's last line | cmux |
 | A4 | The system font and controls in the chrome | Ghostty, cmux |
 
-Lines that set termherd apart:
+Lines that set termute apart:
 
 | Ref | Difference | Against |
 | --- | --- | --- |

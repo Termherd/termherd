@@ -1,9 +1,9 @@
 ---
-name: drive-termherd
-description: Drive or diagnose a running termherd through its MCP tools (mcp__termherd__*) — type into a session, wait for it, read its screen, press termherd's own keys, click a cell, check what reached the PTY or the clipboard. Use when reproducing a keyboard, mouse, clipboard or status bug in the live app, or when composing the act-wait-observe loop.
+name: drive-termute
+description: Drive or diagnose a running termute through its MCP tools (mcp__termute__*) — type into a session, wait for it, read its screen, press termute's own keys, click a cell, check what reached the PTY or the clipboard. Use when reproducing a keyboard, mouse, clipboard or status bug in the live app, or when composing the act-wait-observe loop.
 ---
 
-# Drive termherd over MCP
+# Drive termute over MCP
 
 The server's instructions and each tool's description carry the calling
 rules; `docs/agents/mcp.md` holds the design and the open defects. The loop:

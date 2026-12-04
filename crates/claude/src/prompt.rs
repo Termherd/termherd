@@ -138,7 +138,7 @@ mod tests {
             RULE,
             "❯",
             RULE,
-            "  termherd │ ⎇ main │ Opus 5.5 │ Ctx: 0",
+            "  termute │ ⎇ main │ Opus 5.5 │ Ctx: 0",
         ]);
         assert_eq!(read_prompt(&text), PromptInput::Empty);
     }
@@ -156,7 +156,7 @@ mod tests {
             RULE,
             "❯ Press up to edit queued messages",
             RULE,
-            "  termherd │ ⎇ main │ Opus 5.5 │ Ctx: 82K",
+            "  termute │ ⎇ main │ Opus 5.5 │ Ctx: 82K",
         ]);
         assert_eq!(read_prompt(&text), PromptInput::Queued);
         assert_eq!(
@@ -261,12 +261,12 @@ mod tests {
     fn a_rule_carrying_the_session_name_still_frames_the_prompt() {
         // After `/rename`, Claude Code writes the session name into the rule
         // above the prompt, right-aligned.
-        let labelled = "───────────────────────────────────────── termherd un nom ─";
+        let labelled = "───────────────────────────────────────── termute un nom ─";
         let text = screen(&[
             labelled,
             "❯\u{a0}",
             RULE,
-            "  termherd │ ⎇ main │ Opus 5.5 │ …",
+            "  termute │ ⎇ main │ Opus 5.5 │ …",
         ]);
         assert_eq!(read_prompt(&text), PromptInput::Empty);
         assert_eq!(

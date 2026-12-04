@@ -1,5 +1,5 @@
 [package]
-name = "termherd-scan"
+name = "termute-scan"
 version = "0.0.0"
 edition.workspace = true
 rust-version.workspace = true
@@ -8,8 +8,8 @@ authors.workspace = true
 publish.workspace = true
 
 [dependencies]
-termherd-core = { path = "../core" }
-termherd-claude = { path = "../claude" }
+termute-core = { path = "../core" }
+termute-claude = { path = "../claude" }
 tracing = "0.1"
 notify = "8.2.0"
 rusqlite = { version = "0.43", features = ["bundled"] }

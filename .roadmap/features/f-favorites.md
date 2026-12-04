@@ -12,7 +12,7 @@ Favorites in the sidebar. **Designed (🧬 split, feature-torture
 `F-favorites.md`)**: "star" == "favorite" is one concept. Graduated to #56
 (cross-project Favorites section, reusing the shipped session star) and #57
 (repo-level favoriting, a `project_path`-keyed overlay in
-`~/.termherd/metadata.json`, never `~/.claude`). Both children implemented:
+`~/.termute/metadata.json`, never `~/.claude`). Both children implemented:
 **#57** — a `repos` map in the overlay (`RepoMeta`), a star on each project
 header that pins the group to the top, and a flat→wrapped JSON migration;
 **#56** — a cross-project "★ Favorites" section at the top of the sidebar

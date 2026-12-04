@@ -1,6 +1,6 @@
 ---
 name: mutation-test
-description: Run cargo mutants on the lines a termherd change touched and read the result correctly. Use when evaluating test coverage of a fix or feature, when asked for mutation testing, or before claiming a change is well tested.
+description: Run cargo mutants on the lines a termute change touched and read the result correctly. Use when evaluating test coverage of a fix or feature, when asked for mutation testing, or before claiming a change is well tested.
 ---
 
 # Mutation-test a change

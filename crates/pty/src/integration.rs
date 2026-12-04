@@ -28,9 +28,9 @@ use std::path::{Path, PathBuf};
 /// begins with. `crate::launch` builds the directory from it and
 /// [`is_generated_shell_dir`] recognises one by it, so the name a nested launch
 /// has to see through is the name it was given.
-pub(crate) const SHELL_DIR_PREFIX: &str = "termherd-shell-";
+pub(crate) const SHELL_DIR_PREFIX: &str = "termute-shell-";
 
-/// Where the zsh recipe records the directory it displaced, so a termherd
+/// Where the zsh recipe records the directory it displaced, so a termute
 /// launched from the shell it starts can still find the user's own.
 ///
 /// `ZDOTDIR` alone cannot say this: by the time the nested instance reads it,
@@ -39,12 +39,12 @@ pub(crate) const SHELL_DIR_PREFIX: &str = "termherd-shell-";
 /// between the two — only the recipe that displaces `ZDOTDIR` has to set it.
 ///
 /// It outranks `ZDOTDIR`, which costs one case: a `ZDOTDIR` set on the launch
-/// line *from inside* a termherd shell is ignored in favour of what the outer
+/// line *from inside* a termute shell is ignored in favour of what the outer
 /// instance recorded. A deliberate override and a displaced one are the same
 /// two characters of environment, and there is no third variable to tell them
 /// apart — so the ordering picks the reading that cannot silently break a
 /// shell, over the one that honours a rarer intent.
-const HANDOFF: &str = "TERMHERD_ORIG_ZDOTDIR";
+const HANDOFF: &str = "TERMUTE_ORIG_ZDOTDIR";
 
 /// Where the user's own startup files live — the directory the generated ones
 /// replay from ([`replay`]) — chosen from `sources` in preference order and
@@ -53,16 +53,16 @@ const HANDOFF: &str = "TERMHERD_ORIG_ZDOTDIR";
 ///
 /// `sources` belongs to the dialect ([`Dialect::replay_sources`]): only zsh
 /// reads a directory out of the environment, so only zsh can be handed one
-/// termherd wrote, and only zsh consults the [`HANDOFF`].
+/// termute wrote, and only zsh consults the [`HANDOFF`].
 ///
 /// Two kinds of candidate are stepped over rather than taken.
 ///
-/// **A directory termherd generated.** A termherd launched from a termherd
+/// **A directory termute generated.** A termute launched from a termute
 /// shell inherits a `ZDOTDIR` pointing at that shell's private files; replaying
 /// from there makes the new session's `.zshenv` source itself when the session
 /// ids collide — the shell then never reaches a prompt — and chain another
 /// session's hooks when they do not. Refusing it covers the cases the handoff
-/// cannot reach: a directory left by an older termherd, or one whose own
+/// cannot reach: a directory left by an older termute, or one whose own
 /// `$HOME` was unreadable.
 ///
 /// **An empty value.** `ZDOTDIR=` is set, so it is *found*, and names the
@@ -80,7 +80,7 @@ fn replay_home(sources: &[&str], lookup: impl Fn(&str) -> Option<OsString>) -> O
         .find(|candidate| !is_generated_shell_dir(candidate))
 }
 
-/// Whether `path` is a private per-session directory termherd wrote.
+/// Whether `path` is a private per-session directory termute wrote.
 ///
 /// Recognised by its **name**, not by the temp directory it sits in: a nested
 /// instance can run under a different `TMPDIR` than the one that exported the
@@ -117,7 +117,7 @@ pub(crate) struct Integration {
 }
 
 /// The integration recipe for `program`, materialised under `dir` (a private
-/// per-session directory), or `None` for a shell termherd has no recipe for —
+/// per-session directory), or `None` for a shell termute has no recipe for —
 /// which is not a failure: that session simply falls back on the foreground
 /// process group (`crate::status::foreground_status`).
 ///
@@ -144,7 +144,7 @@ pub(crate) fn integration_for(
 /// keep the table one shape.
 type Recipe = fn(&Path, Option<&Path>) -> Integration;
 
-/// One shell dialect termherd knows how to instrument.
+/// One shell dialect termute knows how to instrument.
 struct Dialect {
     /// The shell's name, as a launch program's file stem spells it.
     name: &'static str,
@@ -159,7 +159,7 @@ struct Dialect {
     replay_sources: &'static [&'static str],
 }
 
-/// Every shell dialect termherd knows how to instrument. The dispatch above and
+/// Every shell dialect termute knows how to instrument. The dispatch above and
 /// the tests below both read *this* list, so a dialect added here without hooks
 /// fails the sweep rather than being missed by a hand-written enumeration of
 /// the shells someone remembered.
@@ -186,17 +186,17 @@ const DIALECTS: &[Dialect] = &[
 /// user's counterpart, which taking `ZDOTDIR` over has displaced.
 ///
 /// It is also the reason this recipe exports [`HANDOFF`]: the shell it starts
-/// carries the displaced `ZDOTDIR` in its environment, and a termherd launched
+/// carries the displaced `ZDOTDIR` in its environment, and a termute launched
 /// from that shell would otherwise read it as the user's own. Nothing is
 /// exported when there is no home to record — an empty variable is still
 /// *found* by the next resolver, which would then replay from `/`.
 fn zsh(dir: &Path, home: Option<&Path>) -> Integration {
     let hooks = "\
-termherd_precmd() { printf '\\033]133;D\\007\\033]133;A\\007\\033]7;file://%s%s\\007' \"$HOST\" \"${PWD//\\%/%25}\" }\n\
-termherd_preexec() { printf '\\033]133;C\\007' }\n\
+termute_precmd() { printf '\\033]133;D\\007\\033]133;A\\007\\033]7;file://%s%s\\007' \"$HOST\" \"${PWD//\\%/%25}\" }\n\
+termute_preexec() { printf '\\033]133;C\\007' }\n\
 autoload -Uz add-zsh-hook\n\
-add-zsh-hook precmd termherd_precmd\n\
-add-zsh-hook preexec termherd_preexec\n";
+add-zsh-hook precmd termute_precmd\n\
+add-zsh-hook preexec termute_preexec\n";
     // The hooks belong in `.zshrc` alone — it is the interactive file, and the
     // others would install them in non-interactive shells too.
     let files = [".zshenv", ".zprofile", ".zshrc", ".zlogin"]
@@ -224,16 +224,16 @@ add-zsh-hook preexec termherd_preexec\n";
 /// displaced by an environment variable — but `--rcfile` *replaces* the one it
 /// would have read, so the replay is still needed.
 fn bash(dir: &Path, home: Option<&Path>) -> Integration {
-    let rcfile = dir.join("termherd.bash");
+    let rcfile = dir.join("termute.bash");
     let mut contents = replay(home, ".bashrc");
     // `PROMPT_COMMAND` runs before each prompt; the DEBUG trap fires before
     // each command. Both are appended, never assigned, so a user who set them
     // in their own rc keeps theirs.
     contents.push_str(
-        "termherd_precmd() { printf '\\033]133;D\\007\\033]133;A\\007\\033]7;file://%s%s\\007' \"$HOSTNAME\" \"${PWD//\\%/%25}\"; }\n\
-         termherd_preexec() { printf '\\033]133;C\\007'; }\n\
-         PROMPT_COMMAND=\"termherd_precmd${PROMPT_COMMAND:+;$PROMPT_COMMAND}\"\n\
-         trap 'termherd_preexec' DEBUG\n",
+        "termute_precmd() { printf '\\033]133;D\\007\\033]133;A\\007\\033]7;file://%s%s\\007' \"$HOSTNAME\" \"${PWD//\\%/%25}\"; }\n\
+         termute_preexec() { printf '\\033]133;C\\007'; }\n\
+         PROMPT_COMMAND=\"termute_precmd${PROMPT_COMMAND:+;$PROMPT_COMMAND}\"\n\
+         trap 'termute_preexec' DEBUG\n",
     );
     Integration {
         files: vec![(rcfile.clone(), contents)],
@@ -246,8 +246,8 @@ fn bash(dir: &Path, home: Option<&Path>) -> Integration {
 /// displaced and no file is needed: the hooks go inline.
 fn fish(_dir: &Path, _home: Option<&Path>) -> Integration {
     let init = "\
-function termherd_prompt --on-event fish_prompt; printf '\\033]133;D\\007\\033]133;A\\007\\033]7;file://%s%s\\007' \"$hostname\" (string replace -a '%' '%25' -- \"$PWD\"); end; \
-function termherd_preexec --on-event fish_preexec; printf '\\033]133;C\\007'; end";
+function termute_prompt --on-event fish_prompt; printf '\\033]133;D\\007\\033]133;A\\007\\033]7;file://%s%s\\007' \"$hostname\" (string replace -a '%' '%25' -- \"$PWD\"); end; \
+function termute_preexec --on-event fish_preexec; printf '\\033]133;C\\007'; end";
     Integration {
         files: Vec::new(),
         env: Vec::new(),
@@ -257,7 +257,7 @@ function termherd_preexec --on-event fish_preexec; printf '\\033]133;C\\007'; en
 
 /// The line that loads the user's own `name` startup file, guarded on it
 /// existing — a fresh account has none, and an unguarded `source` would print an
-/// error into the first line of every terminal termherd opens.
+/// error into the first line of every terminal termute opens.
 ///
 /// The `if` form rather than `[ -f x ] && . x`: the latter *evaluates to 1* when
 /// the file is absent, and the last startup file read leaves that status behind
@@ -292,7 +292,7 @@ mod tests {
 
     /// The private per-session directory a recipe is materialised under.
     fn dir() -> &'static Path {
-        Path::new("/tmp/termherd-shell-7")
+        Path::new("/tmp/termute-shell-7")
     }
     /// The environment an ordinary launch inherits: a home, nothing displaced.
     fn user_env() -> impl Fn(&str) -> Option<OsString> {
@@ -306,7 +306,7 @@ mod tests {
         DIALECTS
             .iter()
             .find(|dialect| dialect.name == shell)
-            .expect("a dialect termherd knows")
+            .expect("a dialect termute knows")
             .replay_sources
     }
 
@@ -314,7 +314,7 @@ mod tests {
     /// directory survives a nested launch. Spelled out rather than shared with
     /// the code under test: it is a contract with shells already running, so a
     /// rename must fail here rather than pass silently on both sides.
-    const EXPECTED_HANDOFF: &str = "TERMHERD_ORIG_ZDOTDIR";
+    const EXPECTED_HANDOFF: &str = "TERMUTE_ORIG_ZDOTDIR";
 
     /// A stand-in process environment for [`replay_home`].
     fn env_of(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<OsString> {
@@ -330,12 +330,12 @@ mod tests {
         }
     }
 
-    /// A directory termherd generated, as an inherited variable would carry it.
-    const GENERATED: &str = "/var/folders/s0/T/termherd-shell-33";
+    /// A directory termute generated, as an inherited variable would carry it.
+    const GENERATED: &str = "/var/folders/s0/T/termute-shell-33";
 
     #[test]
-    fn a_zdotdir_termherd_installed_is_never_the_replay_source() {
-        // The whole bug: a termherd launched from a termherd shell inherits a
+    fn a_zdotdir_termute_installed_is_never_the_replay_source() {
+        // The whole bug: a termute launched from a termute shell inherits a
         // ZDOTDIR pointing at generated files. Replaying from there makes the
         // new session's `.zshenv` source *itself* when the session ids collide
         // — the shell then never starts — and chain another session's hooks
@@ -354,7 +354,7 @@ mod tests {
     fn a_zdotdir_the_user_set_themselves_is_still_the_replay_source() {
         // Skipping every ZDOTDIR would be a cure worse than the disease:
         // someone whose zsh configuration lives outside $HOME would silently
-        // lose all of it the moment termherd opened a shell.
+        // lose all of it the moment termute opened a shell.
         assert_eq!(
             replay_home(
                 sources_of("zsh"),
@@ -432,7 +432,7 @@ mod tests {
                 ]),
             )
             .expect("bash has a recipe"),
-            "termherd.bash",
+            "termute.bash",
         );
         assert!(
             rc.contains("\"/Users/someone/.bashrc\"") && !rc.contains(".config/zsh"),
@@ -445,7 +445,7 @@ mod tests {
         // What carries the user's own directory across a nesting level: the
         // parent exported it beside the private ZDOTDIR that displaced it, so
         // it is read first — and it is the only candidate that can still be
-        // right when the ZDOTDIR beside it is one termherd wrote.
+        // right when the ZDOTDIR beside it is one termute wrote.
         assert_eq!(
             replay_home(
                 sources_of("zsh"),
@@ -483,11 +483,11 @@ mod tests {
     fn a_generated_directory_is_recognised_by_its_name_not_by_where_it_sits() {
         // An inner instance can run under a different TMPDIR than the one that
         // exported the variable, so the parent directory proves nothing about
-        // who wrote it. Only the name termherd itself chose does.
+        // who wrote it. Only the name termute itself chose does.
         for elsewhere in [
-            "/var/folders/s0/T/termherd-shell-33",
-            "/tmp/claude-501/termherd-shell-2",
-            "/tmp/termherd-shell-7",
+            "/var/folders/s0/T/termute-shell-33",
+            "/tmp/claude-501/termute-shell-2",
+            "/tmp/termute-shell-7",
         ] {
             assert_eq!(
                 replay_home(
@@ -501,9 +501,9 @@ mod tests {
         }
         // And a directory that merely reads like one is the user's business.
         for theirs in [
-            "/Users/someone/termherd-shellish",
-            "/Users/someone/termherd-shell",
-            "/Users/someone/.config/termherd",
+            "/Users/someone/termute-shellish",
+            "/Users/someone/termute-shell",
+            "/Users/someone/.config/termute",
         ] {
             assert_eq!(
                 replay_home(
@@ -534,7 +534,7 @@ mod tests {
 
     #[test]
     fn zsh_hands_the_users_own_directory_to_whatever_it_launches() {
-        // The private ZDOTDIR this recipe exports is exactly what a termherd
+        // The private ZDOTDIR this recipe exports is exactly what a termute
         // launched from the resulting shell would inherit and replay from. The
         // handoff beside it is how that instance still finds the real one.
         let it = zsh(dir(), Some(Path::new("/Users/someone")));
@@ -552,7 +552,7 @@ mod tests {
                 .iter()
                 .find(|(key, _)| key == "ZDOTDIR")
                 .map(|(_, value)| value.as_str()),
-            Some("/tmp/termherd-shell-7"),
+            Some("/tmp/termute-shell-7"),
             "the handoff is set beside the private directory, not instead of it",
         );
     }
@@ -578,11 +578,11 @@ mod tests {
         // rather than rare — every generated file replays itself, and the shell
         // dies on `job table full or recursion limit exceeded` without ever
         // reaching a prompt.
-        let dir = Path::new("/var/folders/s0/T/termherd-shell-1");
+        let dir = Path::new("/var/folders/s0/T/termute-shell-1");
         let home = replay_home(
             sources_of("zsh"),
             env_of(&[
-                ("ZDOTDIR", "/var/folders/s0/T/termherd-shell-1"),
+                ("ZDOTDIR", "/var/folders/s0/T/termute-shell-1"),
                 ("HOME", "/Users/someone"),
             ]),
         );
@@ -596,7 +596,7 @@ mod tests {
     }
 
     /// One nesting level: the environment a shell launched by this level sees,
-    /// given the environment its termherd inherited. The parent's variables
+    /// given the environment its termute inherited. The parent's variables
     /// survive except where the recipe overrides them — which is what makes a
     /// stale `ZDOTDIR` reach the next instance in the first place.
     fn launched_from(env: &[(String, String)], dir: &Path) -> Vec<(String, String)> {
@@ -616,7 +616,7 @@ mod tests {
     }
 
     proptest! {
-        /// The reported scenario, played to arbitrary depth: each termherd is
+        /// The reported scenario, played to arbitrary depth: each termute is
         /// launched from a shell the previous one opened, so it inherits that
         /// shell's environment. Session ids restart at 1 every run, so the
         /// generated directories collide across levels — the ticket's worst
@@ -675,7 +675,7 @@ mod tests {
                 .iter()
                 .find(|(key, _)| key == "ZDOTDIR")
                 .map(|(_, value)| value.as_str()),
-            Some("/tmp/termherd-shell-7"),
+            Some("/tmp/termute-shell-7"),
             "zsh reads its startup files from ZDOTDIR, so that is the way in"
         );
         assert!(
@@ -703,7 +703,7 @@ mod tests {
     fn the_zsh_startup_file_replays_the_users_own() {
         // Taking over ZDOTDIR displaces every file zsh would have read. Each
         // generated one must load its counterpart first, or the user loses
-        // their prompt, aliases and PATH the moment termherd launches a shell.
+        // their prompt, aliases and PATH the moment termute launches a shell.
         let it = integration_for("/bin/zsh", dir(), user_env()).expect("zsh has a recipe");
         for name in [".zshrc", ".zshenv", ".zprofile", ".zlogin"] {
             let contents = file_named(&it, name);
@@ -717,7 +717,7 @@ mod tests {
     #[test]
     fn the_zsh_startup_file_survives_a_user_who_has_none() {
         // A fresh account has no ~/.zshrc; sourcing it unguarded would print an
-        // error into the very first line of every terminal termherd opens.
+        // error into the very first line of every terminal termute opens.
         let rc = file_named(
             &integration_for("/bin/zsh", dir(), user_env()).expect("zsh has a recipe"),
             ".zshrc",
@@ -844,10 +844,10 @@ mod tests {
             .map(|pair| pair[1].clone())
             .expect("bash takes its startup file as an argument");
         assert!(
-            rcfile.starts_with("/tmp/termherd-shell-7"),
+            rcfile.starts_with("/tmp/termute-shell-7"),
             "the rcfile lives in the session's private directory, got {rcfile}"
         );
-        let rc = file_named(&it, "termherd.bash");
+        let rc = file_named(&it, "termute.bash");
         assert!(
             rc.contains("PROMPT_COMMAND") && rc.contains("133;A"),
             "the marks ride on bash's prompt hook, got {rc}"

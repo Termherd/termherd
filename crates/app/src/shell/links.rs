@@ -1,4 +1,4 @@
-//! `termherd://` links: the inbox watch, and the drain that turns each link
+//! `termute://` links: the inbox watch, and the drain that turns each link
 //! into a `core` event. A link is untrusted input, so it only reaches `core`
 //! once `deeplink::parse` has read it whole.
 
@@ -7,8 +7,8 @@ use std::time::Duration;
 
 use iced::Task;
 use iced::futures::{SinkExt, Stream, StreamExt};
-use termherd_core::Event;
-use termherd_core::deeplink::{self, LinkRequest};
+use termute_core::Event;
+use termute_core::deeplink::{self, LinkRequest};
 
 use super::{Message, Shell};
 use crate::link_inbox;
@@ -29,7 +29,7 @@ impl Shell {
                     Some(self.perform(effects))
                 }
                 Err(error) => {
-                    tracing::warn!(%error, ?url, "termherd link refused");
+                    tracing::warn!(%error, ?url, "termute link refused");
                     None
                 }
             })
@@ -88,7 +88,7 @@ pub(super) fn inbox_watch_stream(dir: &PathBuf) -> impl Stream<Item = Message> +
             let watch = std::fs::create_dir_all(&dir)
                 .map_err(|error| error.to_string())
                 .and_then(|()| {
-                    termherd_scan::watch_changes(dir, INBOX_DEBOUNCE, move || {
+                    termute_scan::watch_changes(dir, INBOX_DEBOUNCE, move || {
                         let _ = tx.unbounded_send(());
                     })
                     .map_err(|error| error.to_string())

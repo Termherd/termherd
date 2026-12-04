@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use iced::futures::channel::mpsc::UnboundedReceiver;
 use iced::futures::{SinkExt, Stream, StreamExt};
-use termherd_pty::PtyEvent;
+use termute_pty::PtyEvent;
 
 use super::Message;
 
@@ -17,7 +17,7 @@ use super::Message;
 const WATCH_DEBOUNCE: Duration = Duration::from_millis(500);
 
 /// How often the sidebar rescans unasked. The fs watch can go silent (FSEvents
-/// has been seen delivering nothing to processes under TermHerd.app), and
+/// has been seen delivering nothing to processes under Termute.app), and
 /// without this the sidebar would then stay stale until the next start.
 pub(super) const RESCAN_INTERVAL: Duration = Duration::from_secs(10);
 
@@ -124,7 +124,7 @@ pub(super) fn watch_stream(root: &PathBuf) -> impl Stream<Item = Message> + use<
         4,
         |mut output: iced::futures::channel::mpsc::Sender<Message>| async move {
             let (tx, mut rx) = iced::futures::channel::mpsc::unbounded::<()>();
-            match termherd_scan::watch_changes(root, WATCH_DEBOUNCE, move || {
+            match termute_scan::watch_changes(root, WATCH_DEBOUNCE, move || {
                 let _ = tx.unbounded_send(());
             }) {
                 Ok(handle) => {
@@ -153,7 +153,7 @@ pub(super) fn rescan_tick_stream(interval: &Duration) -> impl Stream<Item = Mess
         move |mut output: iced::futures::channel::mpsc::Sender<Message>| async move {
             let (tx, mut rx) = iced::futures::channel::mpsc::unbounded::<()>();
             let ticker = std::thread::Builder::new()
-                .name("termherd-rescan-tick".into())
+                .name("termute-rescan-tick".into())
                 .spawn(move || {
                     loop {
                         std::thread::sleep(interval);

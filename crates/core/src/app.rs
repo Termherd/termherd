@@ -73,11 +73,11 @@ pub struct App {
     /// map and the id source. See [`Sessions`].
     pub sessions: Sessions,
     /// User overlay (star / archive / title) per Claude session id
-    /// (`F-session-metadata`); persisted to `~/.termherd`.
+    /// (`F-session-metadata`); persisted to `~/.termute`.
     pub metadata: HashMap<String, SessionMeta>,
     /// User overlay (star, and whether the repo was added by hand) per real
     /// project path (`F-favorites` / `F-repo-add`, repo-level); shares
-    /// `~/.termherd/metadata.json` with [`Self::metadata`].
+    /// `~/.termute/metadata.json` with [`Self::metadata`].
     pub repos: HashMap<String, RepoMeta>,
     /// Terminal font sizing: the configured base plus zoom steps. Private —
     /// the effective size is read through [`Self::font_size`]. See `FontState`.
@@ -418,7 +418,7 @@ mod tests {
             },
             Event::SetTabColor {
                 index: 0,
-                color: termherd_claude::color::ClaudeColor::Red,
+                color: termute_claude::color::ClaudeColor::Red,
             },
         ];
         for event in effect_free {

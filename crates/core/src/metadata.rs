@@ -1,5 +1,5 @@
 //! User metadata — a thin overlay on the read-only Claude sessions under
-//! `~/.claude`. We never write there; this lives in `~/.termherd`. Two keyings
+//! `~/.claude`. We never write there; this lives in `~/.termute`. Two keyings
 //! share one file: [`SessionMeta`] per Claude session id (`F-session-metadata`)
 //! and [`RepoMeta`] per real project path (`F-favorites`, repo-level). Pure
 //! data; the persistence adapter in `app` serialises the whole [`Overlay`].
@@ -55,7 +55,7 @@ impl RepoMeta {
     }
 }
 
-/// The whole user overlay: both keyings that share `~/.termherd/metadata.json`.
+/// The whole user overlay: both keyings that share `~/.termute/metadata.json`.
 /// Carried as one unit through [`crate::Event::MetadataLoaded`] and
 /// [`crate::Effect::SaveMetadata`] so a save always writes the complete file —
 /// there is no partial write that could drop one map.

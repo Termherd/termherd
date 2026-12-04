@@ -1,12 +1,12 @@
 # The stdio server
 
-`termherd-mcp` is a separate, small binary that exposes TermHerd's
+`termute-mcp` is a separate, small binary that exposes Termute's
 **configuration** — so you can ask "what can I configure here?", or "switch me
-to a light theme", from *any* Claude session, whether or not TermHerd is
+to a light theme", from *any* Claude session, whether or not Termute is
 running.
 
 It speaks JSON-RPC over stdio and is stateless: it reads and writes
-`~/.termherd/settings.json`, nothing else. A session TermHerd launched does not
+`~/.termute/settings.json`, nothing else. A session Termute launched does not
 need it — [the live bridge](./live-bridge.md#settings) carries the same two
 tools over the same catalogue. Register this one for a session started
 elsewhere.
@@ -14,7 +14,7 @@ elsewhere.
 ## Registering it
 
 ```bash
-cargo build -p termherd-mcp        # lands in target/
+cargo build -p termute-mcp        # lands in target/
 ```
 
 Add it to your `mcpServers` config, pointing `command` at the built binary:
@@ -22,7 +22,7 @@ Add it to your `mcpServers` config, pointing `command` at the built binary:
 ```json
 {
   "mcpServers": {
-    "termherd": { "command": "/path/to/termherd-mcp" }
+    "termute": { "command": "/path/to/termute-mcp" }
   }
 }
 ```
@@ -48,7 +48,7 @@ Both speak the option **id** — a stable, dotted name:
 | `terminal.colors.palette` | array | yes | the 16 ANSI colours — normal 0–7, bright 8–15 |
 
 `shell.program` and `shell.args` are **read-only** over MCP: their value is
-what TermHerd executes for every shell session at the next launch, and an
+what Termute executes for every shell session at the next launch, and an
 agent must not get to choose that unattended. `list_options` and the schema
 carry the `writable` flag per id, so a model can tell before it tries.
 
@@ -74,10 +74,10 @@ its own reach is not a setting.
 
 | URI | Holds |
 | --- | --- |
-| `termherd://options/schema` | the schema of the configurable options |
-| `termherd://keys/schema` | the bindable actions, with their default **and** current chords |
+| `termute://options/schema` | the schema of the configurable options |
+| `termute://keys/schema` | the bindable actions, with their default **and** current chords |
 
-`termherd://keys/schema` is generated from the same in-code action table the
+`termute://keys/schema` is generated from the same in-code action table the
 keymap itself uses, so it cannot drift from the binary you are running. It is
 the machine-readable form of
 [Keyboard shortcuts](../reference/keyboard.md), and the catalogue the live
@@ -89,10 +89,10 @@ platform the server runs on.
 
 It does not reach the running app: no sessions, no tabs, no terminals, no
 keyboard. That is the [live bridge](./live-bridge.md), which reaches a session
-TermHerd launched, or a client [attached from outside](./attach.md).
+Termute launched, or a client [attached from outside](./attach.md).
 
 It is also **not** `F-mcp-ide-bridge` — a deferred, unbuilt feature that would
-run the other way round, with TermHerd as an MCP *client* of Claude's IDE
+run the other way round, with Termute as an MCP *client* of Claude's IDE
 bridge. `docs/ARCHITECTURE.md` §7 sketches that bridge, and §15 lists it as a
 row of its own, apart from the `mcp` crate: the crate holds the server
 described here and the option catalogue both servers share.

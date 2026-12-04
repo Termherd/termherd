@@ -15,7 +15,7 @@ const DEFAULT_FILTER: &str = "info,\
     iced_winit=warn,iced_wgpu=warn,wgpu_core=warn,wgpu_hal=warn,\
     naga=warn,cosmic_text=warn,winit=warn";
 
-/// Diagnostics go to **stderr**, never stdout. `termherd mcp-config` writes its
+/// Diagnostics go to **stderr**, never stdout. `termute mcp-config` writes its
 /// `mcpServers` snippet to stdout and the book tells you to redirect it into a
 /// config file; a warn line landing in that pipe would corrupt the JSON the
 /// user is capturing. Nothing this binary prints is protocol traffic, so the

@@ -10,7 +10,7 @@ use alacritty_terminal::grid::Dimensions;
 use alacritty_terminal::term::TermMode;
 use alacritty_terminal::term::cell::{Flags, Hyperlink};
 use alacritty_terminal::vte::ansi::{Color, CursorShape, NamedColor};
-use termherd_core::{MouseReporting, PointerEvent, SelectOp, SelectSide, pointer_select};
+use termute_core::{MouseReporting, PointerEvent, SelectOp, SelectSide, pointer_select};
 
 use crate::mode::{CursorKeys, cursor_keys, mouse_reporting};
 
@@ -850,7 +850,7 @@ mod tests {
     #[test]
     fn a_pointer_press_and_drag_select_the_text_between_them() {
         use alacritty_terminal::event::VoidListener;
-        use termherd_core::PointerKind;
+        use termute_core::PointerKind;
         let mut term = Term::new(Config::default(), &TermSize::new(10, 3), VoidListener);
         let mut parser: Processor = Processor::new();
         parser.advance(&mut term, b"hello wide\r\nworld");
@@ -904,7 +904,7 @@ mod tests {
     #[test]
     fn a_pointer_click_clears_the_selection() {
         use alacritty_terminal::event::VoidListener;
-        use termherd_core::PointerKind;
+        use termute_core::PointerKind;
         let mut term = Term::new(Config::default(), &TermSize::new(10, 3), VoidListener);
         let mut parser: Processor = Processor::new();
         parser.advance(&mut term, b"hello");
@@ -925,7 +925,7 @@ mod tests {
     fn a_pointer_over_a_scrolled_viewport_selects_the_text_under_the_row() {
         use alacritty_terminal::event::VoidListener;
         use alacritty_terminal::grid::Scroll;
-        use termherd_core::PointerKind;
+        use termute_core::PointerKind;
         let mut term = Term::new(Config::default(), &TermSize::new(10, 3), VoidListener);
         let mut parser: Processor = Processor::new();
         // Six rows into a three-row screen: three lines of scrollback.

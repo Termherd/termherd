@@ -1,6 +1,6 @@
 # Architecture at a glance
 
-TermHerd is a replatform of an Electron session manager, and the rewrite is
+Termute is a replatform of an Electron session manager, and the rewrite is
 scoped by the defects it must fix **by construction** — a god object, races,
 silent catches, and an untestable design. Everything below is downstream of
 that.
@@ -33,7 +33,7 @@ adapter.
 | `private-fs` | owner-only files and directories (`0600` / `0700`) | nothing |
 
 The live MCP bridge is not a crate: it lives in `app`, as a bridge *into* the
-shell. The IDE bridge — TermHerd as an MCP *client* of Claude's own — is
+shell. The IDE bridge — Termute as an MCP *client* of Claude's own — is
 deferred and unbuilt.
 
 When adding code the question is *which crate does this belong in?* If the

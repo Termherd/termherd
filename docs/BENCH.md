@@ -11,15 +11,15 @@ Needs Docker with a Linux engine, Bash (Git Bash on Windows), about 5 GB of
 disk per image and network for the build.
 
 ```bash
-just bench-build termherd     # ./bench/build-all.sh termherd
-just bench termherd 3         # ./bench/run-all.sh 3 termherd
+just bench-build termute     # ./bench/build-all.sh termute
+just bench termute 3         # ./bench/run-all.sh 3 termute
 ```
 
-The image builds termherd at the `REF` pinned in
-`bench/adapters/termherd.Dockerfile`. Another pushed ref:
+The image builds termute at the `REF` pinned in
+`bench/adapters/termute.Dockerfile`. Another pushed ref:
 
 ```bash
-BENCH_BUILD_ARGS="--build-arg REF=<commit>" ./bench/build-all.sh termherd
+BENCH_BUILD_ARGS="--build-arg REF=<commit>" ./bench/build-all.sh termute
 ```
 
 Results go to `bench/results/<tool>-rep<n>/` (gitignored): `metrics.txt`
@@ -56,7 +56,7 @@ still parsing what it queued.
 
 ## Reading the numbers
 
-- Docker has no GPU. termherd renders with Mesa lavapipe, so CPU includes
+- Docker has no GPU. termute renders with Mesa lavapipe, so CPU includes
   rendering, and about 70 MiB of the app's memory is that renderer.
 - Compare `app_only_pss_mb`. RSS counts shared pages per process; `cg_mem_mb`
   (what `docker stats` shows) is not a superset of it and does not compare.
@@ -68,7 +68,7 @@ still parsing what it queued.
 Measures S1 and an idle window with no session (S0) on the host:
 
 ```powershell
-.\bench\native\windows.ps1 -Exe C:\path\to\termherd.exe -Reps 3
+.\bench\native\windows.ps1 -Exe C:\path\to\termute.exe -Reps 3
 ```
 
 It runs beside your own instance with a private home and TMP, which needs a
@@ -76,7 +76,7 @@ build whose lock follows `TMP` (PR #413); an older build exits with code 2.
 It reports the working set (resident) and private bytes (committed); neither
 is a PSS.
 
-Not tooled: S2 to S5 natively (termherd ignores posted input, and real input
+Not tooled: S2 to S5 natively (termute ignores posted input, and real input
 would take over yours), and macOS (would use a private `TMPDIR` and `HOME`,
 then `ps` or `vmmap`).
 
@@ -85,7 +85,7 @@ then `ps` or `vmmap`).
 Two files in one folder, named after the tool: `<tool>.Dockerfile` (image
 `thbench-<tool>`, everything pinned, writes `/bench-ref`) and `tool-<tool>.sh`
 (the hooks listed at the top of `bench/lib.sh`). See
-`bench/adapters/tool-termherd.sh`. Keep adapters for other tools outside this
+`bench/adapters/tool-termute.sh`. Keep adapters for other tools outside this
 repository and list their folder in `BENCH_ADAPTERS`.
 
 GUI adapters click at fixed coordinates: if the window or sidebar layout

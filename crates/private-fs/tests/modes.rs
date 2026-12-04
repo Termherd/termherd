@@ -5,7 +5,7 @@
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
-use termherd_private_fs::{ensure_dir, is_private, write_file};
+use termute_private_fs::{ensure_dir, is_private, write_file};
 
 fn mode(path: &Path) -> std::io::Result<u32> {
     Ok(std::fs::metadata(path)?.permissions().mode() & 0o777)
@@ -56,7 +56,7 @@ fn an_entry_that_cannot_be_removed_is_refused_not_written_through() {
     let tmp = tempfile::tempdir().expect("tempdir");
     let dir = tmp.path().join("locked");
     std::fs::create_dir(&dir).expect("the directory");
-    let planted = dir.join("termherd-mcp-85.json");
+    let planted = dir.join("termute-mcp-85.json");
     std::fs::write(&planted, "planted").expect("plant the file");
     std::fs::set_permissions(&planted, std::fs::Permissions::from_mode(0o666))
         .expect("open it to everyone");

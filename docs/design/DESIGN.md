@@ -1,6 +1,6 @@
-# termherd design system
+# termute design system
 
-termherd's chrome is drawn by iced, not CSS. Most of its look comes from the
+termute's chrome is drawn by iced, not CSS. Most of its look comes from the
 iced theme the user picks. Its own design choices are the few values the view
 hardcodes on top of that palette. This page records those values and the
 reason for each, so a change to the interface can be judged against them.

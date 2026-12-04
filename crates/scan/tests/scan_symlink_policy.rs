@@ -15,8 +15,8 @@ use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::Path;
 
-use termherd_core::ports::ProjectScanner;
-use termherd_scan::FsScanner;
+use termute_core::ports::ProjectScanner;
+use termute_scan::FsScanner;
 
 fn transcript(cwd: &str, prompt: &str) -> String {
     format!("{{\"type\":\"user\",\"cwd\":\"{cwd}\",\"message\":\"{prompt}\"}}\n")

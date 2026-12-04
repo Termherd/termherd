@@ -11,11 +11,11 @@ use std::collections::HashSet;
 use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use termherd_core::Provider;
-use termherd_core::ports::ProjectScanner;
-use termherd_scan::FsScanner;
+use termute_core::Provider;
+use termute_core::ports::ProjectScanner;
+use termute_scan::FsScanner;
 
-fn scan(root: &Path, now: SystemTime) -> Vec<termherd_core::SessionRecord> {
+fn scan(root: &Path, now: SystemTime) -> Vec<termute_core::SessionRecord> {
     fixture::write(root, now).expect("write the fixture");
     FsScanner::new(root.join("claude").join("projects"))
         .with_antigravity_dir(root.join("antigravity"))

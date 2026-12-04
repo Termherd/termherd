@@ -1,4 +1,4 @@
-//! The inbox a second launch drops a `termherd://` link into, for the
+//! The inbox a second launch drops a `termute://` link into, for the
 //! instance that holds the lock to pick up. A cold start reads it the same
 //! way, so a link takes one path whichever process received it.
 
@@ -11,7 +11,7 @@ use tracing::warn;
 
 use crate::paths::DataDir;
 
-/// A link longer than this is not one termherd wrote: it is dropped unread.
+/// A link longer than this is not one termute wrote: it is dropped unread.
 const MAX_LINK_BYTES: u64 = 16 * 1024;
 
 const ENTRY: &str = ".url";
@@ -100,7 +100,7 @@ fn read_link(path: &Path) -> io::Result<String> {
 pub fn url_argument(args: impl IntoIterator<Item = String>) -> Option<String> {
     args.into_iter()
         .skip(1)
-        .find(|arg| termherd_core::deeplink::is_link(arg))
+        .find(|arg| termute_core::deeplink::is_link(arg))
 }
 
 #[cfg(test)]
@@ -116,9 +116,9 @@ mod tests {
     #[test]
     fn a_deposited_link_is_drained_once() {
         let (_root, dir) = inbox();
-        deposit(&dir, "termherd://open?repo=/r").expect("deposit");
+        deposit(&dir, "termute://open?repo=/r").expect("deposit");
 
-        assert_eq!(drain(&dir), ["termherd://open?repo=/r"]);
+        assert_eq!(drain(&dir), ["termute://open?repo=/r"]);
         assert!(drain(&dir).is_empty(), "a drained link is gone");
     }
 
@@ -126,15 +126,15 @@ mod tests {
     fn links_drain_in_the_order_they_arrived() {
         let (_root, dir) = inbox();
         for repo in ["/a", "/b", "/c"] {
-            deposit(&dir, &format!("termherd://open?repo={repo}")).expect("deposit");
+            deposit(&dir, &format!("termute://open?repo={repo}")).expect("deposit");
         }
 
         assert_eq!(
             drain(&dir),
             [
-                "termherd://open?repo=/a",
-                "termherd://open?repo=/b",
-                "termherd://open?repo=/c",
+                "termute://open?repo=/a",
+                "termute://open?repo=/b",
+                "termute://open?repo=/c",
             ]
         );
     }
@@ -144,10 +144,10 @@ mod tests {
         let (_root, dir) = inbox();
         std::fs::create_dir_all(&dir).expect("mkdir");
         let in_flight = dir.join("00000000000000000001-1-0.url.tmp");
-        std::fs::write(&in_flight, "termherd://open?repo=/r").expect("write");
-        deposit(&dir, "termherd://open?repo=/done").expect("deposit");
+        std::fs::write(&in_flight, "termute://open?repo=/r").expect("write");
+        deposit(&dir, "termute://open?repo=/done").expect("deposit");
 
-        assert_eq!(drain(&dir), ["termherd://open?repo=/done"]);
+        assert_eq!(drain(&dir), ["termute://open?repo=/done"]);
         assert!(in_flight.exists(), "the writer still owns it");
     }
 
@@ -171,12 +171,12 @@ mod tests {
     #[test]
     fn two_links_deposited_in_the_same_instant_both_arrive_in_order() {
         let (_root, dir) = inbox();
-        deposit_at(&dir, "termherd://open?repo=/a", 7).expect("deposit");
-        deposit_at(&dir, "termherd://open?repo=/b", 7).expect("deposit");
+        deposit_at(&dir, "termute://open?repo=/a", 7).expect("deposit");
+        deposit_at(&dir, "termute://open?repo=/b", 7).expect("deposit");
 
         assert_eq!(
             drain(&dir),
-            ["termherd://open?repo=/a", "termherd://open?repo=/b"]
+            ["termute://open?repo=/a", "termute://open?repo=/b"]
         );
     }
 
@@ -195,7 +195,7 @@ mod tests {
     #[test]
     fn a_deposit_creates_the_inbox() {
         let (_root, dir) = inbox();
-        let entry = deposit(&dir, "termherd://open?repo=/r").expect("deposit");
+        let entry = deposit(&dir, "termute://open?repo=/r").expect("deposit");
         assert!(entry.starts_with(&dir));
     }
 
@@ -203,23 +203,23 @@ mod tests {
     fn the_os_hands_the_link_as_a_command_line_argument() {
         let args = |list: &[&str]| list.iter().map(|arg| (*arg).to_owned()).collect::<Vec<_>>();
 
-        assert_eq!(url_argument(args(&["termherd"])), None);
+        assert_eq!(url_argument(args(&["termute"])), None);
         assert_eq!(
-            url_argument(args(&["termherd", "termherd://open?repo=/r"])),
-            Some("termherd://open?repo=/r".to_owned())
+            url_argument(args(&["termute", "termute://open?repo=/r"])),
+            Some("termute://open?repo=/r".to_owned())
         );
         assert_eq!(
-            url_argument(args(&["termherd", "TERMHERD://open?repo=/r"])),
-            Some("TERMHERD://open?repo=/r".to_owned()),
+            url_argument(args(&["termute", "TERMUTE://open?repo=/r"])),
+            Some("TERMUTE://open?repo=/r".to_owned()),
             "the scheme is case-insensitive"
         );
         assert_eq!(
-            url_argument(args(&["termherd", "--verbose"])),
+            url_argument(args(&["termute", "--verbose"])),
             None,
             "anything else on the line is not a link"
         );
         assert_eq!(
-            url_argument(args(&["termherd://open?repo=/r"])),
+            url_argument(args(&["termute://open?repo=/r"])),
             None,
             "the first argument is the program, never a link"
         );

@@ -6,7 +6,7 @@
 //! keymap actions, and MCP tools stay in lockstep as Codex and Antigravity
 //! slices land.
 
-/// An agent CLI that TermHerd can host inside a terminal pane.
+/// An agent CLI that Termute can host inside a terminal pane.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Provider {
     Claude,
@@ -28,7 +28,7 @@ pub enum ActivitySupport {
 pub enum RenameSupport {
     /// Typed `/rename` slash command inside the PTY, behind confirmation.
     SlashCommand,
-    /// Local TermHerd tab title only (never mutates provider-owned files).
+    /// Local Termute tab title only (never mutates provider-owned files).
     LocalTabOnly,
 }
 
@@ -59,12 +59,12 @@ pub struct ProviderCapabilities {
     pub send_to_desktop: bool,
     /// Has a discoverable transcript file on disk (`reveal-transcript`).
     pub reveal_transcript: bool,
-    /// Accepts TermHerd's loopback MCP server configuration at launch.
+    /// Accepts Termute's loopback MCP server configuration at launch.
     pub mcp_bridge_injection: bool,
 }
 
 impl Provider {
-    /// Every provider compiled into TermHerd, in display order.
+    /// Every provider compiled into Termute, in display order.
     pub const ALL: [Self; 3] = [Self::Claude, Self::Codex, Self::Antigravity];
 
     /// Stable lowercase identifier used in snapshots, layout persistence, and

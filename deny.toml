@@ -28,7 +28,7 @@ ignore = [
     # `display-info` (monitor geometry for the off-screen window guard).
     { id = "RUSTSEC-2025-0057", reason = "unmaintained, transitive via display-info" },
     # `chrono` is unmaintained (no vulnerability). rmcp depends on it outright
-    # and turns on schemars' `chrono04` feature, so no termherd feature drops
+    # and turns on schemars' `chrono04` feature, so no termute feature drops
     # it; drops out whenever rmcp moves off it.
     { id = "RUSTSEC-2026-0543", reason = "unmaintained, transitive via rmcp and schemars" },
     # `ttf-parser` is unmaintained (no vulnerability), reached only
@@ -41,7 +41,7 @@ ignore = [
     # scaffolding that never parses untrusted XML: `wayland-scanner` (^0.39)
     # and `xcb` (^0.30) generate Rust from *build-time* protocol definitions,
     # and `tauri-winrt-notification` (~0.37) builds Windows toast XML from
-    # termherd's own notification strings. No network/attacker-controlled input
+    # termute's own notification strings. No network/attacker-controlled input
     # reaches any of them, so the DoS is not exploitable here. No fix available:
     # the latest `xcb`/`wayland-scanner`/`tauri-winrt-notification` still pin
     # quick-xml < 0.41. TODO: drop these once the parents reach quick-xml >=0.41.

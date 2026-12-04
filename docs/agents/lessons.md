@@ -10,9 +10,9 @@ story here, never both in full.
 **No global mutable state.** No `static mut`, no `lazy_static`, no
 require-time singletons. Construct dependencies in `main()` and inject.
 The environment counts: a store reading `$HOME` let 28 tests rewrite the
-user's `~/.termherd` on each `cargo test` (#407). `paths::DataDir::user()`
+user's `~/.termute` on each `cargo test` (#407). `paths::DataDir::user()`
 and `paths::ClaudeDir::user()` are `main()`'s alone (the second since #432).
-The guard `no_test_writes_the_data_dir_of_the_home_it_runs_in` (`.termherd` and
+The guard `no_test_writes_the_data_dir_of_the_home_it_runs_in` (`.termute` and
 `.claude`) covers the app's unit tests only, not `crates/app/tests/` or
 other crates.
 
@@ -157,10 +157,10 @@ teardown as well, for the clean exit; never let it be the only one.
 
 `tracing` initialises to stdout by default, which is invisible in a GUI and
 fatal the day the binary grows a subcommand whose output is meant to be piped:
-`termherd mcp-config > .mcp.json` would capture a warn line in the middle of
+`termute mcp-config > .mcp.json` would capture a warn line in the middle of
 the JSON. The app installs a stderr writer; `2>&1` recovers the old behaviour
 when reading logs. A release build on Windows writes to
-`~/.termherd/termherd.log` instead (#405), so there `2>&1` recovers nothing:
+`~/.termute/termute.log` instead (#405), so there `2>&1` recovers nothing:
 read the file.
 
 ## A guard is unreachable or tested
@@ -315,13 +315,13 @@ for a sweep must not change what the sweep then asserts on.
 ## Claude Code's bytes drift
 
 **Claude Code's screen is matched on bytes, and its bytes drift.** Three
-shapes termherd read off Claude's terminal broke in one day, each passing
+shapes termute read off Claude's terminal broke in one day, each passing
 tests built on what we assumed Claude draws: the `◐` / `◑` busy glyphs of
 Claude Code 2.1 (#371), a no-break space after the `❯` prompt marker, and
 the session name written into the rule above the prompt (#374). A
 screenshot cannot show the no-break space. Build the fixture from a capture
 of the live pane instead: `⌘⇧S` writes the visible text to
-`~/.termherd/captures/`, and `xxd` on that row shows the bytes.
+`~/.termute/captures/`, and `xxd` on that row shows the bytes.
 Its **input** is read on bytes too, and not as a shell reads it: `\n` is
 Ctrl+J, a line break in the prompt, and only `\r` is Enter. A burst of
 about 64 bytes or more is taken as a paste, inside which even `\r` is a
@@ -400,7 +400,7 @@ it. Once a commit carrying it is pushed, only the squash dialog can drop it.
 Issue #405 asked for `#![cfg_attr(not(debug_assertions), windows_subsystem =
 "windows")]`, the textbook cure for a console window opening beside a Rust GUI
 on Windows. It was built and run, then dropped: the console went, and
-`termherd mcp-config > .mcp.json` in PowerShell then wrote a **0-byte file**
+`termute mcp-config > .mcp.json` in PowerShell then wrote a **0-byte file**
 with no error, because PowerShell does not redirect a GUI application's
 output. `cmd` redirects, pipes and `Start-Process -RedirectStandardOutput`
 all still worked, so a check through any of them would have passed. Typed bare,

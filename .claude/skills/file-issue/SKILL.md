@@ -1,6 +1,6 @@
 ---
 name: file-issue
-description: File a termherd GitHub issue completely — English body, native issue type, area labels, and the board fields Horizon, Effort and Class or Severity — then check it took with just board-check. Use when asked to open, file or report an issue or bug for termherd, or when a session finds a defect worth tracking.
+description: File a termute GitHub issue completely — English body, native issue type, area labels, and the board fields Horizon, Effort and Class or Severity — then check it took with just board-check. Use when asked to open, file or report an issue or bug for termute, or when a session finds a defect worth tracking.
 ---
 
 # File an issue

@@ -1,5 +1,5 @@
 [package]
-name = "termherd-app"
+name = "termute-app"
 version = "0.1.0-prerelease.6"
 edition.workspace = true
 rust-version.workspace = true
@@ -9,7 +9,7 @@ repository.workspace = true
 publish.workspace = true
 
 [[bin]]
-name = "termherd"
+name = "termute"
 path = "src/main.rs"
 
 # The workspace is publish = false (crates.io), but the binary IS shipped
@@ -26,16 +26,16 @@ include = ["../../THIRD_PARTY_NOTICES.md"]
 # `.github/workflows/package.yml`. Signing/notarization is deferred (no certs,
 # OQ5); unsigned bundles still install with the usual first-launch prompt.
 [package.metadata.packager]
-product-name = "TermHerd"
-identifier = "dev.termherd"
+product-name = "Termute"
+identifier = "dev.termute"
 category = "DeveloperTool"
 description = "Terminal workspace for Claude Code sessions"
 long-description = """
-TermHerd is a native, keyboard-driven terminal workspace for managing Claude \
+Termute is a native, keyboard-driven terminal workspace for managing Claude \
 Code sessions — browse, launch, arrange in tabs and splits, monitor status, \
 and search, on macOS, Windows and Linux."""
 homepage = "https://github.com/Termute/termute"
-authors = ["TermHerd contributors"]
+authors = ["Termute contributors"]
 license-file = "../../LICENSE"
 # The licences of the embedded colour schemes travel with the bundle.
 resources = ["../../THIRD_PARTY_NOTICES.md"]
@@ -49,11 +49,11 @@ icons = [
     "icons/512x512.png",
 ]
 
-# Register `termherd://` with the OS: `CFBundleURLTypes` in the `.app`, an
+# Register `termute://` with the OS: `CFBundleURLTypes` in the `.app`, an
 # `x-scheme-handler` MIME type in the `.deb`, a URL protocol key in the NSIS
 # installer. The AppImage registers nothing: it installs nothing.
 [[package.metadata.packager.deep-link-protocols]]
-schemes = ["termherd"]
+schemes = ["termute"]
 
 [package.metadata.packager.macos]
 minimum-system-version = "10.15"
@@ -63,12 +63,12 @@ minimum-system-version = "10.15"
 depends = ["libc6", "libxkbcommon0"]
 
 [dependencies]
-termherd-core = { path = "../core" }
-termherd-claude = { path = "../claude" }
-termherd-scan = { path = "../scan" }
-termherd-pty = { path = "../pty" }
-termherd-mcp = { path = "../mcp" }
-termherd-private-fs = { path = "../private-fs" }
+termute-core = { path = "../core" }
+termute-claude = { path = "../claude" }
+termute-scan = { path = "../scan" }
+termute-pty = { path = "../pty" }
+termute-mcp = { path = "../mcp" }
+termute-private-fs = { path = "../private-fs" }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
 single-instance = "0.3"
@@ -151,7 +151,7 @@ proptest = "1"
 # AppKit menu surgery to route Cmd+Q through the iced runtime instead of
 # AppKit's `terminate:`, to replay Character Viewer text winit drops as an
 # input-method commit, and to answer the `GetURL` Apple Event a
-# `termherd://` link arrives as. Pinned to the exact objc2 versions winit 0.30 already
+# `termute://` link arrives as. Pinned to the exact objc2 versions winit 0.30 already
 # builds, so this adds no duplicate native crates to the tree.
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.5.2"
@@ -184,7 +184,7 @@ mac-notification-sys = "0.6"
 [target.'cfg(not(target_os = "linux"))'.dependencies]
 display-info = "0.5.9"
 
-# Embed `icons/icon.ico` into termherd.exe so the executable and its shortcuts
+# Embed `icons/icon.ico` into termute.exe so the executable and its shortcuts
 # carry the app icon on Windows. Host-gated: only pulled in (and only run) when
 # building on Windows, matching the `#[cfg(windows)]` guard in build.rs.
 [target.'cfg(windows)'.build-dependencies]

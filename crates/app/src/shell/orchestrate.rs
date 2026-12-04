@@ -4,7 +4,7 @@
 //! place, mirroring how [`launch`](super::launch) owns the spawn-and-focus flow.
 //!
 //! Every action is a thin wrapper over an existing core
-//! [`Event`](termherd_core::Event): the shell owns `core::App` *and* the one
+//! [`Event`](termute_core::Event): the shell owns `core::App` *and* the one
 //! effect executor, so it can resolve the stable handle, apply the event, and
 //! perform the effects — the read-only `respond` cannot, since it holds only a
 //! `&App`.
@@ -12,8 +12,8 @@
 use std::num::NonZeroU64;
 
 use iced::Task;
-use termherd_core::workspace::{SessionId, SplitDir};
-use termherd_core::{
+use termute_core::workspace::{SessionId, SplitDir};
+use termute_core::{
     ClaudeCommand, ClickCount, Event, Launch, Placement, PointerEvent, PointerKind, PointerRoute,
     SessionKind,
 };
@@ -89,7 +89,7 @@ impl Shell {
     /// sidebar uses — and a path that does not exist is rejected before
     /// anything applies, since its launch buttons could not work.
     fn act_declare_repo(&mut self, path: &str) -> (ActionOutcome, Task<Message>) {
-        let Some(key) = termherd_scan::normalize_repo_path(std::path::Path::new(path)) else {
+        let Some(key) = termute_scan::normalize_repo_path(std::path::Path::new(path)) else {
             return (
                 ActionOutcome::rejected(format!("no such directory: {path}")),
                 Task::none(),
@@ -113,8 +113,8 @@ impl Shell {
     /// was declared is filed under its main checkout, and forgetting the raw
     /// path would remove nothing while reporting success.
     fn act_forget_repo(&mut self, path: &str) -> (ActionOutcome, Task<Message>) {
-        let key = termherd_scan::normalize_repo_path(std::path::Path::new(path)).map_or_else(
-            || termherd_scan::sidebar_key(path),
+        let key = termute_scan::normalize_repo_path(std::path::Path::new(path)).map_or_else(
+            || termute_scan::sidebar_key(path),
             |p| p.display().to_string(),
         );
         let task = self.forget_repo_key(&key, RepoGesture::Mcp);
@@ -368,7 +368,7 @@ impl Shell {
     /// `CloseFocusedPane` — reads the focus rather than the handle. A silent
     /// no-op here would split or **kill the wrong pane** while reporting
     /// success, so the target is checked before anything applies.
-    fn retarget(&mut self, pane: Option<u64>) -> Result<Vec<termherd_core::Effect>, ActionOutcome> {
+    fn retarget(&mut self, pane: Option<u64>) -> Result<Vec<termute_core::Effect>, ActionOutcome> {
         let Some(handle) = pane else {
             return Ok(Vec::new());
         };

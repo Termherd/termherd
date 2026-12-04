@@ -11,8 +11,8 @@ use crate::snapshot::{
     tail_lines,
 };
 use std::collections::BTreeMap;
-use termherd_claude::color::ClaudeColor;
-use termherd_claude::session_file::SessionFile;
+use termute_claude::color::ClaudeColor;
+use termute_claude::session_file::SessionFile;
 
 use super::*;
 
@@ -255,7 +255,7 @@ mod tests {
         TerminalScope,
     };
     use crate::workspace::SplitDir;
-    use termherd_claude::session_file::SessionFile;
+    use termute_claude::session_file::SessionFile;
 
     /// A filter for exactly the sections named, otherwise light (no terminal
     /// text).
@@ -911,11 +911,8 @@ mod tests {
 
     #[test]
     fn the_cached_session_file_names_the_claude_in_front() {
-        let (app, id) = pane_with(
-            Some(job(4399)),
-            Some(session_file(4399, "termherd-b0", "s")),
-        );
-        assert_eq!(app.peer_name(id).as_deref(), Some("termherd-b0"));
+        let (app, id) = pane_with(Some(job(4399)), Some(session_file(4399, "termute-b0", "s")));
+        assert_eq!(app.peer_name(id).as_deref(), Some("termute-b0"));
     }
 
     #[test]
@@ -933,10 +930,7 @@ mod tests {
 
     #[test]
     fn a_reread_that_finds_no_file_forgets_the_name() {
-        let (mut app, id) = pane_with(
-            Some(job(4399)),
-            Some(session_file(4399, "termherd-b0", "s")),
-        );
+        let (mut app, id) = pane_with(Some(job(4399)), Some(session_file(4399, "termute-b0", "s")));
         app.apply(Event::SessionFileRead {
             session: id,
             file: None,
@@ -947,7 +941,7 @@ mod tests {
     #[test]
     fn no_job_in_front_names_nobody_whatever_file_was_read() {
         // No job in front, so there is no pid to prove the file by.
-        let (app, id) = pane_with(None, Some(session_file(4399, "termherd-b0", "s")));
+        let (app, id) = pane_with(None, Some(session_file(4399, "termute-b0", "s")));
         assert_eq!(app.peer_name(id), None);
     }
 
@@ -957,7 +951,7 @@ mod tests {
             pid: 4399,
             started: Some("Thu Oct  8 09:00:00 2026".to_owned()),
         };
-        let (app, id) = pane_with(Some(stale), Some(session_file(4399, "termherd-b0", "s")));
+        let (app, id) = pane_with(Some(stale), Some(session_file(4399, "termute-b0", "s")));
         assert_eq!(app.peer_name(id), None);
     }
 

@@ -36,7 +36,7 @@ done < <(grep -oE -- '(--body-file|--file|-F)[= ]+[^ ]+' <<<"$command" |
 pattern='co-authored-by:.*(claude|anthropic)|generated (with|by) \[?claude'
 if grep -qiE "$pattern" <<<"$text"; then
   echo "Blocked: the message carries an AI attribution (a Co-Authored-By:" \
-    "Claude trailer or a 'Generated with Claude Code' footer). termherd" \
+    "Claude trailer or a 'Generated with Claude Code' footer). termute" \
     "forbids AI signatures; remove it and retry." >&2
   exit 2
 fi

@@ -1,5 +1,5 @@
 //! The JSON wire form of [`WorkspaceSnapshot`] — `core`'s model flattened to
-//! string-typed enums a reader consumes without knowing termherd's internals.
+//! string-typed enums a reader consumes without knowing termute's internals.
 //!
 //! It lives in the `app` adapter, not in `core`: `core` carries no serde
 //! dependency, so the snapshot stays a plain value and the adapter owns its wire
@@ -9,7 +9,7 @@
 use std::collections::BTreeMap;
 
 use serde::Serialize;
-use termherd_core::{ClaudeColor, ClaudeIdentity, SessionKind, SessionStatus, WorkspaceSnapshot};
+use termute_core::{ClaudeColor, ClaudeIdentity, SessionKind, SessionStatus, WorkspaceSnapshot};
 
 /// The on-the-wire snapshot.
 #[derive(Serialize)]
@@ -175,7 +175,7 @@ impl From<&WorkspaceSnapshot> for SnapshotDto {
 }
 
 /// One pane on the wire. Free function — it reads only the pane.
-fn pane_dto(pane: &termherd_core::PaneSnapshot) -> PaneDto {
+fn pane_dto(pane: &termute_core::PaneSnapshot) -> PaneDto {
     PaneDto {
         handle: pane.handle.to_string(),
         kind: kind_str(pane.kind),
@@ -189,7 +189,7 @@ fn pane_dto(pane: &termherd_core::PaneSnapshot) -> PaneDto {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use termherd_core::PaneSnapshot;
+    use termute_core::PaneSnapshot;
 
     fn pane(kind: SessionKind, identity: ClaudeIdentity) -> serde_json::Value {
         coloured_pane(kind, identity, None)
@@ -214,7 +214,7 @@ mod tests {
     #[test]
     fn a_coloured_pane_names_its_colour_as_slash_color_spells_it() {
         let json = coloured_pane(
-            SessionKind::Agent(termherd_core::Provider::Claude),
+            SessionKind::Agent(termute_core::Provider::Claude),
             ClaudeIdentity::default(),
             Some(ClaudeColor::Purple),
         );
@@ -224,7 +224,7 @@ mod tests {
     #[test]
     fn a_claude_pane_carries_pid_peer_name_and_session_id_flat() {
         let json = pane(
-            SessionKind::Agent(termherd_core::Provider::Claude),
+            SessionKind::Agent(termute_core::Provider::Claude),
             ClaudeIdentity {
                 pid: Some(4399),
                 peer_name: Some("proj-35".to_owned()),
@@ -238,7 +238,7 @@ mod tests {
 
     #[test]
     fn an_unknown_identity_is_null_not_missing() {
-        // A reader tells "termherd does not know" from "this termherd predates
+        // A reader tells "termute does not know" from "this termute predates
         // the field" by the key being there.
         let json = pane(SessionKind::Shell, ClaudeIdentity::default());
         for key in ["pid", "peer_name", "session_id", "color"] {

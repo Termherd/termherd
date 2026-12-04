@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="termherd CI gate map: change-filtered gates, the single ci-success required check, and what runs when. Source of truth: docs/CI.md.">
-<title>termherd · CI gate map</title>
+<meta name="description" content="termute CI gate map: change-filtered gates, the single ci-success required check, and what runs when. Source of truth: docs/CI.md.">
+<title>termute · CI gate map</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
@@ -215,7 +215,7 @@
 
 <div class="wrap">
   <header>
-    <div class="eyebrow">termherd · continuous integration</div>
+    <div class="eyebrow">termute · continuous integration</div>
     <h1>The CI gate map</h1>
     <p class="lede">Every push runs only the checks its diff can affect, and they all fan into
       <b>one required status check</b>, <code>ci-success</code>. That single check is what
@@ -401,7 +401,7 @@
   <section>
     <p class="h">Mirror it locally before you push</p>
     <div class="mirror">
-      <div class="bar"><span class="dots"><i></i><i></i><i></i></span> termherd · pre-push checks</div>
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span> termute · pre-push checks</div>
 <pre><span class="c"># the ubuntu merge gate, in seconds</span>
 cargo fmt --all --check
 cargo clippy --workspace --all-targets <span class="k">--</span> -D warnings

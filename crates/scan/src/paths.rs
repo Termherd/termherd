@@ -14,8 +14,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-use termherd_core::ports::PathResolver;
-use termherd_core::{PathRoots, ResolvedPath};
+use termute_core::ports::PathResolver;
+use termute_core::{PathRoots, ResolvedPath};
 
 use crate::repo::repo_root;
 
@@ -143,11 +143,11 @@ fn resolved(path: &Path) -> ResolvedPath {
     ResolvedPath { path, real }
 }
 
-/// The user's home directory, by `termherd_core::locations::home`'s
+/// The user's home directory, by `termute_core::locations::home`'s
 /// precedence. Everything that *decides* anything from it takes the home as an
 /// argument instead — see [`expand_home`] — so tests never read the ambient one.
 pub(crate) fn home_dir() -> Option<PathBuf> {
-    termherd_core::locations::home(&|name| std::env::var_os(name))
+    termute_core::locations::home(&|name| std::env::var_os(name))
 }
 
 /// Expand a leading `~` against `home`, or [`None`] when the candidate does not

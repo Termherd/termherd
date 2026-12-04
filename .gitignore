@@ -25,7 +25,7 @@
 # The single-instance lock, when a run lands it in the working directory
 # instead of the temp dir — which is what an *empty* (not unset) TMPDIR
 # produces, since `std::env::temp_dir()` then yields a relative path.
-dev.termherd.lock
+dev.termute.lock
 
 # cargo-mutants scratch output (mutation testing runs locally / in CI)
 /mutants.out/
@@ -54,5 +54,5 @@ dev.termherd.lock
 # tokenade — legacy per-project embedding model cache (now global)
 .fastembed_cache/
 
-# a second target dir, for building while termherd runs from target/
+# a second target dir, for building while termute runs from target/
 /target-alt/

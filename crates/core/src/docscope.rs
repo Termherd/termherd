@@ -1,6 +1,6 @@
 //! Write-scope for plans & memory documents (`F-plans-memory` editing slice).
 //! This is the security boundary for in-app editing: *which* document paths
-//! termherd may write, and *whether* a save is safe when another writer (a
+//! termute may write, and *whether* a save is safe when another writer (a
 //! live Claude process) may have touched the file.
 //!
 //! Pure and I/O-free so it is exhaustively testable — the app adapter performs
@@ -11,7 +11,7 @@
 use std::path::Path;
 use std::time::SystemTime;
 
-/// Whether `path` is a document termherd is allowed to write, given the user's
+/// Whether `path` is a document termute is allowed to write, given the user's
 /// `claude_home` (`~/.claude`).
 ///
 /// Allowed:
@@ -101,7 +101,7 @@ mod tests {
 
     #[test]
     fn project_claude_md_outside_home_is_writable() {
-        assert!(is_writable(Path::new("/repo/termherd/CLAUDE.md"), &home()));
+        assert!(is_writable(Path::new("/repo/termute/CLAUDE.md"), &home()));
     }
 
     // --- is_writable: deny-list --------------------------------------------

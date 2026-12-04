@@ -4,7 +4,7 @@
 //! cannot disagree about what the application asked for.
 
 use alacritty_terminal::term::TermMode;
-use termherd_core::MouseReporting;
+use termute_core::MouseReporting;
 
 /// The mouse reporting the application negotiated — DECSET 1000 / 1002 / 1003
 /// — or `None` when it reads no mouse. The widest bit wins: an application

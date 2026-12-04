@@ -14,7 +14,7 @@ without a tool per gesture. Two tools over one dispatch, because they answer
 different questions: `press_keys` takes chords in `settings.json` syntax and
 resolves them through the **live** keymap (testing the *binding*, the user's
 overrides included), `run_action` takes the kebab-case names the stdio server
-already publishes at `termherd://keys/schema` and skips the keymap (testing the
+already publishes at `termute://keys/schema` and skips the keymap (testing the
 *behaviour*, surviving a rebind). The design decision that earned its keep: a
 chord goes in as a **synthesised key event** through the real `on_key` ladder
 rather than resolved straight to its `Action` — `escape` and `enter` are

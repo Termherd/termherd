@@ -2,7 +2,7 @@
 //! tree with the launch each pane resumes, and which tab was shown. Pure data;
 //! where it is kept is the shell's.
 
-use termherd_claude::color::ClaudeColor;
+use termute_claude::color::ClaudeColor;
 
 use crate::workspace::{Branch, Pane, SplitDir, Tab};
 

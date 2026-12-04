@@ -1,8 +1,8 @@
-//! Publishing the live bridge, so a client termherd did **not** spawn can reach
+//! Publishing the live bridge, so a client termute did **not** spawn can reach
 //! it.
 //!
 //! Every other rung of the control surface assumes the caller is a Claude
-//! session termherd launched: that is how it holds an endpoint url and a bearer
+//! session termute launched: that is how it holds an endpoint url and a bearer
 //! token at all, both handed to it through a `--mcp-config` file only its own
 //! process tree is given. Nothing about the server refuses an outside client —
 //! [`crate::mcp::Tokens`] accepts any token it minted, whoever presents it. What
@@ -10,7 +10,7 @@
 //!
 //! This module is that discovery, and the consent gate in front of it. A running
 //! instance may publish `{ url, token }` to a private file beside the rest of
-//! its state; `termherd mcp-config` reads that file back and renders the
+//! its state; `termute mcp-config` reads that file back and renders the
 //! `mcpServers` snippet a client registers. The capability is unchanged — the
 //! same tools, reached by a client that was not spawned as a child.
 //!
@@ -27,13 +27,13 @@ use serde::{Deserialize, Serialize};
 
 use crate::paths::DataDir;
 
-/// The file a running instance publishes itself into, under `~/.termherd`. One
+/// The file a running instance publishes itself into, under `~/.termute`. One
 /// instance runs at a time (the single-instance lock), so "which instance?"
 /// needs no field in it.
 const BRIDGE_FILE: &str = "bridge.json";
 
 /// The environment variable that overrides the setting for one launch.
-pub(crate) const ATTACH_ENV: &str = "TERMHERD_MCP_ATTACH";
+pub(crate) const ATTACH_ENV: &str = "TERMUTE_MCP_ATTACH";
 
 /// What the user asked for about publishing the bridge — the `mcp.attach`
 /// setting, as three states rather than two.
@@ -157,7 +157,7 @@ pub(crate) fn publish(path: &Path, published: &Published) -> std::io::Result<()>
         std::fs::create_dir_all(parent)?;
     }
     let json = serde_json::to_string(published)?;
-    termherd_private_fs::write_file(path, json)
+    termute_private_fs::write_file(path, json)
 }
 
 /// Remove the published file at teardown. A missing file is success: teardown
@@ -244,10 +244,10 @@ pub(crate) fn read(path: &Path) -> Result<Published, AttachError> {
 /// The *same* text the spawned-session path writes, because it is the same
 /// call: one contract, one producer, two callers.
 pub(crate) fn mcp_servers(published: &Published) -> String {
-    termherd_claude::mcp::servers_config(&published.url, &published.token)
+    termute_claude::mcp::servers_config(&published.url, &published.token)
 }
 
-/// Why `termherd mcp-config` could not answer with a config.
+/// Why `termute mcp-config` could not answer with a config.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum AttachError {
     /// No published file: no instance is running, or it did not opt in.
@@ -310,7 +310,7 @@ fn handshake(
 ) -> Result<String, AttachError> {
     use std::io::Write;
 
-    let body = r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"termherd-mcp-config","version":"0"}}}"#;
+    let body = r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"termute-mcp-config","version":"0"}}}"#;
     let request = format!(
         "POST {path} HTTP/1.1\r\nHost: {address}\r\nAuthorization: Bearer {token}\r\n\
          Content-Type: application/json\r\n\
@@ -501,10 +501,10 @@ mod tests {
     /// depends on it. A silent move would break both.
     #[test]
     fn the_bridge_file_sits_in_the_app_data_dir() {
-        let data = DataDir::at("/home/u/.termherd");
+        let data = DataDir::at("/home/u/.termute");
         assert_eq!(
             bridge_path(&data),
-            Path::new("/home/u/.termherd").join("bridge.json")
+            Path::new("/home/u/.termute").join("bridge.json")
         );
     }
 
@@ -517,7 +517,7 @@ mod tests {
         let path = dir.path().join(BRIDGE_FILE);
         std::fs::write(&path, "{}").expect("plant a default-mode leftover");
         publish(&path, &sample()).expect("publish");
-        assert!(termherd_private_fs::is_private(&path).expect("stat"));
+        assert!(termute_private_fs::is_private(&path).expect("stat"));
     }
 
     /// The data dir does not exist on a first launch; publishing creates it
@@ -649,7 +649,7 @@ mod tests {
     fn the_snippet_is_the_config_a_spawned_session_receives() {
         assert_eq!(
             mcp_servers(&sample()),
-            r#"{"mcpServers":{"termherd":{"type":"http","url":"http://127.0.0.1:52431/mcp","headers":{"Authorization":"Bearer 0123456789abcdef"}}}}"#
+            r#"{"mcpServers":{"termute":{"type":"http","url":"http://127.0.0.1:52431/mcp","headers":{"Authorization":"Bearer 0123456789abcdef"}}}}"#
         );
     }
 

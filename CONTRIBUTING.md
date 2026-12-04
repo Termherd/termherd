@@ -1,6 +1,6 @@
-# Contributing to TermHerd
+# Contributing to Termute
 
-Thanks for helping build TermHerd. This file collects the contribution
+Thanks for helping build Termute. This file collects the contribution
 conventions that don't live in code. The broader engineering rules — the
 hexagonal dependency rule, the quality bar, how we track work — live in
 [`AGENTS.md`](AGENTS.md) and [`CODING_STANDARDS.md`](CODING_STANDARDS.md);

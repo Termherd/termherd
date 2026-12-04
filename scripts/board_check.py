@@ -39,7 +39,7 @@ issue stops being open.
 **Why there is no roadmap dimension here.** faceto's `sync_roadmap.py` also
 reconciles ROADMAP.md, because its roadmap is a table with a per-row `Horizon`
 that says which rows are committed and therefore owe a tracking issue.
-termherd's is a MoSCoW checkbox list with no such column, and both directions
+termute's is a MoSCoW checkbox list with no such column, and both directions
 of the obvious check were tried and dropped for firing on correct states:
 "every open issue is cited by an entry" flags refinements that were never
 features (auto-scroll during a drag-selection); "every unticked entry cites an

@@ -17,10 +17,10 @@ use alacritty_terminal::term::Config;
 use alacritty_terminal::term::test::TermSize;
 use alacritty_terminal::vte::ansi::{NamedColor, Processor, Rgb};
 use portable_pty::{Child, ChildKiller, MasterPty};
-use termherd_claude::osc::{OscSignal, decode_chunk};
+use termute_claude::osc::{OscSignal, decode_chunk};
 
-use termherd_core::workspace::SessionId;
-use termherd_core::{
+use termute_core::workspace::SessionId;
+use termute_core::{
     ForegroundJob, PointerEvent, PointerRoute, ScrollTarget, SelectOp, SessionStatus,
 };
 
@@ -999,7 +999,7 @@ mod tests {
     #[test]
     fn a_claude_turn_as_claude_code_2_1_titles_it_reads_busy_until_it_settles() {
         // The title sequence a recorded Claude Code 2.1.294 turn wrote under
-        // termherd's environment: `✳` at its prompt, `◐`/`◑` alternating
+        // termute's environment: `✳` at its prompt, `◐`/`◑` alternating
         // while it works — tool calls included — then `✳` again, and the
         // waiting-for-input ping once it has sat idle for a minute. The next
         // turn must clear that ping: only work does. Each idle stands, as it
@@ -1277,7 +1277,7 @@ mod tests {
     // --- the pointer, routed on the live mode -----------------------------
 
     use alacritty_terminal::event::VoidListener;
-    use termherd_core::PointerKind;
+    use termute_core::PointerKind;
 
     fn term_showing(bytes: &[u8]) -> Term<VoidListener> {
         let mut term = Term::new(Config::default(), &TermSize::new(10, 3), VoidListener);

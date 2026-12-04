@@ -1,6 +1,6 @@
 # The live bridge
 
-A Claude session **launched from TermHerd** is wired to an in-process MCP
+A Claude session **launched from Termute** is wired to an in-process MCP
 server on loopback, with a per-session token, injected into its `mcpServers` at
 spawn. Nothing to configure — if you started the session from the app, the
 tools are there. The server refuses, with a 403, any request whose `Host` or
@@ -13,26 +13,26 @@ shell-integration directory, the settings overlay — are deleted when the
 session is torn down. Each is created afresh and owner-only; if another user
 already holds its name, the session starts without the bridge.
 
-A client TermHerd did **not** launch can reach the same server, and the same
+A client Termute did **not** launch can reach the same server, and the same
 tools, once the instance is told to publish its address — see [Attaching from
 outside](./attach.md). Everything below applies unchanged there.
 
 ## Antigravity (`agy`) and CLIs without `--mcp-config`
 
-Every agent session TermHerd spawns also receives `TERMHERD_MCP_CONFIG` in its
+Every agent session Termute spawns also receives `TERMUTE_MCP_CONFIG` in its
 PTY environment, pointing to that session's private `0600` `mcpServers` file
 (the bearer token stays in the file, never in the environment). Register
-`termherd mcp-proxy` once in Antigravity so every session launched from
-TermHerd gets the same live tools:
+`termute mcp-proxy` once in Antigravity so every session launched from
+Termute gets the same live tools:
 
 ```bash
-agy mcp add termherd /path/to/termherd mcp-proxy
+agy mcp add termute /path/to/termute mcp-proxy
 ```
 
-When `TERMHERD_MCP_CONFIG` is present, `termherd mcp-proxy` forwards stdio
+When `TERMUTE_MCP_CONFIG` is present, `termute mcp-proxy` forwards stdio
 JSON-RPC to that session's loopback bridge and surfaces transport or token
-errors directly as JSON-RPC errors. When `TERMHERD_MCP_CONFIG` is absent
-(launched outside TermHerd, or a host CLI that does not propagate it), it
+errors directly as JSON-RPC errors. When `TERMUTE_MCP_CONFIG` is absent
+(launched outside Termute, or a host CLI that does not propagate it), it
 serves the `settings.json` tools (`list_options`, `set_option`) and states in
 its `initialize` instructions why the live workspace tools are unavailable.
 
@@ -197,8 +197,8 @@ it is gone, `true` with `declared: false` means it lives on its sessions.
 
 #### A Claude slash command, confirmed
 
-`claude_command` asks TermHerd to type one of Claude Code's own commands into
-a Claude session — the way TermHerd changes what Claude owns, such as a
+`claude_command` asks Termute to type one of Claude Code's own commands into
+a Claude session — the way Termute changes what Claude owns, such as a
 session's name or colour, rather than keeping a rival copy of it. The list is
 closed:
 
@@ -350,7 +350,7 @@ costs those 2 s. Composing the loop by hand, wait for `busy` before waiting for
 
 **A Claude session reads idle only once its idle title stands.** Between two
 busy stretches, such as when a background subagent's result restarts the
-agent, Claude Code can show its idle title for a few milliseconds. termherd
+agent, Claude Code can show its idle title for a few milliseconds. termute
 holds that title back for 150 ms and reports `idle` only if no work resumed in
 the meantime, so the status, the tab dot and every wait trail the real end of
 a turn by that much. A shell's prompt marks are not held, and a session that
@@ -372,7 +372,7 @@ parse is refused too, rather than overwritten.
 
 ### The keyboard
 
-`press_keys` and `run_action` drive TermHerd's own interface — see
+`press_keys` and `run_action` drive Termute's own interface — see
 [Driving the keyboard](./keyboard.md).
 
 ## The loop: act → wait → observe
@@ -403,7 +403,7 @@ input, so a multi-line prompt is submitted once. A Unix shell runs each line;
 **Do not poll `snapshot` in a loop.** It races the transition you are watching
 for — that race is exactly why the wait tool exists.
 
-A worked example, from inside a session TermHerd launched:
+A worked example, from inside a session Termute launched:
 
 ```text
 1. split_pane({ direction: "vertical" })     → focused_handle: "7"

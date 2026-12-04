@@ -5,7 +5,7 @@
 //! mouse/scroll protocol the focused application negotiated.
 
 use alacritty_terminal::term::TermMode;
-use termherd_core::{PointerButton, PointerEvent, PointerKind};
+use termute_core::{PointerButton, PointerEvent, PointerKind};
 
 use crate::mode::{CursorKeys, cursor_keys, mouse_reporting};
 
@@ -859,8 +859,8 @@ mod tests {
         // A bound chord never reaches the pane, so no default may be a chord
         // this encoder turns into a C0 control byte. One exemption, asserted
         // to still be in use: Ctrl+V pastes on Windows.
-        use termherd_core::Action;
-        use termherd_core::keymap::{MOD_CTRL, Platform, default_bindings};
+        use termute_core::Action;
+        use termute_core::keymap::{MOD_CTRL, Platform, default_bindings};
         let mut exemption_used = false;
         for platform in Platform::ALL {
             for (chord, action) in default_bindings(platform) {

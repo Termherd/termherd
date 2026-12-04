@@ -9,9 +9,9 @@
 use iced::Task;
 use iced::window::{self, Screenshot};
 
-use termherd_core::SessionStatus;
-use termherd_core::snapshot::tail_lines;
-use termherd_core::workspace::SessionId;
+use termute_core::SessionStatus;
+use termute_core::snapshot::tail_lines;
+use termute_core::workspace::SessionId;
 
 use super::bridge::{self, ReplyPort, Request, ShotResult, TerminalRead, WaitOutcome};
 use super::{Message, Shell};

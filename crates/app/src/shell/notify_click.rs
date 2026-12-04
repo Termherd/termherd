@@ -25,7 +25,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use iced::futures::Stream;
 use iced::futures::channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
 use iced::{Task, window};
-use termherd_core::SessionId;
+use termute_core::SessionId;
 
 use super::streams::{TakeOnceSource, drain_stream};
 use super::{Message, Shell};
@@ -164,7 +164,7 @@ fn raise_window() -> Task<Message> {
 impl Shell {
     /// A notification was clicked: reveal its pane as `focus_pane` would, and
     /// bring the window forward. The window comes forward even when nothing is
-    /// revealed — the user asked for termherd:
+    /// revealed — the user asked for termute:
     ///
     /// - a session closed since the notification was posted has no pane;
     /// - an open prompt (a close or quit confirmation, the settings panel, the

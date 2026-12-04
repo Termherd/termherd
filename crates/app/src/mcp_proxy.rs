@@ -1,18 +1,18 @@
-//! `termherd mcp-proxy` — stdio-to-HTTP bridge for agent CLIs without a
+//! `termute mcp-proxy` — stdio-to-HTTP bridge for agent CLIs without a
 //! `--mcp-config` flag (such as Antigravity).
 //!
-//! When TermHerd spawns an agent session it writes the session's private `0600`
-//! `mcpServers` JSON file and exports its path in `TERMHERD_MCP_CONFIG`. A CLI
-//! registered once with `termherd mcp-proxy` inherits that variable, so every
-//! session launched from TermHerd gets all live workspace tools over a
+//! When Termute spawns an agent session it writes the session's private `0600`
+//! `mcpServers` JSON file and exports its path in `TERMUTE_MCP_CONFIG`. A CLI
+//! registered once with `termute mcp-proxy` inherits that variable, so every
+//! session launched from Termute gets all live workspace tools over a
 //! per-session revocable bearer token.
 //!
 //! No silent fallback:
-//! - When `TERMHERD_MCP_CONFIG` is **set** but unreadable, malformed, or the
+//! - When `TERMUTE_MCP_CONFIG` is **set** but unreadable, malformed, or the
 //!   live bridge refuses/drops the request, the proxy reports an error (exit 1
 //!   at startup, or a JSON-RPC error per request) and never falls back to
 //!   `settings.json`.
-//! - When `TERMHERD_MCP_CONFIG` is **absent** (launched outside TermHerd, or a
+//! - When `TERMUTE_MCP_CONFIG` is **absent** (launched outside Termute, or a
 //!   host CLI that does not propagate the variable), the proxy logs why on
 //!   stderr and serves the `settings.json` tools with explicit `initialize`
 //!   `instructions` stating why the live tools are unavailable.
@@ -37,14 +37,14 @@ const MAX_HEADER_BYTES: usize = 64 * 1024;
 /// Upper bound on an HTTP response body (screenshots are base64 PNGs).
 const MAX_BODY_BYTES: usize = 16 * 1024 * 1024;
 
-/// Server instructions emitted in `initialize` when `TERMHERD_MCP_CONFIG` is
+/// Server instructions emitted in `initialize` when `TERMUTE_MCP_CONFIG` is
 /// absent, so neither the user nor the model mistakes settings-only mode for a
 /// working live bridge.
-pub(crate) const MISSING_ENV_INSTRUCTIONS: &str = "TermHerd live bridge is not active because TERMHERD_MCP_CONFIG is not set in this \
-     process's environment (launched outside TermHerd, or the host CLI did not propagate \
+pub(crate) const MISSING_ENV_INSTRUCTIONS: &str = "Termute live bridge is not active because TERMUTE_MCP_CONFIG is not set in this \
+     process's environment (launched outside Termute, or the host CLI did not propagate \
      the variable). Only settings.json tools (list_options, set_option) are available.";
 
-/// Parsed loopback target extracted from a `termherd-mcp-<id>.json` file.
+/// Parsed loopback target extracted from a `termute-mcp-<id>.json` file.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct BridgeTarget {
     pub(crate) addr: SocketAddr,
@@ -63,7 +63,7 @@ pub(crate) enum ProxyConfigError {
     },
     #[error("config is not valid JSON: {0}")]
     InvalidJson(#[from] serde_json::Error),
-    #[error("config is missing mcpServers.termherd")]
+    #[error("config is missing mcpServers.termute")]
     MissingServer,
     #[error("bridge URL is not a loopback HTTP endpoint: {0}")]
     InvalidUrl(String),
@@ -95,9 +95,9 @@ enum HttpOutcome {
     NoContent,
 }
 
-/// Entry point for `termherd mcp-proxy`.
+/// Entry point for `termute mcp-proxy`.
 ///
-/// `config_path` comes from `TERMHERD_MCP_CONFIG` read once in `main()`.
+/// `config_path` comes from `TERMUTE_MCP_CONFIG` read once in `main()`.
 /// Returns `Ok(())` on clean EOF, or `Err(diagnostic)` when a configured bridge
 /// file cannot be loaded.
 pub(crate) fn run(config_path: Option<&Path>, settings_path: Option<&Path>) -> Result<(), String> {
@@ -112,9 +112,9 @@ pub(crate) fn run(config_path: Option<&Path>, settings_path: Option<&Path>) -> R
         None => {
             let _ = writeln!(
                 io::stderr(),
-                "termherd mcp-proxy: {} is not set; live workspace tools are unavailable \
+                "termute mcp-proxy: {} is not set; live workspace tools are unavailable \
                  (serving settings.json tools only)",
-                termherd_core::locations::MCP_CONFIG_VAR
+                termute_core::locations::MCP_CONFIG_VAR
             );
             serve_settings_only(stdin.lock(), stdout.lock(), settings_path);
             Ok(())
@@ -122,8 +122,8 @@ pub(crate) fn run(config_path: Option<&Path>, settings_path: Option<&Path>) -> R
     }
 }
 
-/// Parse the `mcpServers.termherd` entry written by
-/// [`termherd_claude::mcp::servers_config`].
+/// Parse the `mcpServers.termute` entry written by
+/// [`termute_claude::mcp::servers_config`].
 pub(crate) fn read_config(path: &Path) -> Result<BridgeTarget, ProxyConfigError> {
     let text = std::fs::read_to_string(path).map_err(|source| ProxyConfigError::Io {
         path: path.display().to_string(),
@@ -136,7 +136,7 @@ pub(crate) fn parse_config(text: &str) -> Result<BridgeTarget, ProxyConfigError>
     let value: Value = serde_json::from_str(text)?;
     let server = value
         .get("mcpServers")
-        .and_then(|servers| servers.get("termherd"))
+        .and_then(|servers| servers.get("termute"))
         .ok_or(ProxyConfigError::MissingServer)?;
     let url = server
         .get("url")
@@ -205,8 +205,8 @@ pub(crate) fn serve_bridge<R: BufRead, W: Write>(reader: R, mut writer: W, targe
             Ok(HttpOutcome::Json(body)) => Some(compact_single_line(&body)),
             Ok(HttpOutcome::NoContent) => None,
             Err(err) => {
-                let _ = writeln!(io::stderr(), "termherd mcp-proxy: {err}");
-                jsonrpc_error_response(&message, &format!("termherd live bridge error: {err}"))
+                let _ = writeln!(io::stderr(), "termute mcp-proxy: {err}");
+                jsonrpc_error_response(&message, &format!("termute live bridge error: {err}"))
                     .map(|v| v.to_string())
             }
         };
@@ -221,7 +221,7 @@ pub(crate) fn serve_bridge<R: BufRead, W: Write>(reader: R, mut writer: W, targe
     }
 }
 
-/// Serve the `settings.json` surface when `TERMHERD_MCP_CONFIG` is absent,
+/// Serve the `settings.json` surface when `TERMUTE_MCP_CONFIG` is absent,
 /// injecting [`MISSING_ENV_INSTRUCTIONS`] into `initialize` so the missing
 /// live bridge is never silent.
 pub(crate) fn serve_settings_only<R: BufRead, W: Write>(
@@ -239,13 +239,13 @@ pub(crate) fn serve_settings_only<R: BufRead, W: Write>(
             continue;
         };
         let (settings, writable) = match settings_path {
-            Some(path) => match termherd_mcp::file::read_object(path) {
+            Some(path) => match termute_mcp::file::read_object(path) {
                 Ok(value) => (value, Ok(())),
                 Err(reason) => (json!({}), Err(reason)),
             },
             None => (json!({}), Ok(())),
         };
-        let reply = termherd_mcp::handle_message(&message, &settings);
+        let reply = termute_mcp::handle_message(&message, &settings);
         let mut response = reply.response;
         if message.get("method").and_then(Value::as_str) == Some("initialize")
             && let Some(Value::Object(ref mut obj)) = response
@@ -259,10 +259,10 @@ pub(crate) fn serve_settings_only<R: BufRead, W: Write>(
         if let Some(new_settings) = reply.write_settings
             && let Err(err) = writable.and_then(|()| {
                 let path = settings_path.ok_or("no home directory; cannot write settings")?;
-                termherd_mcp::file::write(path, &new_settings)
+                termute_mcp::file::write(path, &new_settings)
             })
         {
-            let _ = writeln!(io::stderr(), "termherd mcp-proxy: {err}");
+            let _ = writeln!(io::stderr(), "termute mcp-proxy: {err}");
             response =
                 jsonrpc_error_response(&message, &format!("could not persist settings: {err}"));
         }
@@ -465,7 +465,7 @@ mod tests {
 
     #[test]
     fn parse_config_roundtrips_servers_config() {
-        let raw = termherd_claude::mcp::servers_config("http://127.0.0.1:52431/mcp", "secret123");
+        let raw = termute_claude::mcp::servers_config("http://127.0.0.1:52431/mcp", "secret123");
         let target = parse_config(&raw).expect("valid config");
         assert_eq!(target.addr, SocketAddr::from(([127, 0, 0, 1], 52431)));
         assert_eq!(target.host_header, "127.0.0.1:52431");
@@ -475,14 +475,14 @@ mod tests {
 
     #[test]
     fn parse_config_rejects_non_loopback_url_and_missing_token() {
-        let remote = termherd_claude::mcp::servers_config("http://192.168.1.5:52431/mcp", "tok");
+        let remote = termute_claude::mcp::servers_config("http://192.168.1.5:52431/mcp", "tok");
         assert!(matches!(
             parse_config(&remote),
             Err(ProxyConfigError::InvalidUrl(_))
         ));
 
         let no_token =
-            r#"{"mcpServers":{"termherd":{"type":"http","url":"http://127.0.0.1:52431/mcp"}}}"#;
+            r#"{"mcpServers":{"termute":{"type":"http","url":"http://127.0.0.1:52431/mcp"}}}"#;
         assert!(matches!(
             parse_config(no_token),
             Err(ProxyConfigError::MissingToken)
@@ -529,7 +529,7 @@ mod tests {
             .as_str()
             .expect("explicit instructions");
         assert!(
-            instructions.contains("TERMHERD_MCP_CONFIG"),
+            instructions.contains("TERMUTE_MCP_CONFIG"),
             "instructions must name the missing env var, got: {instructions}"
         );
     }
@@ -542,7 +542,7 @@ mod tests {
             .await
             .expect("bind loopback server");
         let token = tokens.issue();
-        let config_json = termherd_claude::mcp::servers_config(&endpoint.url, &token);
+        let config_json = termute_claude::mcp::servers_config(&endpoint.url, &token);
         let target = parse_config(&config_json).expect("parse config");
 
         let input = concat!(
@@ -600,7 +600,7 @@ mod tests {
             .expect("bind loopback server");
         let token = tokens.issue();
         tokens.revoke(&token);
-        let config_json = termherd_claude::mcp::servers_config(&endpoint.url, &token);
+        let config_json = termute_claude::mcp::servers_config(&endpoint.url, &token);
         let target = parse_config(&config_json).expect("parse config");
 
         let input = concat!(

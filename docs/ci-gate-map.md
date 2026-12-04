@@ -61,7 +61,7 @@ check.
 | `rustfmt & arch` | formatting (`cargo fmt`), module boundaries, OS-cfg containment, length report | rust | ubuntu | required |
 | `clippy` | `-D warnings`, panic-free core, `too_many_lines` | rust | ubuntu | required |
 | `test` | `cargo nextest run --workspace` | rust | ubuntu | required |
-| `portable` | clippy + tests for `--workspace --exclude termherd-app`, **on Windows** (PRs) | rust | win | required |
+| `portable` | clippy + tests for `--workspace --exclude termute-app`, **on Windows** (PRs) | rust | win | required |
 | `cargo-checks` | `cargo-deny`, `cargo-machete`, hexagonal crate dep rule + toolchain lockstep | cargo | ubuntu | required |
 | `actionlint` | valid, shellcheck-clean workflow YAML | workflows | ubuntu | required |
 | `markdownlint` | 80-col Markdown prose | markdown | ubuntu | required |

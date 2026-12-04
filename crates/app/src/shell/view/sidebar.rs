@@ -13,9 +13,9 @@ use iced::widget::{
     text_input, tooltip,
 };
 use iced::{Element, Fill};
-use termherd_core::browser::{ProjectGroup, project_label, relative_age};
-use termherd_core::keymap::Action;
-use termherd_core::{Provider, SessionKind, SessionRecord, SessionStatus, SidebarFold};
+use termute_core::browser::{ProjectGroup, project_label, relative_age};
+use termute_core::keymap::Action;
+use termute_core::{Provider, SessionKind, SessionRecord, SessionStatus, SidebarFold};
 
 use super::style::{BODY, CAPTION, HEADING, row_hover_fill};
 use super::{
@@ -536,7 +536,7 @@ impl Shell {
                 if let Some(bar) = s.digest.agent_color.and_then(color_bar) {
                     content = content.push(bar);
                 }
-                // A coloured dot marks a session already open in TermHerd
+                // A coloured dot marks a session already open in Termute
                 // and carries its live activity (FR8).
                 if let Some(dot) = live
                     .get(id)
@@ -831,9 +831,9 @@ mod tests {
             provider: Provider::Claude,
             session_id: "s1".to_owned(),
             project_path: "/p".to_owned(),
-            digest: termherd_claude::digest::SessionDigest {
+            digest: termute_claude::digest::SessionDigest {
                 message_count: messages,
-                ..termherd_claude::digest::SessionDigest::default()
+                ..termute_claude::digest::SessionDigest::default()
             },
             modified,
             transcript: std::path::PathBuf::new(),

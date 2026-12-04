@@ -2,7 +2,7 @@
 //!
 //! A closed palette rather than a free string: the same names are what a
 //! session's transcript records when its colour changes, so a writer (the
-//! command termherd types) and a reader (the transcript) share one vocabulary.
+//! command termute types) and a reader (the transcript) share one vocabulary.
 //! It lives in the codec rather than in `core` because reading it back out of a
 //! transcript is a codec job, and `core` depends on this crate, not the reverse.
 

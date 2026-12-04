@@ -1,8 +1,8 @@
 //! Shell-integration marks: the OSC 133 "semantic prompt" sequences a shell
 //! emits around its prompt and each command it runs, and which are the only
-//! thing that tells termherd a *plain shell* is working rather than parked.
+//! thing that tells termute a *plain shell* is working rather than parked.
 //!
-//! Claude's dialect (`termherd_claude::osc`) says nothing about a bare shell —
+//! Claude's dialect (`termute_claude::osc`) says nothing about a bare shell —
 //! it decodes the CLI's own glyph titles, which a shell never writes. Without a
 //! second dialect a `Launch::Shell` could never leave `Starting`, which is what
 //! made `wait_for_status` unusable on one.
@@ -18,7 +18,7 @@
 //! Stateless, like the Claude decoder: every mark found in a chunk is reported
 //! in order, and a sequence split across two PTY chunks is not recognised.
 
-use termherd_claude::osc::osc_sequences;
+use termute_claude::osc::osc_sequences;
 
 /// One shell-integration mark decoded from a PTY output chunk.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

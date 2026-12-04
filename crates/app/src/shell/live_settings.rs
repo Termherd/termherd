@@ -14,8 +14,8 @@ use std::time::Duration;
 
 use iced::Task;
 use iced::futures::{SinkExt, Stream, StreamExt};
-use termherd_core::keymap::Platform;
-use termherd_pty::{Palette, PtyManager};
+use termute_core::keymap::Platform;
+use termute_pty::{Palette, PtyManager};
 
 use super::{Message, Shell};
 use crate::settings::{AppearanceChange, Settings, save_appearance};
@@ -25,7 +25,7 @@ use crate::settings::{AppearanceChange, Settings, save_appearance};
 const RELOAD_DEBOUNCE: Duration = Duration::from_millis(200);
 
 /// Where a setting goes beyond the shell's own state. A port of its own rather
-/// than [`termherd_core::ports::PtyHost`] methods: a palette is RGB and a shell
+/// than [`termute_core::ports::PtyHost`] methods: a palette is RGB and a shell
 /// profile is adapter config, neither of which `core` sees. Injected so a shell
 /// under test neither recolours real terminals nor rewrites the user's
 /// `settings.json`.
@@ -33,7 +33,7 @@ pub(crate) trait SettingsSink: Send + Sync {
     /// Recolour every terminal, running and future.
     fn repaint(&self, palette: Palette);
     /// Launch this shell from the next session on.
-    fn set_shell(&self, shell: Option<termherd_pty::Shell>);
+    fn set_shell(&self, shell: Option<termute_pty::Shell>);
     /// Persist one key the settings panel picked.
     fn persist(&self, change: &AppearanceChange);
 }
@@ -50,7 +50,7 @@ impl SettingsSink for LiveSettings {
         self.pty.set_palette(palette);
     }
 
-    fn set_shell(&self, shell: Option<termherd_pty::Shell>) {
+    fn set_shell(&self, shell: Option<termute_pty::Shell>) {
         self.pty.set_shell(shell);
     }
 
@@ -64,7 +64,7 @@ impl SettingsSink for LiveSettings {
 /// Goes nowhere — the double for a shell whose test does not look.
 impl SettingsSink for () {
     fn repaint(&self, _palette: Palette) {}
-    fn set_shell(&self, _shell: Option<termherd_pty::Shell>) {}
+    fn set_shell(&self, _shell: Option<termute_pty::Shell>) {}
     fn persist(&self, _change: &AppearanceChange) {}
 }
 
@@ -113,9 +113,9 @@ impl Shell {
         self.redact_captures = settings.redacts_captures();
         self.config = super::config_input(settings);
         for event in [
-            termherd_core::Event::SessionLimitLoaded(settings.session_limit()),
-            termherd_core::Event::FontSizeLoaded(settings.font_size()),
-            termherd_core::Event::OpenCommandLoaded(settings.open_command()),
+            termute_core::Event::SessionLimitLoaded(settings.session_limit()),
+            termute_core::Event::FontSizeLoaded(settings.font_size()),
+            termute_core::Event::OpenCommandLoaded(settings.open_command()),
         ] {
             self.core.apply(event);
         }
@@ -134,7 +134,7 @@ pub(super) fn settings_watch_stream(file: &PathBuf) -> impl Stream<Item = Messag
         4,
         |mut output: iced::futures::channel::mpsc::Sender<Message>| async move {
             let (tx, mut rx) = iced::futures::channel::mpsc::unbounded::<()>();
-            match termherd_scan::watch_file(file, RELOAD_DEBOUNCE, move || {
+            match termute_scan::watch_file(file, RELOAD_DEBOUNCE, move || {
                 let _ = tx.unbounded_send(());
             }) {
                 Ok(handle) => {
@@ -168,7 +168,7 @@ mod tests {
                 Arc::new(|_| {}),
                 None,
                 Palette::default(),
-                termherd_pty::PrivateFiles::new(tmp.path()),
+                termute_pty::PrivateFiles::new(tmp.path()),
             )),
             file: Some(file.clone()),
         };

@@ -1,6 +1,6 @@
 //! In-process MCP server — the live-bridge gate.
 //!
-//! termherd hosts its own Model Context Protocol server on **loopback**, so the
+//! termute hosts its own Model Context Protocol server on **loopback**, so the
 //! Claude sessions it launches can reach back into the running app. The server
 //! runs on the async-transport runtime and answers tool calls by talking to
 //! `core::App` over the timeout-bounded bridge — it never touches core directly.
@@ -36,7 +36,7 @@ use tracing::{debug, warn};
 use uuid::Uuid;
 
 use crate::shell::bridge::BridgeHandle;
-use handler::TermherdMcp;
+use handler::TermuteMcp;
 
 /// The loopback path the server mounts on; an `mcpServers` url points here.
 const MCP_PATH: &str = "/mcp";
@@ -108,12 +108,12 @@ pub(crate) async fn serve(
 }
 
 /// The rmcp request→response handler, rebuilt per session by the factory (a
-/// fresh [`TermherdMcp`] cloning the bridge). Stateless JSON responses: each
+/// fresh [`TermuteMcp`] cloning the bridge). Stateless JSON responses: each
 /// tool call is self-contained, so no SSE session bookkeeping.
 fn build_service(
     bridge: BridgeHandle,
     settings_file: Option<PathBuf>,
-) -> StreamableHttpService<TermherdMcp, LocalSessionManager> {
+) -> StreamableHttpService<TermuteMcp, LocalSessionManager> {
     // Stateless request/response with a plain JSON body: each call is
     // self-contained, so no SSE session bookkeeping is needed. Many tools
     // mutate the workspace, which is why every request is gated first.
@@ -121,7 +121,7 @@ fn build_service(
         .with_legacy_session_mode(false)
         .with_json_response(true);
     StreamableHttpService::new(
-        move || Ok(TermherdMcp::new(bridge.clone()).with_settings_file(settings_file.clone())),
+        move || Ok(TermuteMcp::new(bridge.clone()).with_settings_file(settings_file.clone())),
         Arc::new(LocalSessionManager::default()),
         config,
     )
@@ -139,7 +139,7 @@ struct Gate {
 /// rmcp service backs every connection; the per-request gate wraps it.
 async fn accept_loop(
     listener: TcpListener,
-    service: Arc<StreamableHttpService<TermherdMcp, LocalSessionManager>>,
+    service: Arc<StreamableHttpService<TermuteMcp, LocalSessionManager>>,
     gate: Gate,
 ) {
     loop {
@@ -167,7 +167,7 @@ async fn accept_loop(
 /// ever parses the body.
 async fn dispatch(
     req: Request<Incoming>,
-    service: Arc<StreamableHttpService<TermherdMcp, LocalSessionManager>>,
+    service: Arc<StreamableHttpService<TermuteMcp, LocalSessionManager>>,
     gate: Gate,
 ) -> Result<Response<BoxBody<Bytes, Infallible>>, Infallible> {
     if !(host_allowed(req.headers(), gate.port) && origin_allowed(req.headers(), gate.port)) {
@@ -402,8 +402,8 @@ mod tests {
             "an authenticated initialize succeeds, got status: {status}"
         );
         assert!(
-            body.contains("termherd") && body.contains("result"),
-            "the handshake returns termherd's serverInfo, got body: {body}"
+            body.contains("termute") && body.contains("result"),
+            "the handshake returns termute's serverInfo, got body: {body}"
         );
     }
 
@@ -656,7 +656,7 @@ mod tests {
 
         assert!(
             status.contains("403"),
-            "termherd refuses the Host itself, not rmcp after the token, got: {status}"
+            "termute refuses the Host itself, not rmcp after the token, got: {status}"
         );
     }
 
@@ -690,7 +690,7 @@ mod tests {
 
         assert!(
             status.contains("403"),
-            "rmcp checks no Origin by default; termherd does, got: {status}"
+            "rmcp checks no Origin by default; termute does, got: {status}"
         );
     }
 

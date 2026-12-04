@@ -1,5 +1,5 @@
 //! The confirmation between a Claude slash command and the session it is typed
-//! into — the one write path for every edit termherd asks Claude to make.
+//! into — the one write path for every edit termute asks Claude to make.
 //!
 //! Every surface arms the same prompt through [`Shell::arm_claude_command`]:
 //! the keymap, the MCP tool, the tab colour picker, and the rename to come.
@@ -12,8 +12,8 @@ use std::time::{Duration, Instant};
 
 use iced::Task;
 use iced::keyboard;
-use termherd_core::workspace::SessionId;
-use termherd_core::{ClaudeCommand, CommandKind, CommandRefusal, Event, PromptInput, read_prompt};
+use termute_core::workspace::SessionId;
+use termute_core::{ClaudeCommand, CommandKind, CommandRefusal, Event, PromptInput, read_prompt};
 
 use super::routing::is_enter;
 use super::{Message, Shell};

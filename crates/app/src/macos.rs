@@ -35,7 +35,7 @@
 //! The relay leans on winit internals audited against 0.30.13 only; see
 //! `tests/winit_audit.rs`.
 //!
-//! **`termherd://` links.** macOS hands a link to the app as a `GetURL` Apple
+//! **`termute://` links.** macOS hands a link to the app as a `GetURL` Apple
 //! Event, never on the command line, and to the running app rather than to a
 //! second process. winit handles no such event, and installs its own
 //! application delegate inside iced, out of reach. [`relay_links`] therefore
@@ -167,7 +167,7 @@ fn route_quit_through_close(mtm: MainThreadMarker) {
 /// now opens the Character Viewer and never reaches a terminal.
 ///
 /// Cut, Copy and Paste are deliberately absent: as menu key equivalents they
-/// would take Cmd+X/C/V away from termherd's own rebindable keymap.
+/// would take Cmd+X/C/V away from termute's own rebindable keymap.
 /// Fire-once like the Quit reroute; a menu already holding the item is left
 /// alone.
 fn add_character_palette_item(mtm: MainThreadMarker) {
@@ -203,7 +203,7 @@ fn add_character_palette_item(mtm: MainThreadMarker) {
 /// Give the menu bar the standard **Window** menu winit's default menu lacks,
 /// so ⌘M minimizes. AppKit fires a key equivalent only through a menu item.
 ///
-/// No Close item: ⌘W stays with termherd's own keymap (close a pane), as Cut,
+/// No Close item: ⌘W stays with termute's own keymap (close a pane), as Cut,
 /// Copy and Paste do in the Edit menu. Fire-once; a menu already holding
 /// Minimize is left alone.
 fn add_window_menu(mtm: MainThreadMarker) {
@@ -327,12 +327,12 @@ fn route_stray_text_through_ime(_mtm: MainThreadMarker) {
         swizzle(
             view,
             sel!(keyDown:),
-            sel!(termherdWinitKeyDown:),
+            sel!(termuteWinitKeyDown:),
             std::mem::transmute::<KeyDown, Imp>(key_down),
         ) && swizzle(
             view,
             sel!(insertText:replacementRange:),
-            sel!(termherdWinitInsertText:replacementRange:),
+            sel!(termuteWinitInsertText:replacementRange:),
             std::mem::transmute::<InsertText, Imp>(insert_text),
         )
     };
@@ -412,7 +412,7 @@ unsafe extern "C" fn key_down(this: &AnyObject, _cmd: Sel, event: Option<&AnyObj
             object,
             ffi::OBJC_ASSOCIATION_ASSIGN,
         );
-        let _: () = msg_send![this, termherdWinitKeyDown: event];
+        let _: () = msg_send![this, termuteWinitKeyDown: event];
         ffi::objc_setAssociatedObject(
             object,
             in_key_down_key(),
@@ -468,7 +468,7 @@ unsafe extern "C" fn insert_text(
             let selected = NSRange::new(length, 0);
             let _: () = msg_send![this, setMarkedText: string, selectedRange: selected, replacementRange: no_range];
         }
-        let _: () = msg_send![this, termherdWinitInsertText: string, replacementRange: range];
+        let _: () = msg_send![this, termuteWinitInsertText: string, replacementRange: range];
         if replay {
             let empty = NSString::new();
             let _: () = msg_send![this, setMarkedText: &*empty, selectedRange: NSRange::new(0, 0), replacementRange: no_range];
@@ -489,7 +489,7 @@ declare_class!(
     unsafe impl ClassType for LinkRelay {
         type Super = NSObject;
         type Mutability = mutability::MainThreadOnly;
-        const NAME: &'static str = "TermherdLinkRelay";
+        const NAME: &'static str = "TermuteLinkRelay";
     }
 
     impl DeclaredClass for LinkRelay {
@@ -528,18 +528,18 @@ declare_class!(
                 tracing::warn!("a GetURL event carried no URL");
                 return;
             };
-            if !termherd_core::deeplink::is_link(&url) {
+            if !termute_core::deeplink::is_link(&url) {
                 tracing::warn!(?url, "a GetURL event for another scheme; ignored");
                 return;
             }
             if let Err(error) = crate::link_inbox::deposit(self.ivars(), &url) {
-                tracing::warn!(%error, "termherd link not handed over");
+                tracing::warn!(%error, "termute link not handed over");
             }
         }
     }
 );
 
-/// Start answering `termherd://` links, dropping each one into `inbox`. Call
+/// Start answering `termute://` links, dropping each one into `inbox`. Call
 /// from `main`, before iced starts the app, so the event that launched it is
 /// caught; keep the relay alive for the process lifetime.
 pub fn relay_links(mtm: MainThreadMarker, inbox: PathBuf) -> Retained<LinkRelay> {

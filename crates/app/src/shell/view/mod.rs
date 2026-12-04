@@ -11,11 +11,11 @@ use iced::theme::palette::Extended;
 use iced::widget::canvas::Canvas;
 use iced::widget::{Column, Space, button, column, container, mouse_area, row, text};
 use iced::{Border, Color, Element, Fill, Length, Size, mouse};
-use termherd_claude::digest::SessionDigest;
-use termherd_core::browser::{compact_elapsed, relative_age};
-use termherd_core::keymap::{Action, Platform};
-use termherd_core::workspace::{Branch, Pane, SessionId, SplitDir};
-use termherd_core::{ClaudeColor, SessionRecord};
+use termute_claude::digest::SessionDigest;
+use termute_core::browser::{compact_elapsed, relative_age};
+use termute_core::keymap::{Action, Platform};
+use termute_core::workspace::{Branch, Pane, SessionId, SplitDir};
+use termute_core::{ClaudeColor, SessionRecord};
 
 use super::geometry::{HANDLE_W, PANE_BORDER, PANE_PAD, SPLIT_HANDLE};
 use super::ime::ime_area;
@@ -118,7 +118,7 @@ impl Shell {
                         .sum();
                     iced::widget::center(
                         column![
-                            text("TermHerd").size(DISPLAY),
+                            text("Termute").size(DISPLAY),
                             text(strings::welcome_counts(
                                 total,
                                 self.core.sidebar.projects.len()
@@ -332,7 +332,7 @@ pub(super) struct CardFacts {
     /// The colour `/color` gave the session.
     pub color: Option<ClaudeColor>,
     /// The Claude Code version the running Claude reports
-    /// ([`termherd_core::App::live_claude_version`]).
+    /// ([`termute_core::App::live_claude_version`]).
     pub version: Option<String>,
     /// How long the pane's PTY has run.
     pub running_for: Option<Duration>,
@@ -498,7 +498,7 @@ mod tests {
     fn every_fact() -> CardFacts {
         CardFacts {
             provider: None,
-            agent: Some("termherd-b0".to_owned()),
+            agent: Some("termute-b0".to_owned()),
             color: Some(ClaudeColor::Purple),
             version: Some("2.1.294".to_owned()),
             running_for: Some(Duration::from_secs(3600 + 12 * 60)),
@@ -524,7 +524,7 @@ mod tests {
         assert_eq!(
             detail_lines(&every_fact(), Some(&known)),
             vec![
-                strings::agent_name("termherd-b0"),
+                strings::agent_name("termute-b0"),
                 strings::session_color(ClaudeColor::Purple.name()),
                 strings::model_and_effort(Some("claude-opus-5-5"), Some("medium")).expect("a line"),
                 strings::claude_version("2.1.294"),

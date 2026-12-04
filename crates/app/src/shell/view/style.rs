@@ -8,7 +8,7 @@ use iced::theme::palette::Extended;
 use iced::widget::text::Text;
 use iced::widget::{container, text};
 use iced::{Color, Element};
-use termherd_core::{ClaudeColor, Provider, SessionKind, SessionStatus};
+use termute_core::{ClaudeColor, Provider, SessionKind, SessionStatus};
 
 /// The mark for what a session runs, shared by the sidebar's launch buttons
 /// and the tab chips so the button that opens a tab shows what the tab will
@@ -253,7 +253,7 @@ fn contrast_ratio(la: f32, lb: f32) -> f32 {
     (la.max(lb) + 0.05) / (la.min(lb) + 0.05)
 }
 
-/// What a `/color` name paints in termherd's chrome, or `None` for
+/// What a `/color` name paints in termute's chrome, or `None` for
 /// [`ClaudeColor::Default`], which leaves a session with no colour of its own.
 pub(super) fn claude_color(color: ClaudeColor, palette: &Extended) -> Option<Color> {
     let hue = match color {

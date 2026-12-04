@@ -2,7 +2,7 @@
 //! `PtyManager::kill` issues the terminate, then hands the raw outcome here
 //! where the Unix/Windows split lives, so the manager itself stays cfg-free.
 
-use termherd_core::ports::PtyError;
+use termute_core::ports::PtyError;
 
 /// Reconcile the OS kill outcome with the intent of `PtyHost::kill` — the
 /// process should end — and return the caller's `Result`.
@@ -46,7 +46,7 @@ mod tests {
     fn reconcile_kill_treats_already_exited_as_success() {
         use super::reconcile_kill;
         use std::io::Error;
-        use termherd_core::ports::PtyError;
+        use termute_core::ports::PtyError;
 
         // A child that died on its own (ESRCH) is the goal, not a failure.
         assert!(reconcile_kill(Ok(())).is_ok());

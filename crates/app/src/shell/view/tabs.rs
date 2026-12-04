@@ -8,9 +8,9 @@ use std::time::SystemTime;
 
 use iced::widget::{button, column, container, mouse_area, row, text, text_input, tooltip};
 use iced::{Color, Element, Fill};
-use termherd_core::workspace::Tab;
+use termute_core::workspace::Tab;
 
-use termherd_core::ClaudeColor;
+use termute_core::ClaudeColor;
 
 use super::modals::modal_card;
 use super::style::{
@@ -231,7 +231,7 @@ impl Shell {
     /// The hover card for a tab. A tab that resumes a browsed session shows the
     /// [`session_card`] the sidebar does, with the live [`CardFacts`] of its first
     /// pane — one derive (the core resolves the record via
-    /// [`termherd_core::App::tab_record`]), no divergent formatting. A shell or a
+    /// [`termute_core::App::tab_record`]), no divergent formatting. A shell or a
     /// fresh, not-yet-scanned session has no record, so it falls back to a minimal
     /// card with the full title and the working directory it runs in, under the
     /// same live facts.
@@ -251,8 +251,8 @@ impl Shell {
             .sessions
             .get(&first)
             .and_then(|s| s.launch.provider())
-            .filter(|&p| p != termherd_core::Provider::Claude)
-            .map(termherd_core::Provider::display_name);
+            .filter(|&p| p != termute_core::Provider::Claude)
+            .map(termute_core::Provider::display_name);
         let facts = CardFacts {
             provider,
             agent: self.core.peer_name(first),

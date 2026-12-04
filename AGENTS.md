@@ -2,7 +2,7 @@
 
 ## What this is
 
-`termherd` is a Rust replatform of an Electron Claude Code session
+`termute` is a Rust replatform of an Electron Claude Code session
 manager. The product is a **terminal workspace for Claude Code sessions** —
 browse, launch, arrange (tabs + splits), monitor, search — driven from the
 keyboard, on macOS, Windows, and Linux (all three first-class). The restart
@@ -20,7 +20,7 @@ This file holds the rules. The rest loads when the task needs it:
 | Task | Read |
 | --- | --- |
 | Run or observe a build, a second instance, capture state | [`docs/agents/running.md`](docs/agents/running.md) |
-| Drive termherd over MCP, or change the bridge | [`docs/agents/mcp.md`](docs/agents/mcp.md) |
+| Drive termute over MCP, or change the bridge | [`docs/agents/mcp.md`](docs/agents/mcp.md) |
 | Why a rule below exists, before relaxing it | [`docs/agents/lessons.md`](docs/agents/lessons.md) |
 | Mutation testing, CI waits, board ids, git and lint traps | [`docs/agents/tooling.md`](docs/agents/tooling.md) |
 | Code under `crates/app/` | [`crates/app/AGENTS.md`](crates/app/AGENTS.md) |
@@ -31,10 +31,10 @@ This file holds the rules. The rest loads when the task needs it:
 ## Commands
 
 ```bash
-cargo run -p termherd-app          # run the app
+cargo run -p termute-app          # run the app
 cargo test --workspace             # all tests
-cargo test -p termherd-core        # tests for one crate
-cargo test -p termherd-core workspace::tests::split_wraps_leaf  # one test by path
+cargo test -p termute-core        # tests for one crate
+cargo test -p termute-core workspace::tests::split_wraps_leaf  # one test by path
 
 # CI gates — mirror locally before pushing (CI runs all of these and they are blocking)
 cargo fmt --all --check
@@ -91,7 +91,7 @@ app  ──►  core  ◄──  adapters          (adapters depend on core, nev
   via the `claude` codec; implements `core::ports::ProjectScanner`).
 - `crates/pty` — terminal adapter (`portable-pty` + `alacritty_terminal`);
   implements `core::ports::PtyHost`.
-- `crates/mcp` — the stdio MCP server binary (`termherd-mcp`) and the pure
+- `crates/mcp` — the stdio MCP server binary (`termute-mcp`) and the pure
   settings-option catalogue; depends on `core` alone, and `app` links
   its library for the live bridge's option tools.
 - `crates/private-fs` — owner-only files and directories (`0600` / `0700`),
@@ -102,7 +102,7 @@ app  ──►  core  ◄──  adapters          (adapters depend on core, nev
   `scripts/check-crate-deps.sh` holds an edge no crate uses.
 - Unbuilt: the `store` adapter (Should, PRD rev. 4), and the IDE bridge
   `docs/ARCHITECTURE.md` §7 sketches
-  (`F-mcp-ide-bridge`, termherd as an MCP *client* — not `crates/mcp`).
+  (`F-mcp-ide-bridge`, termute as an MCP *client* — not `crates/mcp`).
 
 When adding code, ask: *which crate does this belong in?* If the answer is
 "`core` should call this adapter directly," the answer is wrong — add a port
@@ -131,9 +131,9 @@ it only via channels. There is no shared `&mut Session`. The GUI thread owns
 `core::App` and applies events single-threaded. This is the structural fix for
 the `realSessionId` race (Q6 in `docs/PRD.md` §4) — keep it.
 
-## Driving termherd over MCP
+## Driving termute over MCP
 
-A Claude session launched from termherd gets the live bridge in its
+A Claude session launched from termute gets the live bridge in its
 `mcpServers` (loopback, per-session token). The calling rules travel with the
 server — its instructions and each tool's description — so an agent outside
 this repo reads them too. The four that cost the most when missed: act →
@@ -323,7 +323,7 @@ Three layers, each owning one thing — no item lives fully in two places:
   for **priority and order**: `Horizon` (Now / Next / Later / Parked /
   Shipped), `Class`, `Effort`, `Severity`. Edit these there, not in a file;
   `.roadmap/config.toml` declares none of them on purpose. Its own `area` axis
-  is a coarser vocabulary than the `area:*` labels: what part of termherd a
+  is a coarser vocabulary than the `area:*` labels: what part of termute a
   feature changes, not a label to triage by.
 
 ### Priority scheme

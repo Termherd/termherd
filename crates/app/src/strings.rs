@@ -5,7 +5,7 @@
 //! user-facing literal should live in the view/shell code. Static labels are
 //! `const`s; strings built from runtime values are functions.
 
-use termherd_core::{ClaudeColor, CommandRefusal, SessionStatus};
+use termute_core::{ClaudeColor, CommandRefusal, SessionStatus};
 
 // --- Sidebar ---
 pub const SEARCH_PLACEHOLDER: &str = "Search…";
@@ -239,7 +239,7 @@ pub fn claude_command_refused(line: &str, reason: &str) -> String {
     format!("“{line}” was not typed: {reason}.")
 }
 
-/// Confirmation before termherd types a slash command into a Claude session.
+/// Confirmation before termute types a slash command into a Claude session.
 /// Quotes the exact line, so what the user approves is what is typed.
 #[must_use]
 pub fn claude_command_prompt(line: &str, title: &str) -> String {
@@ -291,7 +291,7 @@ pub fn dock_badge(waiting: usize) -> Option<String> {
 /// them all.
 #[must_use]
 pub fn quit_prompt(live: usize, unsaved_doc: Option<&str>) -> String {
-    let mut prompt = "Quit TermHerd?".to_string();
+    let mut prompt = "Quit Termute?".to_string();
     if let Some(doc) = unsaved_doc {
         prompt.push_str(&format!(" Unsaved changes to “{doc}” will be lost."));
     }
@@ -362,7 +362,7 @@ mod tests {
     fn the_quit_prompt_counts_one_session_in_the_singular() {
         assert_eq!(
             quit_prompt(1, None),
-            "Quit TermHerd? 1 open session will be force-stopped — any running work is lost."
+            "Quit Termute? 1 open session will be force-stopped — any running work is lost."
         );
     }
 
@@ -414,19 +414,19 @@ mod tests {
 
     #[test]
     fn the_quit_prompt_names_each_cost_it_has_and_no_other() {
-        assert_eq!(quit_prompt(0, None), "Quit TermHerd?");
+        assert_eq!(quit_prompt(0, None), "Quit Termute?");
         assert_eq!(
             quit_prompt(0, Some("notes.md")),
-            "Quit TermHerd? Unsaved changes to “notes.md” will be lost."
+            "Quit Termute? Unsaved changes to “notes.md” will be lost."
         );
         assert_eq!(
             quit_prompt(2, Some("notes.md")),
-            "Quit TermHerd? Unsaved changes to “notes.md” will be lost. \
+            "Quit Termute? Unsaved changes to “notes.md” will be lost. \
              2 open sessions will be force-stopped — any running work is lost."
         );
         assert_eq!(
             quit_prompt(2, None),
-            "Quit TermHerd? 2 open sessions will be force-stopped — any running work is lost."
+            "Quit Termute? 2 open sessions will be force-stopped — any running work is lost."
         );
     }
 
@@ -434,7 +434,7 @@ mod tests {
     fn the_agent_line_carries_the_name_itself() {
         // The card's line is the only place a human reads the name, so a label
         // that dropped it would leave a bare "Agent:" nothing else catches.
-        assert!(agent_name("termherd-b0").ends_with("termherd-b0"));
+        assert!(agent_name("termute-b0").ends_with("termute-b0"));
     }
 
     #[test]

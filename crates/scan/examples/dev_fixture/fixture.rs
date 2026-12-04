@@ -17,7 +17,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use rusqlite::{Connection, params};
 use serde_json::{Value, json};
-use termherd_claude::path::encode_project_path;
+use termute_claude::path::encode_project_path;
 
 /// The Claude Code version and model the transcripts claim, after a live
 /// capture's `version` and `message.model`.
@@ -223,7 +223,7 @@ pub const ANTIGRAVITY_SESSIONS: &[AntigravitySession] = &[
 
 /// Write the repositories under `<root>/repos`, Claude's data under
 /// `<root>/claude` (for `CLAUDE_CONFIG_DIR`), and Antigravity's data under
-/// `<root>/antigravity` (for `TERMHERD_ANTIGRAVITY_DIR`), every session dated
+/// `<root>/antigravity` (for `TERMUTE_ANTIGRAVITY_DIR`), every session dated
 /// from `now`. Returns each Claude session's transcript, in [`SESSIONS`] order.
 pub fn write(root: &Path, now: SystemTime) -> io::Result<Vec<PathBuf>> {
     let claude_dir = root.join("claude");

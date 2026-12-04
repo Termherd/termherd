@@ -1,6 +1,6 @@
 # Driving the keyboard
 
-Two tools reach TermHerd's **own interface** — the sidebar, the tab strip, the
+Two tools reach Termute's **own interface** — the sidebar, the tab strip, the
 overlays — rather than a terminal. Typing *into* a session stays
 `run_in_session`'s job.
 
@@ -14,8 +14,8 @@ the resulting `focused_handle`.
 
 `press_keys` names keys as the
 [chord syntax](../reference/keyboard.md#chord-syntax) does. A chord bound to
-nothing reaches the focused terminal through TermHerd's own key encoder, so
-`"pageup"` or `"shift+f5"` there shows the bytes TermHerd sends for that key.
+nothing reaches the focused terminal through Termute's own key encoder, so
+`"pageup"` or `"shift+f5"` there shows the bytes Termute sends for that key.
 An arrow follows the cursor-key mode the program asked for, so `"up"` sends
 `ESC O A` in vim and `ESC [ A` at a shell prompt that leaves that mode off.
 `"alt+."` sends `ESC .`: off macOS Alt is always Meta, and on macOS a
@@ -145,7 +145,7 @@ cannot tell how far it got.
 
 The action catalogue — less the `activate-tab-N` family, which `run_action`
 accepts all the same — is published by the [stdio server](./stdio.md) at
-`termherd://keys/schema`; the live bridge serves tools only, so its `run_action`
+`termute://keys/schema`; the live bridge serves tools only, so its `run_action`
 error message carries the syntax instead.
 
 ## Example: verify a keyboard gesture end to end

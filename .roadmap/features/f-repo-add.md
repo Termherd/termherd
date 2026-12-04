@@ -14,7 +14,7 @@ appear, and the `$` / 🤖 launch buttons beside a project header — exactly th
 gesture you want for it — are out of reach. This adds the missing half.
 
 The change is one line of model and one of consequence. `RepoMeta`, already
-keyed by real project path in `~/.termherd/metadata.json` and already written
+keyed by real project path in `~/.termute/metadata.json` and already written
 to grow, gains a `declared` flag orthogonal to its star; and the sidebar stops
 being a pure function of the scan:
 

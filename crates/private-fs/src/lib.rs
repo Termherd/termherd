@@ -1,4 +1,4 @@
-//! Owner-only files and directories: what termherd writes that nobody else on
+//! Owner-only files and directories: what termute writes that nobody else on
 //! the machine may read or plant. One home for the permission fork, so every
 //! writer of a private file gets the same rules rather than its own copy.
 

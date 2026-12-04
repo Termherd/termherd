@@ -5,14 +5,14 @@
 //! `crate::macos` are the only homes for `cfg(target_os)` in the app crate — OS
 //! divergence is quarantined here rather than scattered through the shell.
 
-use termherd_core::ports::PtyError;
+use termute_core::ports::PtyError;
 
 use super::super::notify_click::ClickSlot;
 
 /// macOS bundle identifier (matches `Cargo.toml`'s packager `identifier`).
-/// Used to attribute desktop notifications to TermHerd; see [`notify`].
+/// Used to attribute desktop notifications to Termute; see [`notify`].
 #[cfg(target_os = "macos")]
-const MACOS_BUNDLE_ID: &str = "dev.termherd";
+const MACOS_BUNDLE_ID: &str = "dev.termute";
 
 /// Show `waiting` on the Dock icon, or clear it at zero. Only macOS has a
 /// Dock; `update` runs on the main thread AppKit needs.
@@ -103,7 +103,7 @@ fn launch(mut cmd: std::process::Command) -> Result<(), PtyError> {
 /// block on a full pipe, killable only from outside.
 ///
 /// **The child is not reaped.** Like its `open_url` / `notify` siblings the
-/// handle is dropped, so on Unix each spawn leaves an entry until termherd
+/// handle is dropped, so on Unix each spawn leaves an entry until termute
 /// exits. It matters more here than there: `open` and `xdg-open` return in
 /// milliseconds, where an editor this *launches* can outlive the click by
 /// hours. Waiting would cost a parked thread per open — worse than the entry it
@@ -355,7 +355,7 @@ mod tests {
         // The failure test below cannot tell "spawned the wrong thing" from
         // "spawned the right thing": only an observable side effect can, and a
         // copy is the smallest one every host can perform.
-        let dir = std::env::temp_dir().join(format!("termherd-spawn-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("termute-spawn-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("temp dir");
         let (from, to) = (dir.join("clicked.txt"), dir.join("opened.txt"));
         let payload = b"opened".as_slice();
@@ -406,7 +406,7 @@ mod tests {
         // The caller turns this error into a desktop notification: a typo in
         // `settings.json` must reach the only person who can fix it, since a
         // click that opens nothing looks exactly like a click that missed.
-        let outcome = spawn_editor("termherd-no-such-editor-b7c1", &["{path}".to_owned()]);
+        let outcome = spawn_editor("termute-no-such-editor-b7c1", &["{path}".to_owned()]);
         assert!(matches!(outcome, Err(PtyError::Io(_))));
     }
 }

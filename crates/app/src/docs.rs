@@ -2,7 +2,7 @@
 //! plan files under `~/.claude/plans`, the global `~/.claude/CLAUDE.md`, and a
 //! `CLAUDE.md` for each known project that has one; reads a file on demand; and
 //! writes one back atomically, but only within the narrow write-scope enforced
-//! by [`termherd_core::docscope`] (ADR 0001). A file adapter owned by the
+//! by [`termute_core::docscope`] (ADR 0001). A file adapter owned by the
 //! shell, like [`crate::settings`].
 
 use std::path::{Path, PathBuf};
@@ -97,7 +97,7 @@ pub enum SaveError {
 /// Drives whether the viewer offers a Save action.
 #[must_use]
 pub fn is_writable(path: &Path, claude: Option<&ClaudeDir>) -> bool {
-    termherd_core::docscope::is_writable(path, &boundary(claude))
+    termute_core::docscope::is_writable(path, &boundary(claude))
 }
 
 /// Refuses a path outside the scope and a file changed since `open_mtime`
@@ -108,7 +108,7 @@ pub fn save(
     open_mtime: Option<SystemTime>,
     claude: Option<&ClaudeDir>,
 ) -> Result<SystemTime, SaveError> {
-    use termherd_core::docscope::{SaveDecision, decide_save};
+    use termute_core::docscope::{SaveDecision, decide_save};
 
     if !is_writable(path, claude) {
         return Err(SaveError::OutOfScope);
@@ -133,8 +133,8 @@ fn atomic_write(path: &Path, contents: &str) -> std::io::Result<()> {
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let temp = directory.join(format!(".{file_name}.termherd.tmp"));
-    termherd_private_fs::write_file(&temp, contents)?;
+    let temp = directory.join(format!(".{file_name}.termute.tmp"));
+    termute_private_fs::write_file(&temp, contents)?;
     if let Ok(original) = std::fs::metadata(path) {
         std::fs::set_permissions(&temp, original.permissions())?;
     }
@@ -180,7 +180,7 @@ mod tests {
     #[test]
     fn last_component_handles_both_separators() {
         assert_eq!(last_component("/home/me/proj"), "proj");
-        assert_eq!(last_component(r"C:\projets\termherd"), "termherd");
+        assert_eq!(last_component(r"C:\projets\termute"), "termute");
         assert_eq!(last_component("/trailing/slash/"), "slash");
     }
 
@@ -224,11 +224,11 @@ mod tests {
         // default mode, it would open a private memory file to everyone.
         let dir = tempfile::tempdir().expect("tempdir");
         let path = dir.path().join("CLAUDE.md");
-        termherd_private_fs::write_file(&path, "secret").expect("seed");
+        termute_private_fs::write_file(&path, "secret").expect("seed");
 
         atomic_write(&path, "still secret").expect("save");
 
-        assert!(termherd_private_fs::is_private(&path).expect("stat"));
+        assert!(termute_private_fs::is_private(&path).expect("stat"));
         assert_eq!(
             std::fs::read_to_string(&path).expect("read"),
             "still secret"
@@ -257,7 +257,7 @@ mod tests {
 
         atomic_write(&path, "fresh").expect("save");
 
-        assert!(termherd_private_fs::is_private(&path).expect("stat"));
+        assert!(termute_private_fs::is_private(&path).expect("stat"));
     }
 
     #[test]
@@ -308,7 +308,7 @@ mod tests {
             .iter()
             .find(|d| d.kind == DocKind::ProjectMemory)
             .expect("project memory discovered");
-        assert!(termherd_core::docscope::is_writable(
+        assert!(termute_core::docscope::is_writable(
             &entry.path,
             &dir.path().join(".claude"),
         ));

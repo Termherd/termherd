@@ -19,9 +19,9 @@
 use std::fs;
 use std::path::PathBuf;
 
-use termherd_core::PathRoots;
-use termherd_core::ports::PathResolver;
-use termherd_scan::FsPathResolver;
+use termute_core::PathRoots;
+use termute_core::ports::PathResolver;
+use termute_scan::FsPathResolver;
 
 /// A repo holding a real document and a real program.
 fn repo() -> (tempfile::TempDir, PathBuf) {
@@ -63,11 +63,11 @@ fn a_document_name_pointing_at_a_program_is_judged_as_the_program() {
         "what policy judges is what the opener would reach"
     );
     assert!(
-        termherd_core::paths::runs_on_open(&found.real),
+        termute_core::paths::runs_on_open(&found.real),
         "so it is refused"
     );
     assert!(
-        !termherd_core::paths::runs_on_open(&found.path),
+        !termute_core::paths::runs_on_open(&found.path),
         "judging the name instead would have waved it through — this is the \
          assertion that pins why the resolver reports two paths and not one"
     );
@@ -83,7 +83,7 @@ fn a_symlink_to_an_ordinary_document_stays_openable() {
     let found = FsPathResolver::with_home(None)
         .resolve("alias.md", &roots(&repo))
         .expect("resolves");
-    assert!(!termherd_core::paths::runs_on_open(&found.real));
+    assert!(!termute_core::paths::runs_on_open(&found.real));
 }
 
 #[test]

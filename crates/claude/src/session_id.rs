@@ -1,9 +1,9 @@
 //! The shape of a Claude session id, checked wherever one is about to become
-//! an argument on the `claude` command line termherd types into a shell.
+//! an argument on the `claude` command line termute types into a shell.
 
 /// Whether `id` is a well-formed Claude session id: the charset Claude Code
 /// mints (`[A-Za-z0-9_-]`), non-empty, and not starting with `-`. A session id
-/// becomes the `--resume <id>` termherd types into the shell, so anything
+/// becomes the `--resume <id>` termute types into the shell, so anything
 /// outside this charset is refused rather than trusted in a shell grammar that
 /// differs per platform — and a leading `-` (e.g. `--help`, `-rf`) is refused
 /// too, since `claude` would parse it as a flag rather than the value.

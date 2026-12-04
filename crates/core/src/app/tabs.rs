@@ -4,7 +4,7 @@
 use crate::browser::{SessionRecord, project_label};
 use crate::claude_command::{CommandKind, PromptInput};
 use crate::snapshot::SessionKind;
-use termherd_claude::color::ClaudeColor;
+use termute_claude::color::ClaudeColor;
 
 use super::*;
 
@@ -28,10 +28,10 @@ pub struct ClosedTab {
 /// Who a pane's colour belongs to, and so how it is changed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ColorKeeper {
-    /// Claude Code records it; termherd changes it by typing `/color`.
+    /// Claude Code records it; termute changes it by typing `/color`.
     Claude,
-    /// Claude knows nothing of the pane; termherd stores it on the tab.
-    Termherd,
+    /// Claude knows nothing of the pane; termute stores it on the tab.
+    Termute,
 }
 
 impl App {
@@ -245,7 +245,7 @@ impl App {
     }
 
     /// Who keeps the colour of the live pane `session`: Claude while the pane
-    /// runs the Claude it was launched for, termherd for a shell — including
+    /// runs the Claude it was launched for, termute for a shell — including
     /// the shell a Claude launch is left at once its Claude has exited. Decided
     /// by [`LiveSession::runs_claude`], the rule that decides whether a Claude
     /// command may be typed, so `/color` is never typed into a shell.
@@ -254,7 +254,7 @@ impl App {
         Some(if self.sessions.get(&session)?.runs_claude() {
             ColorKeeper::Claude
         } else {
-            ColorKeeper::Termherd
+            ColorKeeper::Termute
         })
     }
 
@@ -277,13 +277,13 @@ impl App {
         let transcript = || self.session_record(session)?.digest.agent_color;
         let color = match self.color_keeper(session)? {
             ColorKeeper::Claude => transcript(),
-            ColorKeeper::Termherd => picked.or_else(transcript),
+            ColorKeeper::Termute => picked.or_else(transcript),
         };
         color.filter(|color| *color != ClaudeColor::Default)
     }
 
     /// Whether a colour can be picked for `session` now, and who would keep
-    /// it: termherd always can; Claude only while it could take `/color`, its
+    /// it: termute always can; Claude only while it could take `/color`, its
     /// prompt being `prompt` as the screen shows it.
     ///
     /// # Errors
@@ -302,18 +302,18 @@ impl App {
             ColorKeeper::Claude => self
                 .claude_command_check(session, CommandKind::Color, prompt)
                 .map(|()| ColorKeeper::Claude),
-            ColorKeeper::Termherd => Ok(ColorKeeper::Termherd),
+            ColorKeeper::Termute => Ok(ColorKeeper::Termute),
         }
     }
 
-    /// Store `color` on the tab at `index` if termherd keeps its focused
+    /// Store `color` on the tab at `index` if termute keeps its focused
     /// pane's colour; a Claude pane's is Claude's alone. A pure recolour: no
     /// effect either way.
     pub(super) fn set_tab_color(&mut self, index: usize, color: ClaudeColor) -> Vec<Effect> {
         let keeper = self
             .tab_focused_session(index)
             .and_then(|focused| self.color_keeper(focused));
-        if keeper == Some(ColorKeeper::Termherd)
+        if keeper == Some(ColorKeeper::Termute)
             && let Some(tab) = self.workspace.tabs.get_mut(index)
         {
             tab.color = Some(color);
@@ -664,7 +664,7 @@ mod tests {
         });
         app.apply(Event::SessionFileRead {
             session: id,
-            file: Some(termherd_claude::session_file::SessionFile {
+            file: Some(termute_claude::session_file::SessionFile {
                 pid: 42,
                 name: None,
                 session_id: Some("after".into()),
@@ -827,19 +827,19 @@ mod tests {
     }
 
     #[test]
-    fn claude_keeps_a_claude_panes_colour_and_termherd_a_shells() {
+    fn claude_keeps_a_claude_panes_colour_and_termute_a_shells() {
         let mut app = App::new();
         let claude = launch_claude(&mut app);
         let shell = launch(&mut app, "sh");
         assert_eq!(app.color_keeper(claude), Some(ColorKeeper::Claude));
-        assert_eq!(app.color_keeper(shell), Some(ColorKeeper::Termherd));
+        assert_eq!(app.color_keeper(shell), Some(ColorKeeper::Termute));
         assert_eq!(app.color_keeper(sid(99)), None);
     }
 
     #[test]
     fn a_claude_launch_whose_claude_exited_is_coloured_like_a_shell() {
         // Its pane is back at the shell `claude` ran in: `/color` typed there
-        // would run as a command, so termherd keeps the colour instead.
+        // would run as a command, so termute keeps the colour instead.
         let mut app = App::new();
         let pane = launch_claude(&mut app);
         let job = ForegroundJob {
@@ -858,7 +858,7 @@ mod tests {
             session: pane,
             job: None,
         });
-        assert_eq!(app.color_keeper(pane), Some(ColorKeeper::Termherd));
+        assert_eq!(app.color_keeper(pane), Some(ColorKeeper::Termute));
         pick(&mut app, 0, ClaudeColor::Green);
         assert_eq!(app.tab_color(0), Some(ClaudeColor::Green));
     }
@@ -869,7 +869,7 @@ mod tests {
         let shell = launch(&mut app, "sh");
         let claude = launch_claude(&mut app);
         let empty = PromptInput::Empty;
-        assert_eq!(app.color_pick(shell, &empty), Ok(ColorKeeper::Termherd));
+        assert_eq!(app.color_pick(shell, &empty), Ok(ColorKeeper::Termute));
         assert_eq!(
             app.color_pick(claude, &empty),
             Err(CommandRefusal::NotIdle(SessionStatus::Starting))
@@ -910,7 +910,7 @@ mod tests {
     }
 
     #[test]
-    fn a_claude_tab_is_never_given_a_colour_of_termherds_own() {
+    fn a_claude_tab_is_never_given_a_colour_of_termutes_own() {
         // Claude keeps it: a local copy would be a second truth that the next
         // `/color` typed in the session contradicts.
         let mut app = App::new();
@@ -926,7 +926,7 @@ mod tests {
 
     #[test]
     fn a_picked_colour_beats_the_transcript_of_a_claude_run_from_a_shell() {
-        // The shell tab is termherd's to colour even when a Claude runs in it,
+        // The shell tab is termute's to colour even when a Claude runs in it,
         // and picking "none" must clear it rather than reveal Claude's.
         let mut app = App::new();
         let shell = launch(&mut app, "sh");
@@ -940,7 +940,7 @@ mod tests {
         });
         app.apply(Event::SessionFileRead {
             session: shell,
-            file: Some(termherd_claude::session_file::SessionFile {
+            file: Some(termute_claude::session_file::SessionFile {
                 pid: 42,
                 name: None,
                 session_id: Some("inner".into()),

@@ -59,7 +59,7 @@ impl Shell {
         let Some(picked) = picked else {
             return Task::none();
         };
-        let Some(path) = termherd_scan::normalize_repo_path(picked) else {
+        let Some(path) = termute_scan::normalize_repo_path(picked) else {
             // A refusal is a dead end for the user, so it is said out loud
             // rather than swallowed (Q5): a vanished drop is indistinguishable
             // from a broken button.
@@ -79,7 +79,7 @@ impl Shell {
         tracing::info!(repo = %key, via = %via, "repo declared in the sidebar");
         let effects = self
             .core
-            .apply(termherd_core::Event::DeclareRepo(key.to_owned()));
+            .apply(termute_core::Event::DeclareRepo(key.to_owned()));
         Task::batch([self.perform(effects), self.refresh_docs()])
     }
 
@@ -89,7 +89,7 @@ impl Shell {
     pub(super) fn forget_repo_key(&mut self, key: &str, via: RepoGesture) -> Task<Message> {
         let effects = self
             .core
-            .apply(termherd_core::Event::ForgetRepo(key.to_owned()));
+            .apply(termute_core::Event::ForgetRepo(key.to_owned()));
         tracing::info!(
             repo = %key,
             via = %via,

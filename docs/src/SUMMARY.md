@@ -23,7 +23,7 @@
 - [Environment variables](./reference/environment.md)
 - [Troubleshooting](./reference/troubleshooting.md)
 
-# Driving termherd over MCP
+# Driving termute over MCP
 
 - [Two surfaces](./mcp/index.md)
 - [The live bridge](./mcp/live-bridge.md)

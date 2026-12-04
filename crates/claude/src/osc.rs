@@ -129,7 +129,7 @@ fn title_after_glyph(payload: &str) -> Option<&str> {
 /// (`ESC \`), mirroring `/\x1b\](\d+);([^\x07\x1b]*)(?:\x07|\x1b\\)/g`.
 /// Sequences whose numeric code overflows `u32` are ignored.
 ///
-/// Public because Claude's dialect is not the only one termherd reads off a
+/// Public because Claude's dialect is not the only one termute reads off a
 /// terminal: the shell reports its prompt and command boundaries in OSC 133,
 /// decoded by the `pty` adapter. The *scan* is the same wire grammar for both,
 /// so it lives here once rather than being re-derived per dialect.

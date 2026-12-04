@@ -9,7 +9,7 @@
 //!
 //! Like the prompt marks in [`crate::prompt`], this is the *shell's* dialect,
 //! not Claude's: the CLI never writes OSC 7. Only the wire scan is shared
-//! (`termherd_claude::osc::osc_sequences`), which is the sharing that scan's
+//! (`termute_claude::osc::osc_sequences`), which is the sharing that scan's
 //! own doc-comment describes.
 //!
 //! Stateless: the announcement carried by a chunk is decoded from that chunk
@@ -24,11 +24,11 @@
 //! a split and the "new shell / new Claude here" shortcuts launch there, and a
 //! directory chooses which `.envrc`, git config and repo-local tooling apply.
 //! Every integrated terminal carries the same exposure, and the same bound
-//! keeps it honest: termherd only ever *starts* something in that directory in
+//! keeps it honest: termute only ever *starts* something in that directory in
 //! response to the user asking for it, and never reads or writes a file there
 //! off the announcement alone.
 
-use termherd_claude::osc::osc_sequences;
+use termute_claude::osc::osc_sequences;
 
 /// The OSC code a shell reports its working directory under.
 const WORKING_DIRECTORY: u32 = 7;

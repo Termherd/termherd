@@ -62,8 +62,8 @@ code under `crates/app/`. The incidents behind them are in
 
 ## Windows
 
-- **`termherd.exe` stays on the console subsystem.** `windows_subsystem =
-  "windows"` hides the console but makes `termherd mcp-config > file` write
+- **`termute.exe` stays on the console subsystem.** `windows_subsystem =
+  "windows"` hides the console but makes `termute mcp-config > file` write
   an empty file in PowerShell; the manifest's `detached` console policy
   (`build.rs`) hides it instead.
   [Why](../../docs/agents/lessons.md#a-gui-subsystem-loses-powershell-redirects)
@@ -83,5 +83,5 @@ code under `crates/app/`. The incidents behind them are in
 path, the Edit menu that gives Ctrl+Cmd+Space its *Emoji & Symbols* item, the
 Window menu that gives Cmd+M its *Minimize*, the `insertText:` relay that
 turns Character Viewer text winit drops into an input-method commit, the
-`GetURL` Apple Event relay that drops a `termherd://` link into the inbox, and
+`GetURL` Apple Event relay that drops a `termute://` link into the inbox, and
 the Dock badge counting the sessions waiting for the user.

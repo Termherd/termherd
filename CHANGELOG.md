@@ -7,6 +7,20 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed (TermHerd is now Termute)
+
+- **Breaking:** the application is renamed, and nothing is migrated or
+  aliased. Entries below this release keep the name they shipped under.
+  - The binaries are `termute` and `termute-mcp`, the application is
+    `Termute.app`, and its identifier is `dev.termute`: a new application to
+    the system, so remove the old one by hand.
+  - Data lives in `~/.termute`. `~/.termherd` is neither read nor moved; copy
+    `settings.json`, `layout.json` and `metadata.json` across to keep them.
+  - Every `TERMHERD_*` environment variable is now `TERMUTE_*`.
+  - Deep links use `termute://`; `termherd://` is no longer registered.
+  - The MCP server is named `termute`, so a client sees its tools as
+    `mcp__termute__*` and must grant them again.
+
 ### Fixed (a dead pane says it is dead)
 
 - A pane whose shell exited with a failure kept its cursor and looked alive.
@@ -14,14 +28,14 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Enter closes it. Under `cmd.exe` a bare `exit` after a failed command is
   such an exit.
 
-### Added (`termherd mcp-proxy` for Antigravity and non-`--mcp-config` CLIs)
+### Added (`termute mcp-proxy` for Antigravity and non-`--mcp-config` CLIs)
 
-- Added the `termherd mcp-proxy` subcommand, a stdio-to-HTTP bridge that reads
-  `TERMHERD_MCP_CONFIG` (exported into every agent session's PTY environment,
+- Added the `termute mcp-proxy` subcommand, a stdio-to-HTTP bridge that reads
+  `TERMUTE_MCP_CONFIG` (exported into every agent session's PTY environment,
   pointing at the per-session `0600` config file) and forwards JSON-RPC to the
-  parent instance's live bridge. Registering `termherd mcp-proxy` once in `agy`
-  gives Antigravity sessions launched from TermHerd all live workspace tools;
-  outside TermHerd, it serves `settings.json` tools with explicit `initialize`
+  parent instance's live bridge. Registering `termute mcp-proxy` once in `agy`
+  gives Antigravity sessions launched from Termute all live workspace tools;
+  outside Termute, it serves `settings.json` tools with explicit `initialize`
   instructions explaining why the live tools are unavailable.
 
 ### Changed (a polished chrome)
@@ -67,7 +81,7 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added (Antigravity `agy` launch, discovery, and provider badge)
 
-- TermHerd detects installed agent CLIs at startup and shows a `▾` picker beside
+- Termute detects installed agent CLIs at startup and shows a `▾` picker beside
   `✳` on each sidebar project row when `agy` is available, letting you start a
   fresh Antigravity (`✦`) session in that repository (#550, #551).
 - Local Antigravity conversations in `~/.gemini/antigravity-cli/` are discovered
@@ -94,13 +108,13 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The welcome pane and the quit prompt count in real plurals: *1 session in
   1 project*, *1 open session will be force-stopped*.
 
-### Added (`TERMHERD_DATA_DIR`, and `CLAUDE_CONFIG_DIR` honoured)
+### Added (`TERMUTE_DATA_DIR`, and `CLAUDE_CONFIG_DIR` honoured)
 
-- TermHerd now reads `CLAUDE_CONFIG_DIR`, as Claude Code does: with Claude's
+- Termute now reads `CLAUDE_CONFIG_DIR`, as Claude Code does: with Claude's
   data moved elsewhere, the sidebar lists its sessions instead of reporting
   an unreadable `~/.claude/projects`.
-- `TERMHERD_DATA_DIR` moves TermHerd's own files (settings, layout, log,
-  bridge file) out of `~/.termherd`, for the GUI and `termherd-mcp` alike,
+- `TERMUTE_DATA_DIR` moves Termute's own files (settings, layout, log,
+  bridge file) out of `~/.termute`, for the GUI and `termute-mcp` alike,
   without changing the home the shells see (#577).
 
 ### Added (double- and triple-click, by hand and over MCP)
@@ -148,18 +162,18 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   text on every theme. They used fixed colours that fell to about 2:1 on a
   light theme, and the red error to 4.2:1 even on Dark.
 
-### Fixed (no console window beside TermHerd on Windows)
+### Fixed (no console window beside Termute on Windows)
 
-- Launching TermHerd from Explorer or the Start menu on Windows 11 24H2 or
+- Launching Termute from Explorer or the Start menu on Windows 11 24H2 or
   later no longer opens a console window next to it; older Windows versions
   still do. A release build on Windows now logs to
-  `%USERPROFILE%\.termherd\termherd.log`, set aside as `termherd.log.old` at
-  the first launch after it reaches 5 MB. `termherd mcp-config` is unchanged,
+  `%USERPROFILE%\.termute\termute.log`, set aside as `termute.log.old` at
+  the first launch after it reaches 5 MB. `termute mcp-config` is unchanged,
   in every shell (#405).
 
 ### Fixed (Windows panes know their Claude)
 
-- On Windows, TermHerd now finds the Claude running in a pane, by walking the
+- On Windows, Termute now finds the Claude running in a pane, by walking the
   process tree below the pane's shell. `copy-agent-name` copies its agent
   name, the tab hover card shows its `Agent:` line, and `list_sessions` /
   `snapshot` report its `pid`, peer name and session id instead of `null`.

@@ -9,22 +9,22 @@ Open the app you installed:
 
 | Platform | Launch |
 | --- | --- |
-| **macOS** | **TermHerd** in Applications — Launchpad, Spotlight, or double-click it in Finder. |
-| **Windows** | **TermHerd** in the Start menu, or its desktop shortcut. |
-| **Linux** | **TermHerd** in your application menu (`.deb`), or run the `.AppImage` directly. |
+| **macOS** | **Termute** in Applications — Launchpad, Spotlight, or double-click it in Finder. |
+| **Windows** | **Termute** in the Start menu, or its desktop shortcut. |
+| **Linux** | **Termute** in your application menu (`.deb`), or run the `.AppImage` directly. |
 
 Prefer the terminal? The bare command-line binary is on your `PATH` as
-`termherd`, and from a clone it is one command:
+`termute`, and from a clone it is one command:
 
 ```bash
-termherd                      # the installed bare binary
-cargo run -p termherd-app     # from a clone
+termute                      # the installed bare binary
+cargo run -p termute-app     # from a clone
 ```
 
 If you have not installed it yet, see [Installation](./installation.md).
 
 The window opens on the workspace: the **sidebar** on the left, listing every
-Claude session TermHerd found by walking `~/.claude/projects`, grouped by
+Claude session Termute found by walking `~/.claude/projects`, grouped by
 project — plus any repository you added by hand; the **tab strip** across the
 top; the focused **terminal** filling the rest.
 
@@ -41,7 +41,7 @@ give both columns; the full vocabulary is in
 ## 2. Open a session
 
 Click a project in the sidebar to expand it, then click a session to open it in
-a tab. TermHerd resumes it through the Claude CLI.
+a tab. Termute resumes it through the Claude CLI.
 
 From the keyboard, with a terminal focused:
 
@@ -82,7 +82,7 @@ not. [Status and attention](../workspace/status.md).
 
 ## 5. Let a session drive the workspace
 
-A Claude session **launched from TermHerd** already has the MCP control surface
+A Claude session **launched from Termute** already has the MCP control surface
 wired in. Ask it, inside that session:
 
 > Split this pane, run `cargo test` in the new one, wait for it to finish, and
@@ -90,12 +90,12 @@ wired in. Ask it, inside that session:
 
 It will call `split_pane` → `run_in_session` → `wait_for_status` →
 `read_terminal`. That act → wait → observe loop, and everything else the
-session can reach, is in [Driving termherd over MCP](../mcp/index.md).
+session can reach, is in [Driving termute over MCP](../mcp/index.md).
 
 ## 6. Make it yours
 
-There is no settings panel yet: edit `~/.termherd/settings.json`
-(`%USERPROFILE%\.termherd\settings.json` on Windows) and restart. Shell, theme,
+There is no settings panel yet: edit `~/.termute/settings.json`
+(`%USERPROFILE%\.termute\settings.json` on Windows) and restart. Shell, theme,
 terminal colours and font size, close-confirmation policy, sidebar density, GIF
 recording budget, the editor a clicked file path opens in, and every key
 binding live there — [full reference](../reference/settings.md).

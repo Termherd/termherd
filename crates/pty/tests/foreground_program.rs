@@ -8,9 +8,9 @@ use std::sync::Arc;
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
-use termherd_core::ports::PtyHost;
-use termherd_core::{App, Effect, Event, Launch, LaunchSpec, Placement, SessionStatus};
-use termherd_pty::{EventSink, Palette, PrivateFiles, PtyEvent, PtyManager, Shell};
+use termute_core::ports::PtyHost;
+use termute_core::{App, Effect, Event, Launch, LaunchSpec, Placement, SessionStatus};
+use termute_pty::{EventSink, Palette, PrivateFiles, PtyEvent, PtyManager, Shell};
 
 /// Claude's idle title, which retires the foreground poll as a source of
 /// status: what a `claude` typed by hand into this shell leaves behind.

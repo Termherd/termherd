@@ -6,9 +6,9 @@ status = "todo"
 target = ["Could"]
 +++
 
-More than one termherd window, and tabs that travel between them.
+More than one termute window, and tabs that travel between them.
 
-More than one termherd window, and tabs that travel between them. Filed as
+More than one termute window, and tabs that travel between them. Filed as
 three issues in dependency order: **#149** opens a second window
 (`mod+shift+n`) — architectural, since the shell is built on
 `iced::application` (single-window) and would convert to `iced::daemon`;

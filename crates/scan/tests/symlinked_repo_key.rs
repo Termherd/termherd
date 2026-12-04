@@ -18,8 +18,8 @@
 use std::fs;
 use std::path::Path;
 
-use termherd_core::ports::ProjectScanner;
-use termherd_scan::{FsScanner, normalize_repo_path};
+use termute_core::ports::ProjectScanner;
+use termute_scan::{FsScanner, normalize_repo_path};
 
 fn as_key(path: &Path) -> String {
     path.display().to_string().replace('\\', "/")

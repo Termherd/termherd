@@ -6,7 +6,7 @@
 
 ## Context
 
-`termherd` lets the user browse their Claude plans and memory: the global
+`termute` lets the user browse their Claude plans and memory: the global
 `~/.claude/CLAUDE.md`, plan files under `~/.claude/plans/`, and each project's
 own `CLAUDE.md`. The browse/read slice shipped first; the point of the Must is
 to let the user *edit* these in-app.
@@ -14,7 +14,7 @@ to let the user *edit* these in-app.
 Editing means writing. Two constraints collide:
 
 - PRD §"Security" scopes filesystem access to `~/.claude` **read-only** and
-  `~/.termherd` read/write, and explicitly forbids `~/.claude/ide` writes in v1.
+  `~/.termute` read/write, and explicitly forbids `~/.claude/ide` writes in v1.
 - A live Claude process may write `CLAUDE.md` or a plan file at any moment, so
   a naive last-writer-wins save risks silently clobbering its changes.
 

@@ -6,9 +6,9 @@
 use iced::advanced::widget::{operate, operation::focusable};
 use iced::keyboard::{Key, key::Named};
 use iced::{Task, keyboard};
-use termherd_core::workspace::{Direction, SplitDir, Step};
-use termherd_core::{Action, ClaudeCommand, ScrollTarget, keymap};
-use termherd_pty::{KeyMods, TermKey};
+use termute_core::workspace::{Direction, SplitDir, Step};
+use termute_core::{Action, ClaudeCommand, ScrollTarget, keymap};
+use termute_pty::{KeyMods, TermKey};
 
 use super::claude_command::CLAUDE_DESKTOP_EXISTS;
 use super::input::{chord_of, key_mods, numpad_char, sends_meta, to_term_key};
@@ -280,9 +280,9 @@ impl Shell {
             // Zoom re-derives the grid geometry, so the focused terminal is
             // resized like on a window resize; other tabs catch up on
             // focus, the existing convention.
-            Action::ZoomIn => self.zoom(termherd_core::Zoom::In),
-            Action::ZoomOut => self.zoom(termherd_core::Zoom::Out),
-            Action::ZoomReset => self.zoom(termherd_core::Zoom::Reset),
+            Action::ZoomIn => self.zoom(termute_core::Zoom::In),
+            Action::ZoomOut => self.zoom(termute_core::Zoom::Out),
+            Action::ZoomReset => self.zoom(termute_core::Zoom::Reset),
             // Number-row jump straight to a tab. An index past the
             // open tabs is absorbed by `core` as a no-op.
             Action::ActivateTab(index) => self.activate_tab(index),
@@ -320,7 +320,7 @@ impl Shell {
     /// Split the focused pane, then resize: the original leaf drops to half its
     /// area and the new one spawns at a default grid, both needing correction.
     fn split_pane(&mut self, dir: SplitDir) -> Task<Message> {
-        let effects = self.core.apply(termherd_core::Event::SplitFocused(dir));
+        let effects = self.core.apply(termute_core::Event::SplitFocused(dir));
         Task::batch([self.perform(effects), self.resize_panes()])
     }
 
@@ -348,9 +348,9 @@ impl Shell {
     /// wrapping. Focus alone changes no geometry, so no resize follows.
     fn focus_neighbour_pane(&mut self, next: bool) -> Task<Message> {
         let event = if next {
-            termherd_core::Event::FocusNextPane
+            termute_core::Event::FocusNextPane
         } else {
-            termherd_core::Event::FocusPrevPane
+            termute_core::Event::FocusPrevPane
         };
         let effects = self.core.apply(event);
         self.perform(effects)
@@ -359,7 +359,7 @@ impl Shell {
     /// Move pane focus one step in a spatial direction (FR6). Like [`focus_pane`]
     /// it changes no geometry, so no resize follows.
     fn focus_dir(&mut self, dir: Direction) -> Task<Message> {
-        let effects = self.core.apply(termherd_core::Event::FocusDir(dir));
+        let effects = self.core.apply(termute_core::Event::FocusDir(dir));
         self.perform(effects)
     }
 
@@ -609,12 +609,12 @@ impl Shell {
             .get(&session)
             .map(|screen| screen.cursor_keys)
             .unwrap_or_default();
-        let Some(bytes) = termherd_pty::key_bytes(term_key, mods, text.as_deref(), cursor) else {
+        let Some(bytes) = termute_pty::key_bytes(term_key, mods, text.as_deref(), cursor) else {
             return (KeyVerdict::Ignored, Task::none());
         };
         let effects = self
             .core
-            .apply(termherd_core::Event::TerminalInput { session, bytes });
+            .apply(termute_core::Event::TerminalInput { session, bytes });
         (KeyVerdict::Typed, self.perform(effects))
     }
 
@@ -649,7 +649,7 @@ impl Shell {
         let Some(session) = self.core.workspace.focused_session() else {
             return Task::none();
         };
-        let effects = self.core.apply(termherd_core::Event::TerminalInput {
+        let effects = self.core.apply(termute_core::Event::TerminalInput {
             session,
             bytes: text.into_bytes(),
         });

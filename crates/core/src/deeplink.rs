@@ -1,6 +1,6 @@
-//! The `termherd://` links termherd answers, read from untrusted input.
+//! The `termute://` links termute answers, read from untrusted input.
 //!
-//! Any web page can hand termherd a link, so whatever this grammar does not
+//! Any web page can hand termute a link, so whatever this grammar does not
 //! name is refused: a parse yields one request or an error, never a partial
 //! reading.
 
@@ -14,8 +14,8 @@ pub enum LinkRequest {
 /// Why a link was refused.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum LinkError {
-    #[error("not a termherd:// link")]
-    NotTermherd,
+    #[error("not a termute:// link")]
+    NotTermute,
     #[error("unknown link action")]
     UnknownAction,
     #[error("the link names no repo")]
@@ -34,12 +34,12 @@ pub enum LinkError {
     NetworkPath,
 }
 
-/// Read a `termherd://` link.
+/// Read a `termute://` link.
 ///
 /// # Errors
 /// Every [`LinkError`]: the link is refused whole.
 pub fn parse(url: &str) -> Result<LinkRequest, LinkError> {
-    let rest = strip_scheme(url).ok_or(LinkError::NotTermherd)?;
+    let rest = strip_scheme(url).ok_or(LinkError::NotTermute)?;
     let rest = rest
         .split_once('#')
         .map_or(rest, |(before, _fragment)| before);
@@ -62,9 +62,9 @@ pub fn parse(url: &str) -> Result<LinkRequest, LinkError> {
     )))
 }
 
-const SCHEME: &str = "termherd://";
+const SCHEME: &str = "termute://";
 
-/// Whether `text` is addressed to termherd, valid or not.
+/// Whether `text` is addressed to termute, valid or not.
 #[must_use]
 pub fn is_link(text: &str) -> bool {
     strip_scheme(text).is_some()
@@ -153,7 +153,7 @@ mod tests {
     #[test]
     fn an_open_link_names_the_repo_to_show() {
         assert_eq!(
-            parse("termherd://open?repo=/Users/me/repo"),
+            parse("termute://open?repo=/Users/me/repo"),
             open("/Users/me/repo")
         );
     }
@@ -161,11 +161,11 @@ mod tests {
     #[test]
     fn the_repo_is_percent_decoded() {
         assert_eq!(
-            parse("termherd://open?repo=%2FUsers%2Fme%2Fmy%20repo"),
+            parse("termute://open?repo=%2FUsers%2Fme%2Fmy%20repo"),
             open("/Users/me/my repo")
         );
         assert_eq!(
-            parse("termherd://open?repo=/tmp/caf%C3%A9"),
+            parse("termute://open?repo=/tmp/caf%C3%A9"),
             open("/tmp/café"),
             "a multi-byte sequence decodes as UTF-8"
         );
@@ -174,14 +174,14 @@ mod tests {
     #[test]
     fn a_plus_is_a_plus_not_a_space() {
         // An HTML href is a URL, not a form body: `+` stands for itself.
-        assert_eq!(parse("termherd://open?repo=/tmp/a+b"), open("/tmp/a+b"));
+        assert_eq!(parse("termute://open?repo=/tmp/a+b"), open("/tmp/a+b"));
     }
 
     #[test]
     fn a_fragment_is_not_part_of_the_repo() {
-        assert_eq!(parse("termherd://open?repo=/r#line-3"), open("/r"));
+        assert_eq!(parse("termute://open?repo=/r#line-3"), open("/r"));
         assert_eq!(
-            parse("termherd://open?repo=/r%23x"),
+            parse("termute://open?repo=/r%23x"),
             open("/r#x"),
             "an encoded # is a #"
         );
@@ -189,20 +189,20 @@ mod tests {
 
     #[test]
     fn the_scheme_is_case_insensitive() {
-        assert_eq!(parse("TermHerd://open?repo=/r"), open("/r"));
+        assert_eq!(parse("Termute://open?repo=/r"), open("/r"));
     }
 
     #[test]
     fn a_trailing_slash_after_the_action_is_accepted() {
-        // Some Windows browsers hand `termherd://open/?…` over for `termherd://open?…`.
-        assert_eq!(parse("termherd://open/?repo=/r"), open("/r"));
+        // Some Windows browsers hand `termute://open/?…` over for `termute://open?…`.
+        assert_eq!(parse("termute://open/?repo=/r"), open("/r"));
     }
 
     #[test]
     fn a_trailing_slash_on_the_repo_is_dropped() {
-        assert_eq!(parse("termherd://open?repo=/r/"), open("/r"));
+        assert_eq!(parse("termute://open?repo=/r/"), open("/r"));
         assert_eq!(
-            parse("termherd://open?repo=/"),
+            parse("termute://open?repo=/"),
             open("/"),
             "the root keeps its slash"
         );
@@ -211,11 +211,11 @@ mod tests {
     #[test]
     fn a_windows_drive_path_is_absolute() {
         assert_eq!(
-            parse("termherd://open?repo=C:%5CUsers%5Cme"),
+            parse("termute://open?repo=C:%5CUsers%5Cme"),
             open("C:\\Users\\me")
         );
         assert_eq!(
-            parse("termherd://open?repo=C:/Users/me"),
+            parse("termute://open?repo=C:/Users/me"),
             open("C:/Users/me")
         );
     }
@@ -223,34 +223,28 @@ mod tests {
     #[test]
     fn anything_the_grammar_does_not_name_is_refused() {
         let cases = [
-            ("https://open?repo=/r", LinkError::NotTermherd),
-            ("termherd:open?repo=/r", LinkError::NotTermherd),
-            ("termherd://session/abc", LinkError::UnknownAction),
-            ("termherd://open", LinkError::MissingRepo),
-            ("termherd://open?repo=", LinkError::MissingRepo),
-            ("termherd://open?repo=/a&repo=/b", LinkError::DuplicateRepo),
+            ("https://open?repo=/r", LinkError::NotTermute),
+            ("termute:open?repo=/r", LinkError::NotTermute),
+            ("termute://session/abc", LinkError::UnknownAction),
+            ("termute://open", LinkError::MissingRepo),
+            ("termute://open?repo=", LinkError::MissingRepo),
+            ("termute://open?repo=/a&repo=/b", LinkError::DuplicateRepo),
+            ("termute://open?repo=/r&run=ls", LinkError::UnknownParameter),
+            ("termute://open?repo=relative/path", LinkError::RelativeRepo),
+            ("termute://open?repo=-flag", LinkError::RelativeRepo),
+            ("termute://open?repo=C:relative", LinkError::RelativeRepo),
+            ("termute://open?repo=/r%2", LinkError::BadEncoding),
+            ("termute://open?repo=/r%zz", LinkError::BadEncoding),
+            ("termute://open?repo=/r%FF", LinkError::BadEncoding),
+            ("termute://open?repo=/r%00", LinkError::ControlCharacter),
+            ("termute://open?repo=/r%0Als", LinkError::ControlCharacter),
+            ("termute://open?repo=//host/share", LinkError::NetworkPath),
             (
-                "termherd://open?repo=/r&run=ls",
-                LinkError::UnknownParameter,
-            ),
-            (
-                "termherd://open?repo=relative/path",
-                LinkError::RelativeRepo,
-            ),
-            ("termherd://open?repo=-flag", LinkError::RelativeRepo),
-            ("termherd://open?repo=C:relative", LinkError::RelativeRepo),
-            ("termherd://open?repo=/r%2", LinkError::BadEncoding),
-            ("termherd://open?repo=/r%zz", LinkError::BadEncoding),
-            ("termherd://open?repo=/r%FF", LinkError::BadEncoding),
-            ("termherd://open?repo=/r%00", LinkError::ControlCharacter),
-            ("termherd://open?repo=/r%0Als", LinkError::ControlCharacter),
-            ("termherd://open?repo=//host/share", LinkError::NetworkPath),
-            (
-                "termherd://open?repo=%2F%2Fhost%2Fshare",
+                "termute://open?repo=%2F%2Fhost%2Fshare",
                 LinkError::NetworkPath,
             ),
             (
-                "termherd://open?repo=/%5Chost%5Cshare",
+                "termute://open?repo=/%5Chost%5Cshare",
                 LinkError::NetworkPath,
             ),
         ];
@@ -261,10 +255,10 @@ mod tests {
 
     #[test]
     fn a_link_is_told_by_its_scheme_alone() {
-        assert!(is_link("termherd://open?repo=/r"));
-        assert!(is_link("TERMHERD://anything"), "valid or not");
-        assert!(!is_link("https://termherd.dev"));
-        assert!(!is_link("termherd:"));
+        assert!(is_link("termute://open?repo=/r"));
+        assert!(is_link("TERMUTE://anything"), "valid or not");
+        assert!(!is_link("https://termute.dev"));
+        assert!(!is_link("termute:"));
     }
 
     /// Every byte percent-encoded, so the round trip exercises the decoder on
@@ -283,7 +277,7 @@ mod tests {
         fn any_absolute_path_survives_the_round_trip(
             path in "/[^\\x00-\\x1F\\x7F-\\u{9F}/\\\\]{1,12}(/[^\\x00-\\x1F\\x7F-\\u{9F}/\\\\]{1,12}){0,4}",
         ) {
-            let url = format!("termherd://open?repo={}", encode(&path));
+            let url = format!("termute://open?repo={}", encode(&path));
             prop_assert_eq!(parse(&url), open(&path));
         }
     }

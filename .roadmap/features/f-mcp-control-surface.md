@@ -6,10 +6,10 @@ status = "todo"
 target = ["Could"]
 +++
 
-Termherd exposes its own control and orchestration surface as an MCP server.
+Termute exposes its own control and orchestration surface as an MCP server.
 
-Termherd *exposes* an MCP server over its own control/config + orchestration
-surface, driven by the in-app Claude sessions (termherd is the server, the
+Termute *exposes* an MCP server over its own control/config + orchestration
+surface, driven by the in-app Claude sessions (termute is the server, the
 session is the client). Inverse of `F-mcp-ide-bridge`. Filed as #90 (now the
 **tracking epic**). Tortured 🧬 **split** (feature-torture
 `F-mcp-control-surface.md`; design brainstorm
@@ -18,7 +18,7 @@ multiple features separated by the **transport** — config is *stateless* (a
 file), orchestration/perception/synchro need the live `core::App` → an
 in-process **http/sse** server (supersedes the earlier per-session-WS
 assumption; Claude's MCP client speaks `stdio | http/sse`). A first,
-**read-only** stdio slice has landed: `crates/mcp` (`termherd-mcp`),
+**read-only** stdio slice has landed: `crates/mcp` (`termute-mcp`),
 `list_options` + schema resource, pure and unit-tested. Split into rungs, each
 shippable:
 
@@ -56,13 +56,13 @@ shippable:
 - [x] [F-mcp-pointer-terminal](#f-mcp-pointer-terminal) — The pointer rung,
   terminal half: a mouse event inside a session. Unblocked #155, now fixed.
 - [ ] [F-mcp-pointer-chrome](#f-mcp-pointer-chrome) — The pointer rung, chrome
-  half: click and drag termherd's own interface.
+  half: click and drag termute's own interface.
 - [x] [F-mcp-options-bridge](#f-mcp-options-bridge) — `list_options` and
   `set_option` on the live bridge too, over the stdio slice's catalogue.
 - [ ] Layout and IME key injection (#482) — a press whose key differs from its
   text, and IME pre-edit / commit, which `press_keys` cannot build. Extends
   [F-mcp-keys](#f-mcp-keys).
-- [ ] The app's own log over the bridge (#483) — read termherd's `tracing`
+- [ ] The app's own log over the bridge (#483) — read termute's `tracing`
   output, so "this warning appears" becomes checkable (the discover WARN of
   #510 rides with it). Part of
   [F-mcp-self-diagnosis](#f-mcp-self-diagnosis).

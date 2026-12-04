@@ -20,7 +20,7 @@ screenshot rung, both about mistaking an in-progress run for a finished one:
 **A test-only temp path is shared state.** The private per-session directories
 `launch.rs` builds are named from the session id, so two runs of the same test
 collide and a leftover directory silently changes what the next run observes —
-one `cargo mutants` survivor was a stale `termherd-shell-97/` from an earlier
+one `cargo mutants` survivor was a stale `termute-shell-97/` from an earlier
 failing run, not a real gap. A test that writes under `std::env::temp_dir()`
 must clear its target first and remove it after.
 
@@ -78,10 +78,10 @@ misleadingly: an invented
 reads as "no such type" rather than "wrong id". Fetch all three:
 
 ```bash
-gh api graphql -f query='{ organization(login: "Termherd") {
+gh api graphql -f query='{ organization(login: "Termute") {
   issueTypes(first: 10) { nodes { id name } } } }'   # Task / Bug / Feature
-gh project field-list 1 --owner Termherd --format json   # fields + option ids
-gh project item-list 1 --owner Termherd --format json --limit 1000  # item ids
+gh project field-list 1 --owner Termute --format json   # fields + option ids
+gh project item-list 1 --owner Termute --format json --limit 1000  # item ids
 ```
 
 **Read the whole board, or the id you need is not in it.** The board held

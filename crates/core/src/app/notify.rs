@@ -9,7 +9,7 @@ const DEFAULT_NOTIFICATION_BODY: &str = "Claude needs your attention";
 
 /// Notification title fallback when a session somehow has no hosting tab;
 /// a broken invariant in practice, never the normal path.
-const APP_NAME: &str = "TermHerd";
+const APP_NAME: &str = "Termute";
 
 impl App {
     /// Decide whether an OSC 9 notification reaches the OS notification
@@ -205,7 +205,7 @@ mod tests {
         app.apply(Event::WindowFocusChanged(true));
         app.apply(Event::WindowFocusChanged(false));
 
-        // Termherd itself is out of focus (another app is frontmost); today's
+        // Termute itself is out of focus (another app is frontmost); today's
         // OS-suppression behaviour still applies, so the effect must still fire.
         let effects = app.apply(Event::SessionNotified {
             session: id,

@@ -15,13 +15,13 @@ use std::num::NonZeroU64;
 use std::time::{Duration, SystemTime};
 
 use iced::{Task, window};
-use termherd_core::{
+use termute_core::{
     Effect, McpConfig, OpenTarget, Section, SessionId, SnapshotFilter, SnapshotInputs, SpawnSpec,
     TerminalScope, WorkspaceSnapshot, ports::PtyError,
 };
 
-use termherd_claude::session_file::SessionFile;
-use termherd_scan::read_session_file;
+use termute_claude::session_file::SessionFile;
+use termute_scan::read_session_file;
 
 use super::bridge::Request;
 use super::notify_click::Posting;
@@ -65,12 +65,12 @@ fn open_target(target: OpenTarget) -> Result<(), PtyError> {
         // A transcript deleted since the scan would otherwise show nothing, or
         // the wrong folder, with no word of why.
         OpenTarget::Reveal { path } => reveal(&path).inspect_err(|error| {
-            let _ = notify("TermHerd", &format!("Nothing to reveal: {error}"));
+            let _ = notify("Termute", &format!("Nothing to reveal: {error}"));
         }),
         OpenTarget::Editor { program, args } => {
             spawn_editor(&program, &args).inspect_err(|error| {
                 let _ = notify(
-                    "TermHerd",
+                    "Termute",
                     &format!("The configured open command failed: {program} ({error})"),
                 );
             })
@@ -112,7 +112,7 @@ impl Shell {
                 bracketed,
             } => self
                 .pty
-                .write(session, &termherd_pty::paste_bytes(&text, bracketed)),
+                .write(session, &termute_pty::paste_bytes(&text, bracketed)),
             Effect::Paced { session, writes } => return pace(session, writes),
             Effect::Resize {
                 session,
@@ -198,7 +198,7 @@ impl Shell {
         due: Vec<u8>,
         rest: Vec<Vec<u8>>,
     ) -> Task<Message> {
-        let effects = self.core.apply(termherd_core::Event::TerminalInput {
+        let effects = self.core.apply(termute_core::Event::TerminalInput {
             session,
             bytes: due,
         });
@@ -208,7 +208,7 @@ impl Shell {
     /// Tell `core` when `session`'s PTY started, by the wall clock it has no
     /// access to, so a hover card can say how long the session has run.
     fn stamp_spawn(&mut self, session: SessionId) {
-        let effects = self.core.apply(termherd_core::Event::SessionSpawned {
+        let effects = self.core.apply(termute_core::Event::SessionSpawned {
             session,
             at: SystemTime::now(),
         });
@@ -336,10 +336,10 @@ impl Shell {
     /// Capture the current state for the AI dev loop: hand `core` the inputs it
     /// cannot read (config, focused terminal text) under the capture filter,
     /// then perform the returned effects — the `Effect::Capture` writes the JSON
-    /// dump and schedules the PNG into `~/.termherd/captures/`.
+    /// dump and schedules the PNG into `~/.termute/captures/`.
     pub(super) fn capture(&mut self) -> Task<Message> {
         let inputs = self.snapshot_inputs_for(&SnapshotFilter::capture());
-        let effects = self.core.apply(termherd_core::Event::Capture(inputs));
+        let effects = self.core.apply(termute_core::Event::Capture(inputs));
         self.perform(effects)
     }
 
@@ -356,7 +356,7 @@ impl Shell {
     /// Write the rung-0 JSON dump into `dir` now and schedule the rung-1 PNG.
     /// Both share one timestamp so the pair is easy to find; the JSON is written
     /// synchronously (cheap), the PNG follows once iced returns the window
-    /// screenshot. `dir` is a seam: production passes `~/.termherd/captures`,
+    /// screenshot. `dir` is a seam: production passes `~/.termute/captures`,
     /// tests a throwaway. Any I/O failure is logged, never fatal — a missed
     /// capture must not take the app down.
     pub(super) fn perform_capture(
@@ -364,7 +364,7 @@ impl Shell {
         dir: &std::path::Path,
         dump: WorkspaceSnapshot,
     ) -> Task<Message> {
-        if let Err(error) = termherd_private_fs::ensure_dir(dir) {
+        if let Err(error) = termute_private_fs::ensure_dir(dir) {
             tracing::warn!(%error, "could not create captures dir; capture skipped");
             return Task::none();
         }

@@ -1,9 +1,9 @@
-//! `termherd-mcp` — the control-surface MCP server binary.
+//! `termute-mcp` — the control-surface MCP server binary.
 //!
 //! A standalone stdio process an in-app Claude session launches via its
 //! `mcpServers` config. It speaks newline-delimited JSON-RPC: one message per
 //! line in on stdin, one response per line out on stdout. All protocol logic
-//! lives in the library ([`termherd_mcp`]); this is the transport loop and the
+//! lives in the library ([`termute_mcp`]); this is the transport loop and the
 //! two I/O effects — reading and writing `settings.json`.
 //!
 //! stdout is reserved for protocol traffic, so nothing else is ever printed
@@ -32,7 +32,7 @@ fn main() {
         // Read settings fresh per request so a live edit is reflected without a
         // restart; a missing file reads as "no options set".
         let (settings, writable) = load_settings();
-        let reply = termherd_mcp::handle_message(&message, &settings);
+        let reply = termute_mcp::handle_message(&message, &settings);
         // Perform the write effect the pure layer described, before replying,
         // so a caller that reads back sees its own change. A write that fails
         // must not report success — turn it into a JSON-RPC error for the same
@@ -42,7 +42,7 @@ fn main() {
         if let Some(new_settings) = reply.write_settings
             && let Err(err) = writable.and_then(|()| store_settings(&new_settings))
         {
-            eprintln!("termherd-mcp: {err}");
+            eprintln!("termute-mcp: {err}");
             response = write_error_response(&message, &err);
         }
         if let Some(response) = response {
@@ -68,10 +68,10 @@ fn write_error_response(message: &Value, detail: &str) -> Option<Value> {
     }))
 }
 
-/// Read `~/.termherd/settings.json`, falling back to an empty object when it
+/// Read `~/.termute/settings.json`, falling back to an empty object when it
 /// cannot be used — `list_options` then reports every option as unset rather
 /// than failing. The second half says whether a write may replace the file:
-/// not when it exists but is not a JSON object (see [`termherd_mcp::file`]).
+/// not when it exists but is not a JSON object (see [`termute_mcp::file`]).
 fn load_settings() -> (Value, Result<(), String>) {
     match settings_path() {
         Some(path) => load_settings_at(&path),
@@ -81,24 +81,24 @@ fn load_settings() -> (Value, Result<(), String>) {
 
 /// The body of [`load_settings`], on an explicit path.
 fn load_settings_at(path: &std::path::Path) -> (Value, Result<(), String>) {
-    match termherd_mcp::file::read_object(path) {
+    match termute_mcp::file::read_object(path) {
         Ok(value) => (value, Ok(())),
         Err(reason) => (json!({}), Err(reason)),
     }
 }
 
-/// Persist the mutated settings to `~/.termherd/settings.json`. Returns an
+/// Persist the mutated settings to `~/.termute/settings.json`. Returns an
 /// error message (not a panic — the server stays up) so the caller can report
 /// the failure instead of a false success.
 fn store_settings(settings: &Value) -> Result<(), String> {
     let path = settings_path().ok_or("no home directory; cannot write settings")?;
-    termherd_mcp::file::write(&path, settings)
+    termute_mcp::file::write(&path, settings)
 }
 
-/// `settings.json` in termherd's data dir — the same file the GUI shell
-/// reads, by the same precedence (`TERMHERD_DATA_DIR`, else `~/.termherd`).
+/// `settings.json` in termute's data dir — the same file the GUI shell
+/// reads, by the same precedence (`TERMUTE_DATA_DIR`, else `~/.termute`).
 fn settings_path() -> Option<PathBuf> {
-    termherd_core::locations::data_dir(&|name| std::env::var_os(name))
+    termute_core::locations::data_dir(&|name| std::env::var_os(name))
         .map(|dir| dir.join("settings.json"))
 }
 
@@ -108,7 +108,7 @@ mod tests {
 
     #[test]
     fn a_file_that_does_not_parse_is_read_as_empty_but_never_written_over() {
-        let dir = std::env::temp_dir().join(format!("termherd-mcp-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("termute-mcp-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("dir");
         let path = dir.join("settings.json");
 

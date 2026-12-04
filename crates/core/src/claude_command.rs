@@ -1,8 +1,8 @@
-//! The slash commands termherd may type into a Claude session on the user's
+//! The slash commands termute may type into a Claude session on the user's
 //! behalf — a closed catalogue, never free text.
 //!
-//! Claude Code owns the information termherd shows about a session (its name,
-//! its colour); when termherd wants to change one, it asks Claude by typing the
+//! Claude Code owns the information termute shows about a session (its name,
+//! its colour); when termute wants to change one, it asks Claude by typing the
 //! command a user would. Everything that decides *what* gets typed lives here,
 //! pure: the catalogue, how an argument is made safe to type, and the exact
 //! bytes. Reading Claude's prompt off the screen is the codec's
@@ -16,8 +16,8 @@ use unicode_segmentation::UnicodeSegmentation;
 
 use crate::SessionStatus;
 
-pub use termherd_claude::color::ClaudeColor;
-pub use termherd_claude::prompt::{PromptInput, read_prompt};
+pub use termute_claude::color::ClaudeColor;
+pub use termute_claude::prompt::{PromptInput, read_prompt};
 
 /// The longest argument typed, in grapheme clusters — what a reader counts as
 /// characters. A name is a label, not a paragraph; past this the input is more

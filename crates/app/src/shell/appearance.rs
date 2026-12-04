@@ -6,7 +6,7 @@
 
 use std::fmt;
 
-use termherd_pty::Palette;
+use termute_pty::Palette;
 
 use super::Shell;
 use crate::settings::{AppearanceChange, ColorSettings, ThemeChoice};

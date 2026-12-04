@@ -9,7 +9,7 @@ target = ["Could"]
 The gate: an in-process MCP server on loopback, reaching the live `core::App`.
 
 **The gate, green.** An in-process MCP server on loopback
-(`127.0.0.1:<ephemeral>/mcp`), reachable by the Claude sessions termherd
+(`127.0.0.1:<ephemeral>/mcp`), reachable by the Claude sessions termute
 launches, answering tool calls over the #192 bridge into the live `core::App` —
 core never touched directly. The `list_sessions` spike returns every live
 session with a **stable external handle** (the runtime `SessionId`, minted once

@@ -11,7 +11,7 @@ use super::snapshot::{identity_of, proven};
 use crate::provider::{ActivitySupport, Provider, ProviderCapabilities};
 use crate::snapshot::SessionKind;
 use crate::workspace::SplitDir;
-use termherd_claude::session_file::SessionFile;
+use termute_claude::session_file::SessionFile;
 
 use super::*;
 
@@ -193,7 +193,7 @@ impl LiveSession {
 /// Per-session activity surfaced in the sidebar and on tabs (FR8).
 ///
 /// Derived in the `pty` adapter from whichever source the terminal offers: a
-/// Claude session's own OSC stream (`termherd_claude::osc`), a plain shell's
+/// Claude session's own OSC stream (`termute_claude::osc`), a plain shell's
 /// OSC 133 shell-integration marks, or — where neither speaks — the PTY's
 /// foreground process group. Providers whose live activity is not yet monitored
 /// transition from `Starting` to `Unmonitored` once spawned. `core` only
@@ -408,7 +408,7 @@ pub enum Placement {
     Background,
 }
 
-/// How a launched Claude session reaches termherd's in-process MCP server: the
+/// How a launched Claude session reaches termute's in-process MCP server: the
 /// loopback url and the per-session bearer token. Opaque plain data — `core`
 /// carries it from the adapter that mints it (the shell) to the adapter that
 /// consumes it (the pty), holding no url/token of its own and doing no I/O.

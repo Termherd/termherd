@@ -10,8 +10,8 @@
 
 use iced::Task;
 use iced::keyboard;
-use termherd_core::workspace::SessionId;
-use termherd_core::{ClaudeColor, ClaudeCommand, ColorKeeper, CommandRefusal, Event};
+use termute_core::workspace::SessionId;
+use termute_core::{ClaudeColor, ClaudeCommand, ColorKeeper, CommandRefusal, Event};
 
 use super::routing::{KeyVerdict, KeyboardOwner};
 use super::tab_menu::{ListKey, step};
@@ -47,7 +47,7 @@ impl Shell {
     }
 
     /// Why no colour can be picked for `session` now, `None` when one can:
-    /// always for a pane termherd colours, and for a Claude only while it can
+    /// always for a pane termute colours, and for a Claude only while it can
     /// take `/color` — idle or at work, its prompt empty and on screen. Asked
     /// by the picker before it opens and by the tab menu before it offers the
     /// picker, so neither offers a list that cannot work.

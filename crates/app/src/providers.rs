@@ -6,7 +6,7 @@
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
-use termherd_core::{AvailableProviders, Provider};
+use termute_core::{AvailableProviders, Provider};
 
 /// Probe the current environment's `PATH` (plus standard user binary
 /// directories on Unix, where GUI launches from Finder/desktop may inherit a

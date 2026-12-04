@@ -8,7 +8,7 @@ use std::path::Path;
 use std::time::{Instant, SystemTime};
 
 use iced::{Task, window};
-use termherd_core::Effect;
+use termute_core::Effect;
 
 use super::{Message, Shell};
 use crate::record::{FrameStats, FrameThrottle, Recorder};
@@ -130,7 +130,7 @@ impl RecordState {
             tracing::warn!("no data directory; recording skipped");
             return;
         };
-        if let Err(error) = termherd_private_fs::ensure_dir(dir) {
+        if let Err(error) = termute_private_fs::ensure_dir(dir) {
             tracing::warn!(%error, "could not create captures dir; recording skipped");
             return;
         }
@@ -249,7 +249,7 @@ impl Shell {
         let max_frames = self.record.max_frames();
         let effects = self
             .core
-            .apply(termherd_core::Event::ToggleRecord { max_frames });
+            .apply(termute_core::Event::ToggleRecord { max_frames });
         Some(self.perform(effects))
     }
 
@@ -260,7 +260,7 @@ impl Shell {
         if !self.record.should_capture_tick(now) {
             return Task::none();
         }
-        let effects = self.core.apply(termherd_core::Event::RecordTick);
+        let effects = self.core.apply(termute_core::Event::RecordTick);
         self.perform(effects)
     }
 }

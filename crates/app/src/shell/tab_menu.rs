@@ -8,8 +8,8 @@
 
 use iced::Task;
 use iced::keyboard::{self, Key, key::Named};
-use termherd_core::workspace::SessionId;
-use termherd_core::{Action, CommandRefusal};
+use termute_core::workspace::SessionId;
+use termute_core::{Action, CommandRefusal};
 
 use super::reveal::Reveal;
 use super::routing::{KeyVerdict, KeyboardOwner, is_escape};
